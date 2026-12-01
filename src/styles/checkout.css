@@ -881,7 +881,7 @@
   color: var(--color-white);
   border: none;
   border-radius: 4px;
-  padding: 5px 10px;
+  padding: 10px 10px;
   font-size: 0.78rem;
   font-weight: 700;
   text-align: center;
@@ -892,21 +892,25 @@
 .btn-action-summary {
   border: none;
   border-radius: 4px;
-  padding: 5px 10px;
+  padding: 10px 10px;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .btn-action-upload-details {
-  background: var(--color-lime);
-  color: var(--color-lime-dark);
+  background-color: #16a34a;
+  color: #fff;
   border: none;
   border-radius: 4px;
-  padding: 5px 10px;
+  padding: 10px 10px;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .btn-action-cancel {
@@ -914,7 +918,7 @@
   color: var(--color-white);
   border: none;
   border-radius: 4px;
-  padding: 5px 10px;
+  padding: 10px 10px;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -923,7 +927,7 @@
 .btn-action-notes {
   border: none;
   border-radius: 4px;
-  padding: 5px 10px;
+  padding: 10px   10px;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -1787,12 +1791,14 @@
   color: #64748b;
   margin: 0;
 }
+
 /* ---------- checkout: online-payment details & declarations ---------- */
 .checkout-online-details {
   margin-top: 12px;
   display: grid;
   gap: 10px;
 }
+
 .checkout-check-row {
   display: flex;
   align-items: flex-start;
@@ -1801,10 +1807,12 @@
   line-height: 1.45;
   cursor: pointer;
 }
+
 .checkout-check-row input[type="checkbox"] {
   margin-top: 3px;
   flex-shrink: 0;
 }
+
 .checkout-gateway-box {
   background: var(--bg);
   border: 1px solid var(--line);

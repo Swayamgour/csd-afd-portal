@@ -142,25 +142,25 @@ export default function DemandDetail() {
           </div>
         </div>
 
-        <div className="portal-flex-wrap-gap-xs">
+        <div className="portal-flex-wrap-gap-xs ">
           {canMakePayment && (
             <button
               onClick={() => setShowPaymentForm(true)}
               className="btn-action-upload-details flex-align-center-gap-xs"
-              style={{ fontWeight: 700, background: '#16a34a', color: '#fff', border: '1px solid #15803d', padding: '0.6rem 1.2rem', cursor: 'pointer' }}
+              // style={{ fontWeight: 700, background: '#16a34a', color: '#fff', border: '1px solid #15803d', padding: '0.6rem 1.2rem', cursor: 'pointer' }}
             >
               <CreditCard size={16} />
               Pay Now / Submit Bank Transfer
             </button>
           )}
 
-          <button
+          {/* <button
             onClick={() => window.print()}
             className="btn-secondary-action flex-align-center-gap-xs"
           >
             <Printer size={16} />
             Print Receipt
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -257,9 +257,9 @@ export default function DemandDetail() {
 
       {/* Demand Status Timeline */}
       <div className="checkout-card mb-4">
-        <h2 className="checkout-card-title mb-md">
+        <h2 className="checkout-card-title mb-2">
           <Clock size={18} color="var(--brand)" />
-          <span>Demand Status Timeline</span>
+          <span >Demand Status Timeline</span>
         </h2>
 
         <div className="demand-timeline-grid">
@@ -544,7 +544,7 @@ export default function DemandDetail() {
       </div>
 
       {/* 10. Audit Status History */}
-      {demand.statusHistory && demand.statusHistory.length > 0 && (
+      {/* {demand.statusHistory && demand.statusHistory.length > 0 && (
         <div className="checkout-card mt-4">
           <h3 className="checkout-card-title mb-3">
             <Clock size={16} /> Audit Trail & Status History
@@ -562,7 +562,7 @@ export default function DemandDetail() {
             ))}
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 }
