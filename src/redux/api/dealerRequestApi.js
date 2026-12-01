@@ -1,16 +1,6 @@
 
 import { api } from '../baseApi';
-
-const unwrap = (r) => r?.data ?? r;
-
-const listOf = (r) => ({
-  items: Array.isArray(r?.data)
-    ? r.data
-    : Array.isArray(r?.data?.items)
-      ? r.data.items
-      : [],
-  meta: r?.meta || {},
-});
+import { unwrap, listOf } from './apiHelpers.js';
 
 /**
  * New-dealer onboarding workflow

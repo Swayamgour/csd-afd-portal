@@ -47,27 +47,48 @@ const FIELD_ORDER = [
 
 const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-const EMPTY = {
-  name: '',
-  proposedCode: '',
-  dealershipType: '',
-  person: '',
-  phone: '',
-  landline: '',
-  email: '',
-  gstin: '',
-  panNumber: '',
-  state: '',
-  stateCode: '',
-  district: '',
-  city: '',
-  cityOther: false, // true when "Other" is chosen in the city dropdown and the city is typed manually
-  pincode: '',
-  address: '',
-  remarks: '',
-  indemnityBondSubmitted: false,
-};
+// const EMPTY = {
+//   name: '',
+//   proposedCode: '',
+//   dealershipType: '',
+//   person: '',
+//   phone: '',
+//   landline: '',
+//   email: '',
+//   gstin: '',
+//   panNumber: '',
+//   state: '',
+//   stateCode: '',
+//   district: '',
+//   city: '',
+//   cityOther: false, // true when "Other" is chosen in the city dropdown and the city is typed manually
+//   pincode: '',
+//   address: '',
+//   remarks: '',
+//   indemnityBondSubmitted: false,
+// };
 
+
+const EMPTY = {
+  name: 'Shree Balaji Motors',
+  proposedCode: 'DLR-KNP-001',
+  dealershipType: 'Authorized Dealer',
+  person: 'Rahul Sharma',
+  phone: '9876543210',
+  landline: '0512-2345678',
+  email: 'rahul@shreebalajimotors.com',
+  gstin: '09ABCDE1234F1Z5',
+  panNumber: 'ABCDE1234F',
+  state: 'Uttar Pradesh',
+  stateCode: '09',
+  district: 'Kanpur Nagar',
+  city: 'Kanpur',
+  cityOther: false,
+  pincode: '208001',
+  address: '123, GT Road, Near Naveen Market, Kanpur, Uttar Pradesh',
+  remarks: 'Authorized dealership for vehicle sales and customer support.',
+  indemnityBondSubmitted: true,
+};
 // Returns an error message for one field ('' when OK). Used on blur and on "Next".
 function validateField(k, f) {
   switch (k) {

@@ -24,8 +24,8 @@ const nav = [
   ["/products?cat=bike", "Bikes"],
   ["/products?cat=white-goods", "Appliances"],
   ["/demands", "Demands"],
-  ["/info/buying-process", "Buying Process"],
-  ["/info/about", "About CSD"],
+  // ["/info/buying-process", "Buying Process"],
+  // ["/info/about", "About CSD"],
   ["/info/contact", "Contact"],
 ];
 import { useGetBannersQuery } from "../redux/api/adminApi.js";

@@ -21,10 +21,9 @@ import OrgLinkFields, {
   LoginFields,
 } from '../org/OrgLinkFields.jsx';
 import Loader from '../../components/common/Loader.jsx';
+import { idOf } from '../../utils/ids.js';
 
 const ROLE = 'DEALER';
-const idOf = (x) => String(x?._id || x?.id || x || '');
-
 export default function DealerFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();

@@ -1,10 +1,6 @@
 import { api } from '../baseApi';
+import { unwrap, listOf } from './apiHelpers.js';
 
-const unwrap = (r) => r?.data ?? r;
-const listOf = (r) => ({
-  items: Array.isArray(r?.data) ? r.data : Array.isArray(r?.data?.items) ? r.data.items : [],
-  meta: r?.meta || {},
-});
 
 /**
  * Product approvals for CSD HO / Admin

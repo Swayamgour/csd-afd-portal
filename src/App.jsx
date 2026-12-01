@@ -39,6 +39,10 @@ const lazyImport = (importFn, name) =>
     })
   );
 
+// Shared role pages (same screen for Dealer / Depot / OEM / URC, only the copy differs - see variant prop)
+const RoleNotifications = lazy(() => import('./components/common/RoleNotifications.jsx'));
+const RoleSupport = lazy(() => import('./components/common/RoleSupport.jsx'));
+
 // Auth Security Pages
 const PasswordReset = lazyImport(() => import('./features/auth/PasswordReset.jsx'), 'PasswordReset');
 const ForgotUsername = lazyImport(() => import('./features/auth/ForgotUsername.jsx'), 'ForgotUsername');
@@ -95,8 +99,6 @@ const DepotOrders = lazyImport(() => import('./features/depot/DepotOrders.jsx'),
 const DepotProducts = lazyImport(() => import('./features/depot/DepotProducts.jsx'), 'DepotProducts');
 const DepotTransactions = lazyImport(() => import('./features/depot/DepotTransactions.jsx'), 'DepotTransactions');
 const DepotReports = lazyImport(() => import('./features/depot/DepotReports.jsx'), 'DepotReports');
-const DepotNotifications = lazyImport(() => import('./features/depot/DepotNotifications.jsx'), 'DepotNotifications');
-const DepotSupport = lazyImport(() => import('./features/depot/DepotSupport.jsx'), 'DepotSupport');
 const DepotProfile = lazyImport(() => import('./features/depot/DepotProfile.jsx'), 'DepotProfile');
 
 
@@ -106,8 +108,6 @@ const UrcProducts = lazyImport(() => import('./features/urc/UrcProducts.jsx'), '
 const UrcDemands = lazyImport(() => import('./features/urc/UrcDemands.jsx'), 'UrcDemands');
 const UrcOrders = lazyImport(() => import('./features/urc/UrcOrders.jsx'), 'UrcOrders');
 const UrcReports = lazyImport(() => import('./features/urc/UrcReports.jsx'), 'UrcReports');
-const UrcNotifications = lazyImport(() => import('./features/urc/UrcNotifications.jsx'), 'UrcNotifications');
-const UrcSupport = lazyImport(() => import('./features/urc/UrcSupport.jsx'), 'UrcSupport');
 const UrcProfile = lazyImport(() => import('./features/urc/UrcProfile.jsx'), 'UrcProfile');
 
 // 5. OEM Pages
@@ -120,8 +120,6 @@ const OemOrders = lazyImport(() => import('./features/oem/OemOrders.jsx'), 'OemO
 const OemDemands = lazyImport(() => import('./features/oem/OemDemands.jsx'), 'OemDemands');
 const OemDocuments = lazyImport(() => import('./features/oem/OemDocuments.jsx'), 'OemDocuments');
 const OemReports = lazyImport(() => import('./features/oem/OemReports.jsx'), 'OemReports');
-const OemNotifications = lazyImport(() => import('./features/oem/OemNotifications.jsx'), 'OemNotifications');
-const OemSupport = lazyImport(() => import('./features/oem/OemSupport.jsx'), 'OemSupport');
 const OemDealerRequests = lazyImport(() => import('./features/oem/OemDealerRequests.jsx'), 'default');
 const CsdDealerRequests = lazyImport(() => import('./features/csd/CsdDealerRequests.jsx'), 'default');
 const NewDealerRequestPage = lazyImport(() => import('./features/dealerRequest/NewDealerRequestPage.jsx'), 'default');
@@ -135,8 +133,6 @@ const DealerOrders = lazyImport(() => import('./features/dealer/DealerOrders.jsx
 const DealerCustomers = lazyImport(() => import('./features/dealer/DealerCustomers.jsx'), 'DealerCustomers');
 const DealerDocuments = lazyImport(() => import('./features/dealer/DealerDocuments.jsx'), 'DealerDocuments');
 const DealerReports = lazyImport(() => import('./features/dealer/DealerReports.jsx'), 'DealerReports');
-const DealerNotifications = lazyImport(() => import('./features/dealer/DealerNotifications.jsx'), 'DealerNotifications');
-const DealerSupport = lazyImport(() => import('./features/dealer/DealerSupport.jsx'), 'DealerSupport');
 const DealerProfile = lazyImport(() => import('./features/dealer/DealerProfile.jsx'), 'DealerProfile');
 
 // 7. Helpdesk Pages
@@ -290,8 +286,8 @@ export default function App() {
           <Route path="/depot/products" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><DepotProducts /></RoleRoute>} />
           <Route path="/depot/transactions" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><DepotTransactions /></RoleRoute>} />
           <Route path="/depot/reports" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><DepotReports /></RoleRoute>} />
-          <Route path="/depot/notifications" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><DepotNotifications /></RoleRoute>} />
-          <Route path="/depot/support" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><DepotSupport /></RoleRoute>} />
+          <Route path="/depot/notifications" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><RoleNotifications variant="depot" /></RoleRoute>} />
+          <Route path="/depot/support" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><RoleSupport variant="depot" /></RoleRoute>} />
           <Route path="/depot/profile" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><DepotProfile /></RoleRoute>} />
           <Route path="/depot/dealer-requests" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><DepotDealerRequests /></RoleRoute>} />
 
@@ -301,8 +297,8 @@ export default function App() {
           <Route path="/urc/demands" element={<RoleRoute allowedRoles={[ROLES.URC_USER]}><UrcDemands /></RoleRoute>} />
           <Route path="/urc/orders" element={<RoleRoute allowedRoles={[ROLES.URC_USER]}><UrcOrders /></RoleRoute>} />
           <Route path="/urc/reports" element={<RoleRoute allowedRoles={[ROLES.URC_USER]}><UrcReports /></RoleRoute>} />
-          <Route path="/urc/notifications" element={<RoleRoute allowedRoles={[ROLES.URC_USER]}><UrcNotifications /></RoleRoute>} />
-          <Route path="/urc/support" element={<RoleRoute allowedRoles={[ROLES.URC_USER]}><UrcSupport /></RoleRoute>} />
+          <Route path="/urc/notifications" element={<RoleRoute allowedRoles={[ROLES.URC_USER]}><RoleNotifications variant="urc" /></RoleRoute>} />
+          <Route path="/urc/support" element={<RoleRoute allowedRoles={[ROLES.URC_USER]}><RoleSupport variant="urc" /></RoleRoute>} />
           <Route path="/urc/profile" element={<RoleRoute allowedRoles={[ROLES.URC_USER]}><UrcProfile /></RoleRoute>} />
 
           {/* 5. OEM PORTAL */}
@@ -321,8 +317,8 @@ export default function App() {
           <Route path="/oem/demands" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDemands /></RoleRoute>} />
           <Route path="/oem/documents" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDocuments /></RoleRoute>} />
           <Route path="/oem/reports" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemReports /></RoleRoute>} />
-          <Route path="/oem/notifications" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemNotifications /></RoleRoute>} />
-          <Route path="/oem/support" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemSupport /></RoleRoute>} />
+          <Route path="/oem/notifications" element={<RoleRoute allowedRoles={[ROLES.OEM]}><RoleNotifications variant="oem" /></RoleRoute>} />
+          <Route path="/oem/support" element={<RoleRoute allowedRoles={[ROLES.OEM]}><RoleSupport variant="oem" /></RoleRoute>} />
           <Route path="/oem/profile" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemProfile /></RoleRoute>} />
           <Route path="/oem/dealer-requests" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDealerRequests /></RoleRoute>} />
           <Route path="/oem/dealer-requests/new" element={<RoleRoute allowedRoles={[ROLES.OEM]}><NewDealerRequestPage /></RoleRoute>} />
@@ -337,8 +333,8 @@ export default function App() {
           <Route path="/dealer/customers" element={<RoleRoute allowedRoles={[ROLES.DEALER_USER]}><DealerCustomers /></RoleRoute>} />
           <Route path="/dealer/documents" element={<RoleRoute allowedRoles={[ROLES.DEALER_USER]}><DealerDocuments /></RoleRoute>} />
           <Route path="/dealer/reports" element={<RoleRoute allowedRoles={[ROLES.DEALER_USER]}><DealerReports /></RoleRoute>} />
-          <Route path="/dealer/notifications" element={<RoleRoute allowedRoles={[ROLES.DEALER_USER]}><DealerNotifications /></RoleRoute>} />
-          <Route path="/dealer/support" element={<RoleRoute allowedRoles={[ROLES.DEALER_USER]}><DealerSupport /></RoleRoute>} />
+          <Route path="/dealer/notifications" element={<RoleRoute allowedRoles={[ROLES.DEALER_USER]}><RoleNotifications variant="dealer" /></RoleRoute>} />
+          <Route path="/dealer/support" element={<RoleRoute allowedRoles={[ROLES.DEALER_USER]}><RoleSupport variant="dealer" /></RoleRoute>} />
           <Route path="/dealer/profile" element={<RoleRoute allowedRoles={[ROLES.DEALER_USER]}><DealerProfile /></RoleRoute>} />
 
           {/* 7. HELPDESK PORTAL */}

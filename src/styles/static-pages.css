@@ -1,0 +1,198 @@
+/* Public static info pages: Terms, Contact, Videos, User Manual, Revised Procedure */
+.sp-hero {
+  background: var(--brand-soft, #eef2fa);
+  text-align: center;
+  padding: 2rem 1rem 1.6rem;
+}
+
+.sp-hero h1 {
+  margin: 0 0 .4rem;
+  font-size: 1.9rem;
+  letter-spacing: .01em;
+  color: var(--navy, #0c1f47);
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.sp-crumbs {
+  display: flex;
+  justify-content: center;
+  gap: .5rem;
+  font-size: .9rem;
+  color: var(--muted, #6b7280);
+}
+
+.sp-crumbs a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sp-crumbs a:hover {
+  text-decoration: underline;
+}
+
+.sp-body {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 2.5rem;
+}
+
+/* tables */
+.sp-table-wrap {
+  overflow-x: auto;
+}
+
+.sp-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: .95rem;
+}
+
+.sp-table th,
+.sp-table td {
+  padding: .85rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line, #e5e7eb);
+}
+
+.sp-table thead th {
+  background: #f5f7fb;
+  font-weight: 600;
+}
+
+.sp-table tbody tr:nth-child(even) {
+  background: #fafbfd;
+}
+
+.sp-table .sp-col-action {
+  width: 180px;
+}
+
+.sp-table .sp-col-sl {
+  width: 56px;
+}
+
+.sp-contact-note {
+  font-size: .82rem;
+  color: var(--muted, #6b7280);
+  margin: .3rem 0 0;
+}
+
+.sp-contact-lines div+div {
+  margin-top: .25rem;
+}
+
+.sp-contact-lines a {
+  color: var(--brand, #1a3f8f);
+  word-break: break-all;
+}
+
+.sp-action {
+  color: #d9361b;
+  font-weight: 500;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+}
+
+.sp-action:hover,
+.sp-action:focus-visible {
+  text-decoration: underline;
+}
+
+.sp-action[disabled] {
+  color: #a3adc4;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+/* terms */
+.sp-terms h2 {
+  text-align: center;
+  font-size: 1.15rem;
+  margin: 1.5rem 0 1rem;
+  color: var(--navy, #0c1f47);
+}
+
+.sp-terms h2:first-child {
+  margin-top: 0;
+}
+
+.sp-terms ol {
+  padding-left: 1.6rem;
+  margin: 0 0 2rem;
+}
+
+.sp-terms li {
+  margin-bottom: 1rem;
+  line-height: 1.7;
+}
+
+.sp-terms li .sp-sub {
+  display: block;
+}
+
+.sp-terms a {
+  font-weight: 700;
+  color: inherit;
+}
+
+.sp-terms hr {
+  border: 0;
+  border-top: 1px solid var(--line, #e5e7eb);
+  margin: 2rem 0;
+}
+
+/* video dialog */
+.sp-video {
+  width: 100%;
+  max-height: 70vh;
+  background: #000;
+  border-radius: 8px;
+  display: block;
+}
+
+.sp-video-missing {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--muted, #6b7280);
+}
+
+/* pdf viewer */
+.sp-pdf-actions {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-bottom: .75rem;
+}
+
+.sp-pdf-frame {
+  width: 100%;
+  height: 80vh;
+  min-height: 520px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 8px;
+  background: #fff;
+}
+
+@media (max-width: 640px) {
+  .sp-hero h1 {
+    font-size: 1.4rem;
+  }
+
+  .sp-table th,
+  .sp-table td {
+    padding: .65rem .6rem;
+  }
+
+  .sp-pdf-frame {
+    height: 70vh;
+  }
+}

@@ -14,6 +14,7 @@ import {
   useGetOemProductsQuery,
 } from '../../redux/api/oemApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { idOf } from '../../utils/ids.js';
 
 const INDIAN_STATES = [
   'ANDAMAN AND NICOBAR ISLANDS', 'ANDHRA PRADESH', 'ARUNACHAL PRADESH', 'ASSAM',
@@ -27,8 +28,6 @@ const INDIAN_STATES = [
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const baseFromFinal = (final, gst) => round2(Number(final) / (1 + (Number(gst) || 0) / 100));
-const idOf = (x) => String(x?._id || x?.id || x || '');
-
 /**
  * State price manager - one screen:
  *   1. pick the product

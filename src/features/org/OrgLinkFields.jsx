@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useGetOrgMetaQuery } from '../../redux/api/orgApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { idOf } from '../../utils/ids.js';
 
 /**
  * Shared dropdown block for creating / editing OEM, Depot, URC and Dealer.
@@ -25,8 +26,6 @@ export const emptyOrgLink = () => ({
   oemId: '',
   categoryId: '',
 });
-
-const idOf = (x) => String(x?._id || x?.id || x || '');
 
 /** Returns an error message, or '' when the selection is valid. */
 export function validateOrgLink(role, v) {

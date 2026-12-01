@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ShieldCheck } from 'lucide-react'
 const a = [['user-manual', 'User Manual'], ['verify-supply-order', 'Verify Supply Order'], ['terms', 'Terms and conditions'], ['contact', 'Contact Us'], ['videos', 'Videos']]
-const b = [['faq', 'FAQ'], ['help-desk', 'Help Desk'], ['eligibility', 'Eligibility Criteria'], ['payments', 'How to make online payments?']]
+const b = [['faq', 'FAQ'], ['help-desk', 'Help Desk'], ['eligibility', 'Eligibility Criteria'], ['payments', 'How to make online payments?'], ['revised-procedure', 'Revised Procedure & Checklist']]
 const L = ({ title, x }) => (
   <div>
     <h2>{title}</h2>
