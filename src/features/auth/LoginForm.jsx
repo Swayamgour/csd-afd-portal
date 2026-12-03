@@ -166,7 +166,7 @@ export default function LoginForm({ onNeedOtp }) {
     >
       <div className="between">
         <Link to="/register" className="vli">
-          New to the portal? Create an account
+          New User Registrations
         </Link>
         <button
           type="button"
@@ -338,37 +338,37 @@ export default function LoginForm({ onNeedOtp }) {
       </p>
 
       {/* {SHOW_DEMO_ACCOUNTS && ( */}
-        <details className="av2-demo">
-          <summary>
-            <span>Demo accounts for testing</span>
-            <ChevronDown size={18} aria-hidden="true" />
-          </summary>
-          <p className="av2-demo-note">Tap a role to fill its User ID and password.</p>
-          <div className="av2-demo-grid">
-            {TEST_ACCOUNTS.map((account) => {
-              const Icon = account.icon;
-              const selected = account.username === activeAccount;
-              return (
-                <button
-                  key={`${account.role}-${account.username}`}
-                  type="button"
-                  className={`av2-demo-tile ${selected ? 'is-selected' : ''}`}
-                  onClick={() => pickAccount(account)}
-                  aria-pressed={selected}
-                  title={account.label}
-                >
-                  <span className="av2-demo-icon" aria-hidden="true">
-                    <Icon size={18} />
-                  </span>
-                  <span className="av2-demo-text">
-                    <span className="av2-demo-tag">{account.tag}</span>
-                    <span className="av2-demo-label">{account.label}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </details>
+      <details className="av2-demo">
+        <summary>
+          <span>Demo accounts for testing</span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <p className="av2-demo-note">Tap a role to fill its User ID and password.</p>
+        <div className="av2-demo-grid">
+          {TEST_ACCOUNTS.map((account) => {
+            const Icon = account.icon;
+            const selected = account.username === activeAccount;
+            return (
+              <button
+                key={`${account.role}-${account.username}`}
+                type="button"
+                className={`av2-demo-tile ${selected ? 'is-selected' : ''}`}
+                onClick={() => pickAccount(account)}
+                aria-pressed={selected}
+                title={account.label}
+              >
+                <span className="av2-demo-icon" aria-hidden="true">
+                  <Icon size={18} />
+                </span>
+                <span className="av2-demo-text">
+                  <span className="av2-demo-tag">{account.tag}</span>
+                  <span className="av2-demo-label">{account.label}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </details>
       {/* )} */}
     </form>
   );

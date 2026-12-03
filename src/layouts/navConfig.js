@@ -13,7 +13,7 @@ export const ROLE_SIDEBAR_NAV = {
     { title: 'My Demands', to: '/beneficiary/demands', icon: FileText },
     { title: 'Supply Orders', to: '/beneficiary/orders', icon: Truck },
     { title: 'Payments', to: '/beneficiary/payments', icon: CreditCard },
-    { title: 'AFD Catalogue', to: '/beneficiary/products', icon: Package },
+    // { title: 'AFD Catalogue', to: '/beneficiary/products', icon: Package },
     { title: 'Profile & Records', to: '/beneficiary/profile', icon: User },
     { title: 'Documents', to: '/beneficiary/documents', icon: FileCheck },
     { title: 'Support Tickets', to: '/beneficiary/tickets', icon: HelpCircle },

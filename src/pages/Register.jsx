@@ -496,7 +496,7 @@ export default function Register() {
     <div className="wrap auth reg">
       <AuthArt
         title="Create your CSD AFD account."
-        text="Register with your grocery canteen card details. Registration is absolutely free."
+        text="Register with your grocery canteen card details."
       />
 
       <form
