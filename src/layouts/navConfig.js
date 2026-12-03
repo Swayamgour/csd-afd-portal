@@ -16,7 +16,7 @@ export const ROLE_SIDEBAR_NAV = {
     // { title: 'AFD Catalogue', to: '/beneficiary/products', icon: Package },
     { title: 'Profile & Records', to: '/beneficiary/profile', icon: User },
     { title: 'Documents', to: '/beneficiary/documents', icon: FileCheck },
-    { title: 'Support Tickets', to: '/beneficiary/tickets', icon: HelpCircle },
+    // { title: 'Support Tickets', to: '/beneficiary/tickets', icon: HelpCircle },
     // { title: 'Notifications', to: '/beneficiary/notifications', icon: Bell },
     // { title: 'Settings', to: '/beneficiary/settings', icon: Settings }
   ],

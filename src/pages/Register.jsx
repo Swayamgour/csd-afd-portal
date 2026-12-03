@@ -9,18 +9,15 @@ import { useRegisterMutation, useSendOtpMutation, useCheckDuplicatesMutation } f
 import EmailOtpModal from "../components/modals/EmailOtpModal.jsx";
 import { makeCaptcha } from "../utils/captcha.js";
 import DigiLockerButton from "../components/common/DigiLockerButton.jsx";
-import { RegisterCardSection, RegisterServiceSection, RegisterIdentitySection, RegisterAccountSection, RegisterSuccessCard } from "../components/register";
+import {
+  RegisterCardSection,
+  RegisterServiceSection,
+  RegisterIdentitySection,
+  RegisterAccountSection,
+  RegisterSuccessCard,
+  EMPLOYMENT_OPTIONS,
+} from "../components/register";
 import Loader from '../components/common/Loader.jsx';
-
-const EMPLOYMENT = ["Serving", "Retired", "Defence Civilian"];
-const ORGS = ["Army", "Navy", "Air Force", "Defence Civilian / Other"];
-const ENTITLEMENT = [
-  "Serving - Armed Forces",
-  "Retired - Armed Forces",
-  "Serving - Defence Civilian",
-  "Retired - Defence Civilian",
-];
-const PAY_LEVELS = Array.from({ length: 18 }, (_, i) => `Level ${i + 1}`);
 
 const INIT = {
   name: "",
@@ -199,6 +196,7 @@ export default function Register() {
     [cap, setCap] = useState(makeCaptcha),
     [capIn, setCapIn] = useState(""),
     [isOtpModalOpen, setIsOtpModalOpen] = useState(false),
+    [devOtp, setDevOtp] = useState(""),
     [isDispatchingOtp, setIsDispatchingOtp] = useState(false),
     [registrationSuccess, setRegistrationSuccess] = useState(false),
     [registeredUser, setRegisteredUser] = useState(null),
@@ -356,11 +354,12 @@ export default function Register() {
 
     // Step 2: Form is validated & unique -> Request backend to create and dispatch OTP securely
     try {
-      await sendOtpApi({
+      const otpRes = await sendOtpApi({
         target: f.email.trim(),
         purpose: "REGISTER_EMAIL",
       }).unwrap();
 
+      setDevOtp(otpRes?.data?.devOtp || otpRes?.devOtp || "");
       setTopErrorBanner("");
       setFormErrorList([]);
       setIsOtpModalOpen(true);
@@ -384,16 +383,12 @@ export default function Register() {
   };
 
   const handleOtpVerified = async (verifiedOtp) => {
+    const empOption = EMPLOYMENT_OPTIONS.find((o) => o.value === f.employment);
     const payload = {
       name: f.name.trim(),
       cardId: f.cardId.trim().toUpperCase(),
       chipNumber: f.chip.trim(),
-      employmentStatus:
-        f.employment === "Serving"
-          ? "SERVING"
-          : f.employment === "Retired"
-            ? "RETIRED"
-            : "DEFENCE_CIVILIAN",
+      employmentStatus: empOption?.status || "DEFENCE_CIVILIAN",
       organization: f.org,
       dob: f.dob,
       dateOfEnrollment: f.doe,
@@ -408,7 +403,7 @@ export default function Register() {
       password: f.pw,
       emailOtp: verifiedOtp,
       isEmailVerified: true,
-      category: "OTHER",
+      category: empOption?.category || "OTHER",
     };
 
     // 1. Persist to backend MongoDB
@@ -707,12 +702,16 @@ export default function Register() {
         onClose={() => setIsOtpModalOpen(false)}
         email={f.email}
         name={f.name}
+        devOtp={devOtp}
         onVerified={handleOtpVerified}
         onResendOtp={async () => {
-          await sendOtpApi({
+          const res = await sendOtpApi({
             target: f.email.trim(),
             purpose: "REGISTER_EMAIL",
           }).unwrap();
+          const nextOtp = res?.data?.devOtp || res?.devOtp || "";
+          setDevOtp(nextOtp);
+          return nextOtp;
         }}
         isSubmitting={isRegistering}
       />

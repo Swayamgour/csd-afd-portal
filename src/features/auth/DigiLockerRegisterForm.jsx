@@ -14,20 +14,7 @@ import {
 import EmailOtpModal from '../../components/modals/EmailOtpModal.jsx';
 import { digilockerMessage } from '../../utils/digilocker.js';
 import Loader from '../../components/common/Loader.jsx';
-
-const EMPLOYMENT = [
-  { label: 'Serving', value: 'SERVING' },
-  { label: 'Retired', value: 'RETIRED' },
-  { label: 'Defence Civilian', value: 'DEFENCE_CIVILIAN' },
-];
-const ORGS = ['Army', 'Navy', 'Air Force', 'Defence Civilian / Other'];
-const ENTITLEMENT = [
-  'Serving - Armed Forces',
-  'Retired - Armed Forces',
-  'Serving - Defence Civilian',
-  'Retired - Defence Civilian',
-];
-const PAY_LEVELS = Array.from({ length: 18 }, (_, i) => `Level ${i + 1}`);
+import { EMPLOYMENT_OPTIONS, ORGS, ENTITLEMENT, PAY_LEVELS } from '../../components/register';
 
 // same password rules as the normal registration form / backend
 const PW_RULES = [
@@ -66,7 +53,8 @@ function validate(f) {
   if (!f.employment) x.employment = 'Select employment status.';
   if (!f.org) x.org = 'Select organization.';
   if (!f.doe) x.doe = 'Select date of enrollment / commissioning.';
-  if (f.employment === 'RETIRED' && !f.dor) x.dor = 'Select date of retirement.';
+  const empStatus = EMPLOYMENT_OPTIONS.find((o) => o.value === f.employment)?.status;
+  if (empStatus === 'RETIRED' && !f.dor) x.dor = 'Select date of retirement.';
   if (!f.entitlement) x.entitlement = 'Select entitlement category.';
   if (!f.payLevel) x.payLevel = 'Select pay level.';
   if (!/^[A-Za-z]{5}\d{4}[A-Za-z]$/.test(f.pan.trim())) x.pan = 'Enter a valid PAN number.';
@@ -109,6 +97,7 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
   const [showPw, setShowPw] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
   const [otpOpen, setOtpOpen] = useState(false);
+  const [devOtp, setDevOtp] = useState('');
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(null);
 
@@ -140,7 +129,8 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
     setSending(true);
     setBanner('');
     try {
-      await sendOtp({ target: f.email.trim().toLowerCase(), purpose: 'REGISTER_EMAIL' }).unwrap();
+      const res = await sendOtp({ target: f.email.trim().toLowerCase(), purpose: 'REGISTER_EMAIL' }).unwrap();
+      setDevOtp(res?.data?.devOtp || res?.devOtp || '');
       setOtpOpen(true);
     } catch (err) {
       setBanner(err?.data?.message || err?.message || 'Could not send the verification email. Please try again.');
@@ -150,13 +140,14 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
   };
 
   const onOtpVerified = async (otp) => {
+    const empOpt = EMPLOYMENT_OPTIONS.find((o) => o.value === f.employment);
     const body = {
       ticket,
       name: f.name.trim(),
       dob: f.dob,
       cardId: f.cardId.trim().toUpperCase(),
       chipNumber: f.chip.trim(),
-      employmentStatus: f.employment,
+      employmentStatus: empOpt?.status || 'SERVING',
       organization: f.org,
       dateOfEnrollment: f.doe || undefined,
       dateOfRetirement: f.dor || undefined,
@@ -169,7 +160,7 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
       mobile: f.mobile.trim(),
       ...(f.setPassword ? { password: f.pw } : {}),
       emailOtp: otp,
-      category: 'OTHER',
+      category: empOpt?.category || 'OTHER',
     };
     try {
       const res = await completeRegistration(body).unwrap();
@@ -276,7 +267,7 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
         <Field id="dl-emp" label="Employment status" req err={errs.employment}>
           <select id="dl-emp" value={f.employment} onChange={set('employment')}>
             <option value="">Select</option>
-            {EMPLOYMENT.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {EMPLOYMENT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </Field>
         <Field id="dl-org" label="Organization" req err={errs.org}>
@@ -288,7 +279,7 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
         <Field id="dl-doe" label="Date of enrollment / commissioning" req err={errs.doe}>
           <input id="dl-doe" type="date" value={f.doe} onChange={set('doe')} />
         </Field>
-        <Field id="dl-dor" label="Date of retirement" req={f.employment === 'RETIRED'} err={errs.dor}>
+        <Field id="dl-dor" label="Date of retirement" req={EMPLOYMENT_OPTIONS.find((o) => o.value === f.employment)?.status === 'RETIRED'} err={errs.dor}>
           <input id="dl-dor" type="date" value={f.dor} onChange={set('dor')} />
         </Field>
         <Field id="dl-ent" label="Entitlement category" req err={errs.entitlement}>
@@ -364,9 +355,13 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
         onClose={() => setOtpOpen(false)}
         email={f.email}
         name={f.name}
+        devOtp={devOtp}
         onVerified={onOtpVerified}
         onResendOtp={async () => {
-          await sendOtp({ target: f.email.trim().toLowerCase(), purpose: 'REGISTER_EMAIL' }).unwrap();
+          const res = await sendOtp({ target: f.email.trim().toLowerCase(), purpose: 'REGISTER_EMAIL' }).unwrap();
+          const nextOtp = res?.data?.devOtp || res?.devOtp || '';
+          setDevOtp(nextOtp);
+          return nextOtp;
         }}
         isSubmitting={registering}
       />

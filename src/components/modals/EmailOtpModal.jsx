@@ -11,11 +11,13 @@ export default function EmailOtpModal({
   onClose,
   email,
   name,
+  devOtp = '',
   onVerified,
   onResendOtp,
   isSubmitting = false
 }) {
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
+  const [activeDevOtp, setActiveDevOtp] = useState(devOtp || '');
   const [expiresAt, setExpiresAt] = useState(Date.now() + 5 * 60 * 1000);
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes in seconds
   const [resendCooldown, setResendCooldown] = useState(45); // 45 seconds cooldown
@@ -27,6 +29,11 @@ export default function EmailOtpModal({
 
   const inputsRef = useRef([]);
 
+  // Sync devOtp prop updates
+  useEffect(() => {
+    setActiveDevOtp(devOtp || '');
+  }, [devOtp]);
+
   // Reset expiry window on modal open
   useEffect(() => {
     if (isOpen) {
@@ -35,10 +42,11 @@ export default function EmailOtpModal({
       setIsExpired(false);
       setIsVerified(false);
       setDigits(['', '', '', '', '', '']);
+      setActiveDevOtp(devOtp || '');
       setErrorMessage('');
       setStatusMessage(`Verification OTP sent to ${email}`);
     }
-  }, [isOpen, email]);
+  }, [isOpen, email, devOtp]);
 
   // Expiry countdown timer (5 minutes)
   useEffect(() => {
@@ -191,7 +199,10 @@ export default function EmailOtpModal({
 
     try {
       if (typeof onResendOtp === 'function') {
-        await onResendOtp();
+        const nextOtp = await onResendOtp();
+        if (typeof nextOtp === 'string' && nextOtp) {
+          setActiveDevOtp(nextOtp);
+        }
       }
       setStatusMessage(`Fresh 6-digit verification code sent to ${email}`);
       setExpiresAt(Date.now() + 5 * 60 * 1000);
@@ -292,6 +303,38 @@ export default function EmailOtpModal({
             <div className="csd-otp-status-banner error" role="alert">
               <AlertCircle size={18} className="flex-shrink-0" />
               <div>{errorMessage}</div>
+            </div>
+          )}
+
+          {activeDevOtp && (
+            <div className="dev-otp" style={{ marginBottom: 0 }}>
+              <span>
+                <b>Development OTP:</b>{' '}
+                <span className="font-mono ls-wide text-sm font-bold">{activeDevOtp}</span>
+              </span>
+              <button
+                type="button"
+                className="otp-link-btn"
+                style={{
+                  background: 'transparent',
+                  border: 0,
+                  padding: '0.25rem 0.4rem',
+                  fontWeight: 700,
+                  color: 'var(--brand, #1e4fd8)',
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                }}
+                disabled={isSubmitting || isVerified || isExpired}
+                onClick={() => {
+                  const code = String(activeDevOtp).replace(/\D/g, '').slice(0, 6);
+                  if (!code) return;
+                  setDigits(Array.from({ length: 6 }, (_, i) => code[i] || ''));
+                  setErrorMessage('');
+                  inputsRef.current[Math.min(5, code.length - 1)]?.focus();
+                }}
+              >
+                Auto Fill
+              </button>
             </div>
           )}
 

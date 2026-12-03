@@ -85,7 +85,7 @@ export function BeneficiaryProfile() {
   const tabs = [
     { id: 'personal', label: 'Personal & Service Records', icon: User },
     { id: 'contact', label: 'Contact & Residential Address', icon: MapPin },
-    { id: 'eligibility', label: 'AFD Entitlement & Pay Matrix', icon: ShieldCheck },
+    // { id: 'eligibility', label: 'AFD Entitlement & Pay Matrix', icon: ShieldCheck },
     { id: 'documents', label: 'Uploaded Documents', icon: FileCheck },
   ];
 
@@ -201,9 +201,10 @@ export function BeneficiaryProfile() {
                 </Button>
               </div>
             ) : (
-              <Button variant="outline" icon={Edit2} onClick={() => setEditing(true)}>
-                Edit Profile
-              </Button>
+              <></>
+              // <Button variant="outline" icon={Edit2} onClick={() => setEditing(true)}>
+              //   Edit Profile
+              // </Button>
             )
           ) : null
         }
@@ -241,10 +242,10 @@ export function BeneficiaryProfile() {
               <p className="small muted mb-1">
                 Service No: <b>{beneficiary.serviceNumber || 'Not Set'}</b> · PAN: <b>{beneficiary.pan || 'Not Set'}</b> · Card ID: <b>{beneficiary.cardId || 'Not Set'}</b>
               </p>
-              <p className={`small font-medium mb-0 ${isVerified ? 'text-green' : 'text-amber-600'}`}>
+              {/* <p className={`small font-medium mb-0 ${isVerified ? 'text-green' : 'text-amber-600'}`}>
                 ● Verification Status: <b>{beneficiary.verificationStatus || 'PENDING'}</b>
                 {userAccount.isEmailVerified && ' (Email Verified ✓)'}
-              </p>
+              </p> */}
             </div>
           </div>
 
@@ -529,7 +530,7 @@ export function BeneficiaryProfile() {
       )}
 
       {/* Tab 3: Entitlement & Pay Matrix */}
-      {activeTab === 'eligibility' && (
+      {/* {activeTab === 'eligibility' && (
         <Card title="CSD AFD Entitlement Matrix (As per Ministry of Defence Guidelines)">
           <div className="eligibility-cards-grid row gap-2 mb-3">
             <div className="panel p-3 border-left-brand flex-1">
@@ -566,7 +567,7 @@ export function BeneficiaryProfile() {
             *Note: Concessional pricing is evaluated excluding commercial state VAT/local duties as per Army Order 11/2020 and revised MoD notifications.
           </p>
         </Card>
-      )}
+      )} */}
 
       {/* Tab 4: Documents */}
       {activeTab === 'documents' && (

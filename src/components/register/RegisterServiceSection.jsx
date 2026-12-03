@@ -2,15 +2,60 @@ import React from "react";
 import { Calendar, IdCard } from "lucide-react";
 import { Field, Section } from "./RegisterField.jsx";
 
-export const EMPLOYMENT = ["Serving", "Retired", "Defence Civilian"];
-export const ORGS = ["Army", "Navy", "Air Force", "Defence Civilian / Other"];
+export const EMPLOYMENT_OPTIONS = [
+  { label: "Servicemen", value: "Servicemen", status: "SERVING", category: "SERVING" },
+  { label: "Agniveer", value: "Agniveer", status: "SERVING", category: "SERVING" },
+  { label: "ESM", value: "ESM", status: "RETIRED", category: "EX_SERVICEMAN" },
+  { label: "Serving Defence Civilians", value: "Serving Defence Civilians", status: "DEFENCE_CIVILIAN", category: "DEFENCE_CIVILIAN" },
+  { label: "On Deputation", value: "On Deputation", status: "SERVING", category: "OTHER" },
+  { label: "Retired Defence Civilians", value: "Retired Defence Civilians", status: "RETIRED", category: "DEFENCE_CIVILIAN" },
+];
+export const EMPLOYMENT = EMPLOYMENT_OPTIONS.map((o) => o.label);
+export const ORGS = [
+  "Army",
+  "Air Force",
+  "Navy",
+  "Assam Rifles",
+  "Coast Guard",
+  "GREF",
+  "Defence Civilians",
+  "Other Uniformed Organisations",
+];
 export const ENTITLEMENT = [
   "Serving - Armed Forces",
   "Retired - Armed Forces",
   "Serving - Defence Civilian",
   "Retired - Defence Civilian",
 ];
-export const PAY_LEVELS = Array.from({ length: 18 }, (_, i) => `Level ${i + 1}`);
+export const PAY_LEVELS = [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "5A",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "10A",
+  "10B",
+  "11",
+  "11A",
+  "11B",
+  "12",
+  "12A",
+  "12B",
+  "13",
+  "13A",
+  "13B",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+];
 
 export function RegisterServiceSection({ f, shown, set }) {
   return (
