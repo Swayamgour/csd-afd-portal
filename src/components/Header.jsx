@@ -116,7 +116,7 @@ export default function Header() {
         <div className="actions">
           {!isAuthPage && isAuthenticated && (
             <>
-              <Link
+              {/* <Link
                 to="/products?wish=1"
                 className="act"
                 aria-label={`Wishlist, ${wish.length} items`}
@@ -124,7 +124,7 @@ export default function Header() {
                 <Heart size={20} />
                 {wish.length > 0 && <b>{wish.length}</b>}
                 <span>Wishlist</span>
-              </Link>
+              </Link> */}
               <Link
                 to="/cart"
                 className="act"
