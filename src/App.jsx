@@ -118,11 +118,13 @@ const OemDealerProducts = lazyImport(() => import('./features/oem/OemDealerProdu
 const OemPricing = lazyImport(() => import('./features/oem/OemPricing.jsx'), 'OemPricing');
 const OemOrders = lazyImport(() => import('./features/oem/OemOrders.jsx'), 'OemOrders');
 const OemDemands = lazyImport(() => import('./features/oem/OemDemands.jsx'), 'OemDemands');
+const OemDemandDetail = lazyImport(() => import('./features/oem/OemDemandDetail.jsx'), 'OemDemandDetail');
 const OemDocuments = lazyImport(() => import('./features/oem/OemDocuments.jsx'), 'OemDocuments');
 const OemReports = lazyImport(() => import('./features/oem/OemReports.jsx'), 'OemReports');
 const OemDealerRequests = lazyImport(() => import('./features/oem/OemDealerRequests.jsx'), 'default');
 const CsdDealerRequests = lazyImport(() => import('./features/csd/CsdDealerRequests.jsx'), 'default');
 const NewDealerRequestPage = lazyImport(() => import('./features/dealerRequest/NewDealerRequestPage.jsx'), 'default');
+const DealerRequestDetailPage = lazyImport(() => import('./features/dealerRequest/DealerRequestDetailPage.jsx'), 'default');
 const DepotDealerRequests = lazyImport(() => import('./features/depot/DepotDealerRequests.jsx'), 'default');
 const OemProfile = lazyImport(() => import('./features/oem/OemProfile.jsx'), 'OemProfile');
 
@@ -255,6 +257,7 @@ export default function App() {
           <Route path="/csd/oems/:id/edit" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><OemFormPage /></RoleRoute>} />
           <Route path="/csd/dealers" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdDealers /></RoleRoute>} />
           <Route path="/csd/dealer-requests" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdDealerRequests /></RoleRoute>} />
+          <Route path="/csd/dealer-requests/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><DealerRequestDetailPage mode="csd" /></RoleRoute>} />
           <Route path="/csd/dealers/new" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><DealerFormPage /></RoleRoute>} />
           <Route path="/csd/dealers/:id/edit" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><DealerFormPage /></RoleRoute>} />
           <Route path="/csd/dealer-products" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><DealerProducts /></RoleRoute>} />
@@ -290,6 +293,7 @@ export default function App() {
           <Route path="/depot/support" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><RoleSupport variant="depot" /></RoleRoute>} />
           <Route path="/depot/profile" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><DepotProfile /></RoleRoute>} />
           <Route path="/depot/dealer-requests" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><DepotDealerRequests /></RoleRoute>} />
+          <Route path="/depot/dealer-requests/:id" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><DealerRequestDetailPage mode="depot" /></RoleRoute>} />
 
           {/* 4. URC PORTAL */}
           <Route path="/urc/dashboard" element={<RoleRoute allowedRoles={[ROLES.URC_USER]}><UrcDashboard /></RoleRoute>} />
@@ -315,6 +319,7 @@ export default function App() {
           <Route path="/oem/pricing/:id/edit" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemPricingFormPage /></RoleRoute>} />
           <Route path="/oem/orders" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemOrders /></RoleRoute>} />
           <Route path="/oem/demands" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDemands /></RoleRoute>} />
+          <Route path="/oem/demands/:id" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDemandDetail /></RoleRoute>} />
           <Route path="/oem/documents" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDocuments /></RoleRoute>} />
           <Route path="/oem/reports" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemReports /></RoleRoute>} />
           <Route path="/oem/notifications" element={<RoleRoute allowedRoles={[ROLES.OEM]}><RoleNotifications variant="oem" /></RoleRoute>} />
@@ -322,6 +327,7 @@ export default function App() {
           <Route path="/oem/profile" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemProfile /></RoleRoute>} />
           <Route path="/oem/dealer-requests" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDealerRequests /></RoleRoute>} />
           <Route path="/oem/dealer-requests/new" element={<RoleRoute allowedRoles={[ROLES.OEM]}><NewDealerRequestPage /></RoleRoute>} />
+          <Route path="/oem/dealer-requests/:id" element={<RoleRoute allowedRoles={[ROLES.OEM]}><DealerRequestDetailPage mode="oem" /></RoleRoute>} />
 
           {/* 6. DEALER PORTAL */}
           <Route path="/dealer/dashboard" element={<RoleRoute allowedRoles={[ROLES.DEALER_USER]}>

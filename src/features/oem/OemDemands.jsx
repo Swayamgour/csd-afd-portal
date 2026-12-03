@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { RefreshCw, Search, Eye } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
@@ -7,17 +8,15 @@ import StatusBadge from '../../components/common/StatusBadge.jsx';
 import Button from '../../components/common/Button.jsx';
 import { formatCurrency } from '../../utils/formatters.js';
 import { useDebounce } from '../../hooks/useDebounce.js';
-import { useGetOemDemandsQuery, useGetOemDemandByIdQuery } from '../../redux/api/oemApi.js';
-import Loader from '../../components/common/Loader.jsx';
+import { useGetOemDemandsQuery } from '../../redux/api/oemApi.js';
 
 export default function OemDemands() {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 400);
   const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
-
-  const [selectedDemandId, setSelectedDemandId] = useState(null);
 
   const queryParams = useMemo(() => {
     const p = { page, limit: pageSize };
@@ -33,13 +32,12 @@ export default function OemDemands() {
     refetch,
   } = useGetOemDemandsQuery(queryParams);
 
-  const { data: demandDetail, isLoading: loadingDetail } = useGetOemDemandByIdQuery(
-    selectedDemandId,
-    { skip: !selectedDemandId }
-  );
-
   const demands = demandsData?.items || [];
   const meta = demandsData?.meta || {};
+
+  const openDemand = (r) => {
+    if (r?._id) navigate(`/oem/demands/${r._id}`);
+  };
 
   const columns = [
     {
@@ -100,7 +98,10 @@ export default function OemDemands() {
           size="sm"
           variant="outline"
           icon={Eye}
-          onClick={() => setSelectedDemandId(r._id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            openDemand(r);
+          }}
         >
           View
         </Button>
@@ -129,91 +130,6 @@ export default function OemDemands() {
           </Button>
         }
       />
-
-      {/* Demand Details Inline Dossier */}
-      {Boolean(selectedDemandId) && (
-        <Card
-          className="mb-4 border-accent"
-          title={`Demand Ref: ${demandDetail?.demandNo || '...'}`}
-          subtitle="Sanctioned Defence Purchase Demand Profile"
-          headerAction={
-            <Button variant="outline" size="sm" onClick={() => setSelectedDemandId(null)}>
-              Close Dossier
-            </Button>
-          }
-        >
-          {loadingDetail ? (
-            <Loader label="Loading demand specifications" />
-          ) : (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 cols-md-4 gap-3 p-3 bg-slate-50 rounded-lg text-sm border">
-                <div>
-                  <span className="text-muted block text-xs">Demand Number:</span>
-                  <span className="font-mono font-semibold text-brand">{demandDetail?.demandNo}</span>
-                </div>
-                <div>
-                  <span className="text-muted block text-xs">Status:</span>
-                  <StatusBadge status={demandDetail?.status} />
-                </div>
-                <div>
-                  <span className="text-muted block text-xs">Vehicle Model:</span>
-                  <span className="font-medium">
-                    {demandDetail?.productSnapshot?.name || demandDetail?.productId?.name || '—'}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-muted block text-xs">CSD Index / SKU:</span>
-                  <span className="font-mono">
-                    {demandDetail?.productSnapshot?.sku || demandDetail?.productId?.sku || '—'}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-muted block text-xs">Assigned Dealership:</span>
-                  <span className="font-medium">{demandDetail?.dealerId?.name || '—'}</span>
-                  {demandDetail?.dealerId?.city && (
-                    <span className="muted small block">{demandDetail.dealerId.city}, {demandDetail.dealerId.state}</span>
-                  )}
-                </div>
-                <div>
-                  <span className="text-muted block text-xs">Regional CSD Depot:</span>
-                  <span>{demandDetail?.depotId?.name || '—'}</span>
-                </div>
-                <div>
-                  <span className="text-muted block text-xs">Sanctioned Total:</span>
-                  <span className="font-mono font-bold text-slate-900">
-                    {formatCurrency(demandDetail?.totalAmount || 0)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-muted block text-xs">Payment Status:</span>
-                  <span className="badge badge-success">{demandDetail?.paymentStatus || 'PAID'}</span>
-                </div>
-              </div>
-
-              {/* Sanitized Beneficiary Profile */}
-              <div className="p-3 border rounded-lg text-sm bg-white">
-                <h4 className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">
-                  Beneficiary Quota Information
-                </h4>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <span className="text-muted block">Entitlement Category:</span>
-                    <span className="font-medium">
-                      {demandDetail?.beneficiarySnapshot?.category || 'Armed Forces Personnel'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted block">Service Details:</span>
-                    <span className="font-mono">
-                      {demandDetail?.beneficiarySnapshot?.serviceNumber || 'Verified Defence Record'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </Card>
-      )}
 
       <Card>
         <div className="flex flex-wrap gap-2 justify-between items-center mb-3">
@@ -254,6 +170,7 @@ export default function OemDemands() {
           columns={columns}
           data={demands}
           loading={isLoading}
+          onRowClick={openDemand}
           pagination={{
             page: meta.page || page,
             totalPages: meta.totalPages || meta.pages || Math.ceil((meta.total || 0) / pageSize) || 1,

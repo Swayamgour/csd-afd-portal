@@ -1,24 +1,23 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshCw, Search, Plus, Eye } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Search, Plus, Eye } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import DataTable from '../../components/common/DataTable.jsx';
 import Badge from '../../components/common/Badge.jsx';
 import Button from '../../components/common/Button.jsx';
-import Modal from '../../components/common/Modal.jsx';
 import Tabs from '../../components/common/Tabs.jsx';
-import { useGetDealerRequestsQuery, useGetDealerRequestByIdQuery } from '../../redux/api/dealerRequestApi.js';
-import DealerRequestDetail from './DealerRequestDetail.jsx';
+import { useGetDealerRequestsQuery } from '../../redux/api/dealerRequestApi.js';
 import { statusMeta, fmtDateTime } from './dealerRequestUtils.js';
-import Loader from '../../components/common/Loader.jsx';
 
+export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs, onNew, newLabel = 'New dealer request', showOem = false, showDepot = false, detailBasePath }) {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const basePath = (detailBasePath || pathname).replace(/\/$/, '');
 
-
-export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs, renderActions, onNew, newLabel = 'New dealer request', showOem = false, showDepot = false, oemView = false, depotView = false }) {
   const [tab, setTab] = useState(tabs[0].id);
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
-  const [openId, setOpenId] = useState(null);
 
   const active = tabs.find((t) => t.id === tab) || tabs[0];
   const params = useMemo(() => {
@@ -28,12 +27,13 @@ export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs
     return p;
   }, [active, q, page]);
 
-  const { data, isLoading, isFetching, refetch } = useGetDealerRequestsQuery(params);
+  const { data, isLoading } = useGetDealerRequestsQuery(params);
   const items = data?.items || [];
   const meta = data?.meta || {};
 
-  // detail is fetched separately so the dialog always shows history + fresh status after an action
-  const { data: detail, isFetching: loadingDetail } = useGetDealerRequestByIdQuery(openId, { skip: !openId });
+  const openDetail = (r) => {
+    if (r?._id) navigate(`${basePath}/${r._id}`);
+  };
 
   const columns = [
     {
@@ -75,12 +75,20 @@ export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs
       header: 'Action',
       accessor: '_id',
       render: (r) => (
-        <Button size="sm" variant="outline" icon={Eye} onClick={() => setOpenId(r._id)}>Open</Button>
+        <Button
+          size="sm"
+          variant="outline"
+          icon={Eye}
+          onClick={(e) => {
+            e.stopPropagation();
+            openDetail(r);
+          }}
+        >
+          Open
+        </Button>
       ),
     },
   ];
-
-  const close = () => setOpenId(null);
 
   return (
     <div className="dealer-requests-page">
@@ -90,7 +98,6 @@ export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs
         breadcrumbs={breadcrumbs}
         actions={
           <>
-            {/* <Button variant="outline" size="sm" icon={RefreshCw} loading={isFetching} onClick={() => refetch()}>Refresh</Button> */}
             {onNew && <Button size="sm" icon={Plus} onClick={onNew}>{newLabel}</Button>}
           </>
         }
@@ -115,29 +122,10 @@ export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs
           loading={isLoading}
           emptyTitle="No dealer requests"
           emptyText="Nothing to show in this tab."
-          onRowClick={(r) => setOpenId(r._id)}
+          onRowClick={openDetail}
           pagination={{ page: meta.page || page, totalPages: meta.pages || 1, totalItems: meta.total, onPageChange: setPage }}
         />
       </Card>
-
-      {openId && (
-        <Modal
-          isOpen
-          onClose={close}
-          title={detail ? `Dealer request ${detail.requestNo}` : 'Dealer request'}
-          subtitle={detail?.dealer?.name}
-          maxWidth="860px"
-        >
-          {!detail || (loadingDetail && detail._id !== openId) ? (
-            <Loader label="Loading" />
-          ) : (
-            <>
-              <DealerRequestDetail request={detail} oemView={oemView} depotView={depotView} />
-              {renderActions && <div style={{ borderTop: '1px solid var(--border, #e2e8f0)', paddingTop: 14 }}>{renderActions(detail, { close })}</div>}
-            </>
-          )}
-        </Modal>
-      )}
     </div>
   );
 }

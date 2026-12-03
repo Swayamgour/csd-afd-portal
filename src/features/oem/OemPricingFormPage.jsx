@@ -280,7 +280,7 @@ export default function OemPricingFormPage() {
                   onChange={(e) => setBulkPrice(e.target.value)}
                 />
               </div>
-              <Button type="button" variant="outline" size="sm" icon={Wand2} disabled={!selected.size} onClick={() => applyBulk([...selected])}>
+              {/* <Button type="button" variant="outline" size="sm" icon={Wand2} disabled={!selected.size} onClick={() => applyBulk([...selected])}>
                 Selected states ({selected.size}) me lagao
               </Button>
               <Button type="button" variant="outline" size="sm" onClick={() => applyBulk(INDIAN_STATES)}>
@@ -288,7 +288,7 @@ export default function OemPricingFormPage() {
               </Button>
               <Button type="button" variant="outline" size="sm" disabled={!product?.price} onClick={fillWithProductPrice}>
                 Khaali states me standard price bharo
-              </Button>
+              </Button> */}
             </div>
           </Card>
 

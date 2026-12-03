@@ -1,6 +1,5 @@
-// import React from 'react';
+import React from 'react';
 import DealerRequestsBoard from '../dealerRequest/DealerRequestsBoard.jsx';
-import DepotActions from '../dealerRequest/DepotActions.jsx';
 
 const TABS = [
   { id: 'all', label: 'All', statuses: '' },
@@ -16,9 +15,8 @@ export default function DepotDealerRequests() {
       subtitle="New dealer requests forwarded by Admin. Verify the dealer, upload the report and photos, then submit to Admin."
       breadcrumbs={[{ label: 'Depot Portal', href: '/depot/dashboard' }, { label: 'Dealer Requests' }]}
       tabs={TABS}
+      detailBasePath="/depot/dealer-requests"
       showOem
-      depotView
-      renderActions={(r, ctx) => <DepotActions request={r} close={ctx.close} />}
     />
   );
 }
