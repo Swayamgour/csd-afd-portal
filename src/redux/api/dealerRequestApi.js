@@ -54,6 +54,16 @@ export const dealerRequestApi = api.injectEndpoints({
       transformResponse: unwrap,
     }),
 
+    // Validate Step-1 dealer details before uploading files
+    validateDealerRequestDetails: builder.mutation({
+      query: (body) => ({
+        url: '/dealer-requests/validate-details',
+        method: 'POST',
+        body,
+      }),
+      transformResponse: unwrap,
+    }),
+
     // Create dealer request
     createDealerRequest: builder.mutation({
       query: (body) => ({
@@ -177,6 +187,7 @@ export const {
   useGetDealerRequestByIdQuery,
   useGetDealerRequestSummaryQuery,
   useGetDealerRequestDepotOptionsQuery,
+  useValidateDealerRequestDetailsMutation,
   useCreateDealerRequestMutation,
   useCancelDealerRequestMutation,
   useForwardDealerRequestToDepotMutation,

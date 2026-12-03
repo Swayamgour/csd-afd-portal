@@ -31,14 +31,14 @@ export default function HeaderBar({ onToggleSidebar }) {
         <FontSizeResizer />
 
         {/* Helpdesk shortcut */}
-        <Link
+        {/* <Link
           to="/helpdesk/knowledge-base"
           className="header-icon-btn circle"
           title="Helpdesk & Guidelines"
           aria-label="Help and Knowledge Base"
         >
           <HelpCircle size={18} />
-        </Link>
+        </Link> */}
 
         {/* Notifications */}
         <NotificationCenter />

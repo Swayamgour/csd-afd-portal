@@ -7,7 +7,11 @@ import Button from '../../components/common/Button.jsx';
 import Input from '../../components/common/Input.jsx';
 import Select from '../../components/common/Select.jsx';
 import Badge from '../../components/common/Badge.jsx';
-import { useCreateDealerRequestMutation, useUploadDealerRequestPhotosMutation } from '../../redux/api/dealerRequestApi.js';
+import {
+  useCreateDealerRequestMutation,
+  useUploadDealerRequestPhotosMutation,
+  useValidateDealerRequestDetailsMutation,
+} from '../../redux/api/dealerRequestApi.js';
 import { useGetCategoriesQuery } from '../../redux/api/productApi.js';
 import { getErrorMessage } from '../../utils/apiError.js';
 import { fileSrc, placeholderPhoto } from './dealerRequestUtils.js';
@@ -189,6 +193,34 @@ function sanitize(k, val) {
   }
 }
 
+const SERVER_CODE_FIELD = {
+  EMAIL_EXISTS: 'email',
+  CODE_EXISTS: 'proposedCode',
+  NO_DEPOT_FOR_STATE: 'state',
+};
+
+function buildDealerDetailsPayload(f) {
+  return {
+    name: f.name.trim(),
+    proposedCode: f.proposedCode.trim() || undefined,
+    dealershipType: f.dealershipType.trim() || undefined,
+    person: f.person.trim() || undefined,
+    phone: f.phone.trim(),
+    landline: f.landline.trim() || undefined,
+    email: f.email.trim() || undefined,
+    gstin: f.gstin.trim().toUpperCase() || undefined,
+    panNumber: f.panNumber.trim().toUpperCase() || undefined,
+    stateCode: f.stateCode.trim() || undefined,
+    district: f.district.trim() || undefined,
+    city: f.city.trim(),
+    state: f.state.trim().toUpperCase(),
+    pincode: f.pincode.trim() || undefined,
+    address: f.address.trim() || undefined,
+    remarks: f.remarks.trim() || undefined,
+    indemnityBondSubmitted: Boolean(f.indemnityBondSubmitted),
+  };
+}
+
 function Stepper({ step }) {
   const items = [
     { n: 1, label: 'Dealership Details' },
@@ -240,6 +272,7 @@ export default function NewDealerRequestPage() {
   const [docErrors, setDocErrors] = useState(null); // null = not tried to submit yet; else { missingDocs: [...], photosShort: n }
 
   const [create, { isLoading: submitting }] = useCreateDealerRequestMutation();
+  const [validateDetails, { isLoading: validatingDetails }] = useValidateDealerRequestDetailsMutation();
   const [uploadFile] = useUploadDealerRequestPhotosMutation();
 
   // Dealership Type options come from GET /categories (active only)
@@ -299,6 +332,7 @@ export default function NewDealerRequestPage() {
     }
     // GST related errors clear once state / pan change
     if (k === 'state' && errors.gstin) setError('gstin', '');
+    if (apiErr) setApiErr('');
   };
 
   const onBlur = (k) => () => setError(k, validateField(k, f));
@@ -349,11 +383,65 @@ export default function NewDealerRequestPage() {
     return !firstBad;
   };
 
-  const handleNext = () => {
+  const focusElement = (id) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.focus?.();
+      }
+    }, 40);
+  };
+
+  const applyApiError = (err, fallback) => {
+    const code = err?.data?.code;
+    const details = Array.isArray(err?.data?.details) ? err.data.details : [];
+    const baseMsg = getErrorMessage(err, fallback);
+    const detailMsg = details.length ? details.map((d) => d.message).filter(Boolean).join('; ') : '';
+    const msg = detailMsg && baseMsg === 'Validation failed' ? detailMsg : baseMsg;
+    setApiErr(msg);
+
+    const mappedField = SERVER_CODE_FIELD[code];
+    if (mappedField) {
+      setError(mappedField, msg);
+      setStep(1);
+      focusElement(`dr-${mappedField}`);
+      return;
+    }
+
+    if (code === 'REQUEST_ALREADY_OPEN') {
+      setStep(1);
+      focusElement('dr-api-error');
+      return;
+    }
+
+    const step1Detail = details.find((d) => FIELD_ORDER.includes(d.path));
+    if (step1Detail) {
+      setError(step1Detail.path, step1Detail.message || msg);
+      setStep(1);
+      focusElement(`dr-${step1Detail.path}`);
+      return;
+    }
+
+    focusElement('dr-api-error');
+  };
+
+  const handleNext = async () => {
     setApiErr('');
-    if (validateStep1()) {
+    if (!validateStep1()) return;
+
+    try {
+      await validateDetails(buildDealerDetailsPayload(f)).unwrap();
       setStep(2);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      // Fall back cleanly if running against an older backend without /validate-details
+      if (err?.status === 404) {
+        setStep(2);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      applyApiError(err, 'Unable to verify dealership details.');
     }
   };
 
@@ -425,24 +513,10 @@ export default function NewDealerRequestPage() {
       return;
     }
 
+    const base = buildDealerDetailsPayload(f);
     const payload = {
-      name: f.name.trim(),
-      proposedCode: f.proposedCode.trim() || undefined,
-      dealershipType: f.dealershipType.trim() || undefined,
-      person: f.person.trim() || undefined,
-      phone: f.phone.trim(),
-      landline: f.landline.trim() || undefined,
-      email: f.email.trim() || undefined,
-      gstin: f.gstin.trim().toUpperCase() || undefined,
-      panNumber: f.panNumber.trim().toUpperCase() || undefined,
-      stateCode: f.stateCode.trim() || undefined,
-      district: f.district.trim() || undefined,
-      city: f.city.trim(),
-      state: f.state.trim().toUpperCase(),
-      pincode: f.pincode.trim() || undefined,
-      address: f.address.trim() || undefined,
-      remarks: f.remarks.trim() || undefined,
-      indemnityBondSubmitted: Boolean(f.indemnityBondSubmitted || docs.indemnityBond),
+      ...base,
+      indemnityBondSubmitted: Boolean(base.indemnityBondSubmitted || docs.indemnityBond),
       documents: { ...docs, showroomPhotos },
     };
 
@@ -450,7 +524,7 @@ export default function NewDealerRequestPage() {
       await create(payload).unwrap();
       navigate(LIST_ROUTE);
     } catch (err) {
-      setApiErr(getErrorMessage(err, 'Failed to raise dealer request.'));
+      applyApiError(err, 'Failed to raise dealer request.');
     }
   };
 
@@ -478,7 +552,7 @@ export default function NewDealerRequestPage() {
         <Stepper step={step} />
 
         {apiErr && (
-          <div className="alert-banner error small mb-2 row align-center gap-1" role="alert">
+          <div id="dr-api-error" className="alert-banner error small mb-2 row align-center gap-1" role="alert">
             <AlertCircle size={16} />
             <span>{apiErr}</span>
           </div>
@@ -724,6 +798,13 @@ export default function NewDealerRequestPage() {
               />
             </div>
 
+            {apiErr && (
+              <div className="alert-banner error small mt-2 row align-center gap-1" role="alert">
+                <AlertCircle size={16} />
+                <span>{apiErr}</span>
+              </div>
+            )}
+
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, gap: 8, flexWrap: 'wrap' }}>
               <div>
                 {scrutiny.gstStateMatch && scrutiny.gstPanMatch ? (
@@ -733,8 +814,8 @@ export default function NewDealerRequestPage() {
                 ) : null}
               </div>
               <div className="row align-center gap-1">
-                <Button variant="outline" onClick={goBackToList}>Cancel</Button>
-                <Button type="submit" iconRight={ArrowRight}>Next</Button>
+                <Button variant="outline" onClick={goBackToList} disabled={validatingDetails}>Cancel</Button>
+                <Button type="submit" iconRight={ArrowRight} loading={validatingDetails}>Next</Button>
               </div>
             </div>
           </form>
@@ -878,6 +959,13 @@ export default function NewDealerRequestPage() {
                 Add Showroom Photos
               </Button>
             </div>
+
+            {apiErr && (
+              <div className="alert-banner error small mt-2 row align-center gap-1" role="alert">
+                <AlertCircle size={16} />
+                <span>{apiErr}</span>
+              </div>
+            )}
 
             {/* footer: Back + Submit (Submit appears only on this step) */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, gap: 8, flexWrap: 'wrap' }}>
