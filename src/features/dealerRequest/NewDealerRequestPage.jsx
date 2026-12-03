@@ -10,7 +10,7 @@ import Badge from '../../components/common/Badge.jsx';
 import { useCreateDealerRequestMutation, useUploadDealerRequestPhotosMutation } from '../../redux/api/dealerRequestApi.js';
 import { useGetCategoriesQuery } from '../../redux/api/productApi.js';
 import { getErrorMessage } from '../../utils/apiError.js';
-import { fileSrc } from './dealerRequestUtils.js';
+import { fileSrc, placeholderPhoto } from './dealerRequestUtils.js';
 import {
   STATE_OPTIONS,
   OTHER_CITY,
@@ -834,8 +834,16 @@ export default function NewDealerRequestPage() {
 
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
                 {showroomPhotos.map((url, idx) => (
-                  <div key={url + idx} style={{ position: 'relative', width: 90, height: 70, borderRadius: 6, overflow: 'hidden', border: '1px solid #cbd5e1' }}>
-                    <img src={fileSrc(url)} alt={`Showroom ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <div key={url + idx} style={{ position: 'relative', width: 90, height: 70, borderRadius: 6, overflow: 'hidden', border: '1px solid #cbd5e1', background: '#f8fafc' }}>
+                    <img
+                      src={fileSrc(url)}
+                      alt={`Showroom ${idx + 1}`}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = placeholderPhoto(`Showroom ${idx + 1}`);
+                      }}
+                    />
                     <button
                       type="button"
                       onClick={() => removePhoto(idx)}

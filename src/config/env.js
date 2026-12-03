@@ -7,13 +7,13 @@
  *   1. VITE_API_BASE_URL  (preferred)
  *   2. VITE_API_URL       (legacy alias)
  *   3. dev build   -> http://localhost:5000/api/v1
- *      prod build  -> <current origin>/api/v1 (same-origin reverse proxy)
+ *      prod build  -> https://csd-afd-backend.onrender.com/api/v1
  */
 const fromEnv = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '';
 
 const fallback = import.meta.env.DEV
   ? 'http://localhost:5000/api/v1'
-  : `${typeof window !== 'undefined' ? window.location.origin : ''}/api/v1`;
+  : 'https://csd-afd-backend.onrender.com/api/v1';
 
 export const API_BASE_URL = (fromEnv || fallback).replace(/\/$/, '');
 

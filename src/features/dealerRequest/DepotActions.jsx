@@ -4,7 +4,7 @@ import Button from '../../components/common/Button.jsx';
 import Select from '../../components/common/Select.jsx';
 import Input from '../../components/common/Input.jsx';
 import { useSubmitDepotVerificationMutation, useUploadDealerRequestPhotosMutation } from '../../redux/api/dealerRequestApi.js';
-import { fileSrc } from './dealerRequestUtils.js';
+import { fileSrc, placeholderPhoto } from './dealerRequestUtils.js';
 import { getErrorMessage } from '../../utils/apiError.js';
 import { ErrorBanner, RemarksField, ActionBox } from './ActionBits.jsx';
 
@@ -193,8 +193,16 @@ export default function DepotActions({ request, close }) {
             {photos.length > 0 && (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {photos.map((p, i) => (
-                  <div key={i} style={{ width: 50, height: 40, borderRadius: 4, overflow: 'hidden', border: '1px solid #cbd5e1' }}>
-                    <img src={fileSrc(p)} alt={`Photo ${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <div key={i} style={{ width: 50, height: 40, borderRadius: 4, overflow: 'hidden', border: '1px solid #cbd5e1', background: '#f8fafc' }}>
+                    <img
+                      src={fileSrc(p)}
+                      alt={`Photo ${i + 1}`}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = placeholderPhoto(`Photo ${i + 1}`);
+                      }}
+                    />
                   </div>
                 ))}
               </div>
