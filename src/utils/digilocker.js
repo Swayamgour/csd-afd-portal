@@ -6,17 +6,33 @@ import { API_BASE_URL } from '../config/env.js';
 
 const API_BASE = API_BASE_URL;
 
-export function startDigiLocker(mode, options = {}) {
+const BIND_KEY = 'csd_dl_bind';
+
+/** Secret that ties the returned ticket to this browser tab. */
+export const getDigiLockerBind = () => sessionStorage.getItem(BIND_KEY) || '';
+
+// crypto.subtle needs HTTPS (or localhost)
+async function createBindHash() {
+  const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  const bind = hex(crypto.getRandomValues(new Uint8Array(32)));
+  sessionStorage.setItem(BIND_KEY, bind);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(bind));
+  return hex(new Uint8Array(digest));
+}
+
+export async function startDigiLocker(mode, options = {}) {
   const m = String(mode).toUpperCase();
   if (!['LOGIN', 'REGISTER'].includes(m)) throw new Error('Invalid DigiLocker mode');
   const params = new URLSearchParams({ mode: m });
   if (options.dlFlow === 'signup') params.set('dl_flow', 'signup');
   if (options.prompt === 'login' || options.prompt === 'login_mobile') params.set('prompt', options.prompt);
   if (options.loginHint) params.set('login_hint', String(options.loginHint));
+  params.set('bindHash', await createBindHash());
   window.location.assign(`${API_BASE}/auth/digilocker/start?${params.toString()}`);
 }
 
 const MESSAGES = {
+  INVALID_BIND: 'The DigiLocker request was not valid. Please start again.',
   DIGILOCKER_DISABLED: 'DigiLocker sign-in is not available right now. Please use your User ID and password.',
   ACCESS_DENIED: 'You did not allow access in DigiLocker. Please try again and tap "Allow".',
   NO_CODE: 'DigiLocker did not return an authorisation. Please try again.',

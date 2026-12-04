@@ -12,7 +12,7 @@ import {
   useDigilockerCompleteRegistrationMutation,
 } from '../../redux/api/authApi.js';
 import EmailOtpModal from '../../components/modals/EmailOtpModal.jsx';
-import { digilockerMessage } from '../../utils/digilocker.js';
+import { digilockerMessage, getDigiLockerBind } from '../../utils/digilocker.js';
 import Loader from '../../components/common/Loader.jsx';
 import { EMPLOYMENT_OPTIONS, ORGS, ENTITLEMENT, PAY_LEVELS } from '../../components/register';
 
@@ -143,6 +143,7 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
     const empOpt = EMPLOYMENT_OPTIONS.find((o) => o.value === f.employment);
     const body = {
       ticket,
+      bind: getDigiLockerBind(),
       name: f.name.trim(),
       dob: f.dob,
       cardId: f.cardId.trim().toUpperCase(),
@@ -250,7 +251,7 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
           </div>
         </Field>
         <Field id="dl-dob" label="Date of birth" req err={errs.dob}>
-          <input id="dl-dob" type="date" value={f.dob} onChange={set('dob')} max={new Date().toISOString().slice(0, 10)} />
+          <input id="dl-dob" type="date" value={f.dob} onChange={set('dob')} readOnly={Boolean(info?.dob)} max={new Date().toISOString().slice(0, 10)} />
         </Field>
         <Field id="dl-card" label="Grocery Card ID" req err={errs.cardId} hint="19 characters, starts with GA/GB/GC/GE/GM/GR.">
           <div className="fld has-eye"><CreditCard size={18} aria-hidden />

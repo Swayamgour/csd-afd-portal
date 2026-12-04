@@ -610,30 +610,40 @@
 
    & .csd-badge-active {
       font-size: 0.72rem;
-      padding: 0.15rem 0.5rem;
+      padding: 0.2rem 0.6rem;
       border-radius: 9999px;
       font-weight: 700;
       background: var(--color-success-soft);
       color: var(--color-success);
       border: 1px solid var(--color-success-border);
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      overflow-wrap: normal;
+      word-break: normal;
    }
 
    & .csd-badge-inactive {
       font-size: 0.72rem;
-      padding: 0.15rem 0.5rem;
+      padding: 0.2rem 0.6rem;
       border-radius: 9999px;
       font-weight: 700;
       background: var(--color-danger-soft);
       color: var(--color-danger);
       border: 1px solid var(--color-danger-border);
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      overflow-wrap: normal;
+      word-break: normal;
    }
 
    & .csd-action-row {
-      display: flex;
-      gap: 0.35rem;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      gap: 0.4rem;
       align-items: center;
+      white-space: nowrap;
    }
 
    & .csd-btn-action-view {
@@ -4288,7 +4298,7 @@
    ===================================================================== */
 
    /* ---- 18.1 Action buttons ---- */
-   & :is(.btn-depot-action, .btn-depot-action-approve, .btn-depot-manual-close, .btn-depot-manual-submit, .btn-depot-choose-file, .btn-depot-view-customer, .btn-depot-payment-receipt, .btn-depot-status-view, .csd-btn-action-view, .csd-btn-action-edit, .portal-btn-deny-danger, .wp-generate-pw-btn, .btn-sm, .btn-outline) {
+   & :is(.btn-depot-action, .btn-depot-action-approve, .btn-depot-manual-close, .btn-depot-manual-submit, .btn-depot-choose-file, .btn-depot-view-customer, .btn-depot-payment-receipt, .btn-depot-status-view, .csd-btn-action-view, .csd-btn-action-edit, .csd-btn-action-delete, .csd-btn-action-activate, .portal-btn-deny-danger, .wp-generate-pw-btn, .btn-sm, .btn-outline) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -4304,6 +4314,9 @@
       font-weight: 600;
       line-height: 1.2;
       white-space: nowrap;
+      overflow-wrap: normal;
+      word-break: normal;
+      flex-shrink: 0;
       text-decoration: none;
       cursor: pointer;
       box-shadow: none;
@@ -4313,6 +4326,18 @@
    & :is(.btn-depot-action, .btn-depot-action-approve, .btn-depot-manual-close, .btn-depot-manual-submit, .btn-depot-choose-file, .btn-depot-view-customer, .btn-depot-payment-receipt, .btn-depot-status-view, .csd-btn-action-view, .csd-btn-action-edit, .wp-generate-pw-btn):hover:not(:disabled) {
       background: var(--adm-brand);
       border-color: var(--adm-brand);
+      color: #fff;
+   }
+
+   & .csd-btn-action-activate {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #047857;
+   }
+
+   & .csd-btn-action-activate:hover:not(:disabled) {
+      background: #059669;
+      border-color: #059669;
       color: #fff;
    }
 
@@ -4337,13 +4362,13 @@
       border-color: #116a33;
    }
 
-   & :is(.btn-action-reject, .portal-btn-deny-danger) {
+   & :is(.btn-action-reject, .portal-btn-deny-danger, .csd-btn-action-delete) {
       background: var(--adm-danger-bg);
       border-color: #f6c8c8 !important;
       color: var(--adm-danger) !important;
    }
 
-   & :is(.btn-action-reject, .portal-btn-deny-danger):hover:not(:disabled) {
+   & :is(.btn-action-reject, .portal-btn-deny-danger, .csd-btn-action-delete):hover:not(:disabled) {
       background: var(--adm-danger);
       border-color: var(--adm-danger) !important;
       color: #fff !important;
@@ -6002,6 +6027,8 @@
   font-size: .88rem;
   text-align: left;
   table-layout: auto;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .app-shell-root .data-table th {
@@ -6031,8 +6058,11 @@
 .app-shell-root .data-table :is(th, td).text-center { text-align: center; }
 .app-shell-root .data-table tbody tr:last-child td { border-bottom: 0; }
 .app-shell-root .data-table tbody tr:hover { background: #f7f9ff; }
-.app-shell-root .data-table .btn { white-space: nowrap; }
-.app-shell-root .data-table .status-badge { white-space: nowrap; }
+.app-shell-root .data-table :is(.btn, .badge, .badge-pill, .status-badge, .zone-chip, .csd-code-badge, .csd-cat-badge, .csd-badge-active, .csd-badge-inactive, .csd-btn-action-view, .csd-btn-action-edit, .csd-btn-action-delete, .csd-btn-action-activate, .csd-action-row) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
 .app-shell-root .data-table :is(.block, .micro) { line-height: 1.35; }
 
 .app-shell-root .table-pagination-footer { padding: .75rem .25rem 0; border-top: 0; background: transparent; }

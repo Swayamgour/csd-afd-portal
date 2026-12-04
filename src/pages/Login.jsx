@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import LoginForm from '../features/auth/LoginForm.jsx';
 import OTPVerification from '../features/auth/OTPVerification.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { getRoleNavigatePath } from '../permissions/roles.js';
+import { getRoleNavigatePath, isPathAllowedForRole } from '../permissions/roles.js';
 import AuthArt from './AuthArt';
 
 export default function Login() {
@@ -14,7 +14,11 @@ export default function Login() {
 
   useEffect(() => {
     if (!loading && isAuthenticated && user) {
-      const dest = getRoleNavigatePath(user.role);
+      const redirect = new URLSearchParams(window.location.search).get('redirect');
+      const dest =
+        redirect && redirect.startsWith('/') && !redirect.startsWith('//') && isPathAllowedForRole(user.role, redirect)
+          ? redirect
+          : getRoleNavigatePath(user.role);
       navigate(dest, { replace: true });
     }
   }, [isAuthenticated, user, loading, navigate]);

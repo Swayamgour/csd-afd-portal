@@ -119,7 +119,7 @@ export function OemDemandDetail() {
               {demandDetail.createdAt && (
                 <div>
                   <span className="text-muted block text-xs">Created At:</span>
-                  <span>{formatDateTime(demandDetail.createdAt)}</span>
+                  <span>{formatDate(demandDetail.createdAt, true)}</span>
                 </div>
               )}
             </div>

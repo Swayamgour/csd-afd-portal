@@ -13,7 +13,7 @@ import {
   useDigilockerCompleteLoginMutation,
   useDigilockerLinkCompleteMutation,
 } from '../../redux/api/authApi.js';
-import { digilockerMessage, startDigiLocker } from '../../utils/digilocker.js';
+import { digilockerMessage, startDigiLocker, getDigiLockerBind } from '../../utils/digilocker.js';
 import DigiLockerRegisterForm from './DigiLockerRegisterForm.jsx';
 import Loader from '../../components/common/Loader.jsx';
 
@@ -41,11 +41,9 @@ export default function DigiLockerCallback() {
       mode: String(params.get('mode') || '').toUpperCase(),
       code: params.get('code'),
       ticket: params.get('ticket'),
-      providerError: params.get('providerError'),
-      reason: params.get('reason'),
     };
   }
-  const { status, mode, code, ticket, providerError, reason } = initial.current;
+  const { status, mode, code, ticket } = initial.current;
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -62,9 +60,7 @@ export default function DigiLockerCallback() {
       ? ''
       : status === 'loggedout'
         ? 'You have been signed out of DigiLocker.'
-        : reason
-          ? `${reason}${providerError ? ` (${providerError})` : ''}`
-          : digilockerMessage(code, 'The DigiLocker response was incomplete. Please try again.')
+        : digilockerMessage(code, 'The DigiLocker response was incomplete. Please try again.')
   );
   const [info, setInfo] = useState(null);
 
@@ -78,7 +74,7 @@ export default function DigiLockerCallback() {
     runOnce(`${mode}:${ticket}`, async () => {
       try {
         if (mode === 'LOGIN') {
-          const res = await completeLogin({ ticket }).unwrap();
+          const res = await completeLogin({ ticket, bind: getDigiLockerBind() }).unwrap();
           const user = res.user;
           const accessToken = res.accessToken || res.token;
           if (!user || !accessToken) throw new Error('Sign-in response is missing credentials.');
@@ -88,7 +84,7 @@ export default function DigiLockerCallback() {
           return {};
         }
         if (mode === 'REGISTER') {
-          return { info: await ticketInfo({ ticket }).unwrap() };
+          return { info: await ticketInfo({ ticket, bind: getDigiLockerBind() }).unwrap() };
         }
         if (mode === 'LINK') {
           await completeLink({ ticket }).unwrap();
@@ -164,6 +160,11 @@ export default function DigiLockerCallback() {
                 <button type="button" className="btn out" onClick={() => startDigiLocker('LOGIN')}>
                   <ShieldCheck size={16} /> <span>Try DigiLocker again</span>
                 </button>
+              )}
+              {mode === 'LOGIN' && ['NOT_LINKED', 'DIGILOCKER_NOT_LINKED'].includes(code) && (
+                <Link to="/login?redirect=/beneficiary/settings" className="btn">
+                  <span>Already registered? Sign in and link DigiLocker</span>
+                </Link>
               )}
               {mode === 'LOGIN' && ['NOT_LINKED', 'DIGILOCKER_NOT_LINKED'].includes(code) && (
                 <button type="button" className="btn" onClick={() => startDigiLocker('REGISTER')}>

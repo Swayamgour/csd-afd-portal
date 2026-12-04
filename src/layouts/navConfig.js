@@ -1,4 +1,4 @@
-import { LayoutDashboard, User, Package, FileText, Truck, CreditCard, Bell, HelpCircle, FileSpreadsheet, Users, Store, Layers, Building2, Warehouse, History, FileCheck, ShieldAlert, PhoneCall, MessageSquare, BookOpen, Image, UserCheck, Upload, Download, UserPlus } from 'lucide-react';
+import { LayoutDashboard, User, Package, FileText, Truck, CreditCard, Bell, HelpCircle, FileSpreadsheet, Users, Store, Layers, Building2, Warehouse, History, FileCheck, ShieldAlert, PhoneCall, MessageSquare, BookOpen, Image, UserCheck, Upload, Download, UserPlus , Settings } from 'lucide-react';
 import { ROLES } from '../permissions/roles.js';
 
 export const ROLE_SIDEBAR_NAV = {
@@ -18,7 +18,7 @@ export const ROLE_SIDEBAR_NAV = {
     { title: 'Documents', to: '/beneficiary/documents', icon: FileCheck },
     // { title: 'Support Tickets', to: '/beneficiary/tickets', icon: HelpCircle },
     // { title: 'Notifications', to: '/beneficiary/notifications', icon: Bell },
-    // { title: 'Settings', to: '/beneficiary/settings', icon: Settings }
+    { title: 'Settings', to: '/beneficiary/settings', icon: Settings }
   ],
 
   [ROLES.CSD]: [
