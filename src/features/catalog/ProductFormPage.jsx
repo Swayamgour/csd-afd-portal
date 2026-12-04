@@ -468,74 +468,74 @@ export function ProductFormPage() {
           </div>
         )}
         <fieldset disabled={lockedEdit} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-        <div className="card mb-2">
-          <div className="card-header">
-            <h3 className="card-title row align-center gap-1">
-              <Package size={18} />
-              1. Product Identification & Categorization
-            </h3>
-          </div>
-          <div className="card-body">
-            <div className="form-grid">
-              <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                <label className="form-label">Product Model Name *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Mahindra Scorpio N Z2 D MT 2WD 7 STR"
-                  className="form-control"
-                  value={formState.name}
-                  onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                />
-                {errors.name && <span className="form-error">{errors.name}</span>}
-              </div>
+          <div className="card mb-2">
+            <div className="card-header">
+              <h3 className="card-title row align-center gap-1">
+                <Package size={18} />
+                1. Product Identification & Categorization
+              </h3>
+            </div>
+            <div className="card-body">
+              <div className="form-grid">
+                <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                  <label className="form-label">Product Model Name *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Mahindra Scorpio N Z2 D MT 2WD 7 STR"
+                    className="form-control"
+                    value={formState.name}
+                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                  />
+                  {errors.name && <span className="form-error">{errors.name}</span>}
+                </div>
 
-              <div className="form-group">
-                <label className="form-label">Index No. / SKU Code *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. 67681-T"
-                  className="form-control font-mono"
-                  value={formState.sku}
-                  onChange={(e) => setFormState({ ...formState, sku: e.target.value, indexNo: e.target.value })}
-                />
-                {errors.sku && <span className="form-error">{errors.sku}</span>}
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">Product Category *</label>
-                <select
-                  className="form-select"
-                  value={formState.categoryId}
-                  onChange={(e) => handleCategoryChange(e.target.value)}
-                >
-                  {categories.map((c) => (
-                    <option key={c._id || c.code} value={c._id || c.code}>
-                      {c.name} ({c.code})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {!isOem && (
                 <div className="form-group">
-                  <label className="form-label">OEM / Manufacturer *</label>
+                  <label className="form-label">Index No. / SKU Code *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. 67681-T"
+                    className="form-control font-mono"
+                    value={formState.sku}
+                    onChange={(e) => setFormState({ ...formState, sku: e.target.value, indexNo: e.target.value })}
+                  />
+                  {errors.sku && <span className="form-error">{errors.sku}</span>}
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Product Category *</label>
                   <select
                     className="form-select"
-                    value={formState.oemId}
-                    onChange={(e) => setFormState({ ...formState, oemId: e.target.value })}
+                    value={formState.categoryId}
+                    onChange={(e) => handleCategoryChange(e.target.value)}
                   >
-                    {oems.map((o) => (
-                      <option key={o._id || o.code} value={o._id || o.code}>
-                        {o.name} ({o.code})
+                    {categories.map((c) => (
+                      <option key={c._id || c.code} value={c._id || c.code}>
+                        {c.name} ({c.code})
                       </option>
                     ))}
                   </select>
                 </div>
-              )}
 
-              {/* <div className="form-group">
+                {!isOem && (
+                  <div className="form-group">
+                    <label className="form-label">OEM / Manufacturer *</label>
+                    <select
+                      className="form-select"
+                      value={formState.oemId}
+                      onChange={(e) => setFormState({ ...formState, oemId: e.target.value })}
+                    >
+                      {oems.map((o) => (
+                        <option key={o._id || o.code} value={o._id || o.code}>
+                          {o.name} ({o.code})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* <div className="form-group">
                 <label className="form-label">AFD Classification</label>
                 <select
                   className="form-select"
@@ -547,27 +547,27 @@ export function ProductFormPage() {
                 </select>
               </div> */}
 
-              <div className="form-group">
-                <label className="form-label">Catalogue Status</label>
-                {isOem ? (
-                  <div className="form-control" style={{ background: '#f4f6fa' }}>
-                    {isEdit && product?.status ? product.status : 'DRAFT'} - managed by CSD HO
-                  </div>
-                ) : (
-                  <select
-                    className="form-select"
-                    value={formState.status}
-                    onChange={(e) => setFormState({ ...formState, status: e.target.value })}
-                  >
-                    <option value="ACTIVE">ACTIVE (Available for Indenting)</option>
-                    <option value="INACTIVE">INACTIVE (Hidden from Storefront)</option>
-                    <option value="DRAFT">DRAFT (Under Review)</option>
-                  </select>
-                )}
+                <div className="form-group">
+                  <label className="form-label">Catalogue Status</label>
+                  {isOem ? (
+                    <div className="form-control" style={{ background: '#f4f6fa' }}>
+                      {isEdit && product?.status ? product.status : 'DRAFT'} - managed by CSD HO
+                    </div>
+                  ) : (
+                    <select
+                      className="form-select"
+                      value={formState.status}
+                      onChange={(e) => setFormState({ ...formState, status: e.target.value })}
+                    >
+                      <option value="ACTIVE">ACTIVE (Available for Indenting)</option>
+                      <option value="INACTIVE">INACTIVE (Hidden from Storefront)</option>
+                      <option value="DRAFT">DRAFT (Under Review)</option>
+                    </select>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
         </fieldset>
 
@@ -646,173 +646,173 @@ export function ProductFormPage() {
         </div>
 
         <fieldset disabled={lockedEdit} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-        {/* Technical Specs Card - fields change with the selected category */}
-        <div className="card mb-2">
-          <div className="card-header">
-            <h3 className="card-title row align-center gap-1">
-              <Layers size={18} />
-              3. {KIND_LABEL[kind]} Specifications
-            </h3>
-         
-          </div>
-          <div className="card-body">
-            <div className="form-grid">
-              {specFields.map((f) => (
-                <div className="form-group" key={f.key}>
-                  <label className="form-label">{f.label}</label>
-                  {f.type === 'select' ? (
-                    <select className="form-select" value={getField(f)} onChange={(e) => setField(f, e.target.value)}>
-                      <option value="">-- Select --</option>
-                      {f.options.map((o) => (
-                        <option key={o} value={o}>
-                          {o}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      type={f.type}
-                      placeholder={f.placeholder}
-                      className="form-control"
-                      value={getField(f)}
-                      onChange={(e) => setField(f, e.target.value)}
-                    />
-                  )}
-                </div>
-              ))}
+          {/* Technical Specs Card - fields change with the selected category */}
+          <div className="card mb-2">
+            <div className="card-header">
+              <h3 className="card-title row align-center gap-1">
+                <Layers size={18} />
+                3. {KIND_LABEL[kind]} Specifications
+              </h3>
 
-              <div className="form-group">
-                <label className="form-label">Primary Cover Image URL</label>
-                <input
-                  type="url"
-                  placeholder="https://..."
-                  className="form-control font-mono"
-                  value={formState.imageUrl}
-                  onChange={(e) => {
-                    const newUrl = e.target.value;
-                    setFormState((prev) => {
-                      const updatedImages = [...prev.images];
-                      if (updatedImages.length > 0) {
-                        updatedImages[0] = newUrl;
-                      } else if (newUrl.trim()) {
-                        updatedImages.push(newUrl.trim());
-                      }
-                      return {
-                        ...prev,
-                        imageUrl: newUrl,
-                        images: updatedImages,
-                      };
-                    });
-                  }}
-                />
-                <span className="muted fs-xs">Automatically synchronizes with the first gallery image below</span>
-              </div>
-
-              <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                <label className="form-label">Product Description & Features</label>
-                <textarea
-                  className="form-textarea"
-                  rows="3"
-                  placeholder="Key specifications, warranty coverage, accessories included..."
-                  value={formState.description}
-                  onChange={(e) => setFormState({ ...formState, description: e.target.value })}
-                />
-              </div>
             </div>
-          </div>
-        </div>
+            <div className="card-body">
+              <div className="form-grid">
+                {specFields.map((f) => (
+                  <div className="form-group" key={f.key}>
+                    <label className="form-label">{f.label}</label>
+                    {f.type === 'select' ? (
+                      <select className="form-select" value={getField(f)} onChange={(e) => setField(f, e.target.value)}>
+                        <option value="">-- Select --</option>
+                        {f.options.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type={f.type}
+                        placeholder={f.placeholder}
+                        className="form-control"
+                        value={getField(f)}
+                        onChange={(e) => setField(f, e.target.value)}
+                      />
+                    )}
+                  </div>
+                ))}
 
-        {/* Colour variants - every category */}
-        <div className="card mb-2">
-          <div className="card-header">
-            <h3 className="card-title row align-center gap-1">
-              <Palette size={18} />
-              Colour Variants
-            </h3>
-           
-          </div>
-          <div className="card-body">
-          
-
-            <div className="row gap-1 mb-2" style={{ flexWrap: 'wrap' }}>
-              <span className="muted fs-xs">Quick add:</span>
-              {COMMON_COLORS.map(([name, hex]) => (
-                <button
-                  type="button"
-                  key={name}
-                  className="oem-photo-toggle-btn"
-                  onClick={() => addColor(name, hex)}
-                  disabled={formState.colors.some((c) => c.name.toLowerCase() === name.toLowerCase())}
-                >
-                  <span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 6, background: hex, border: '1px solid #bbb', marginRight: 6 }} />
-                  {name}
-                </button>
-              ))}
-              <button type="button" className="oem-photo-toggle-btn" onClick={() => addColor()}>
-                <Plus size={14} /> Custom colour
-              </button>
-            </div>
-
-            {/* {formState.colors.length === 0 && <p className="muted fs-xs">Abhi koi colour add nahi hua (optional).</p>} */}
-            {formState.colors.map((c, i) => (
-              <div key={i} className="mb-2" style={{ border: '1px solid #e4e7ec', borderRadius: 8, padding: 10 }}>
-                <div className="row gap-2 align-center" style={{ flexWrap: 'wrap' }}>
+                <div className="form-group">
+                  <label className="form-label">Primary Cover Image URL</label>
                   <input
-                    type="color"
-                    value={c.hex || '#cccccc'}
-                    onChange={(e) => updateColor(i, { hex: e.target.value })}
-                    style={{ width: 40, height: 36, padding: 0, border: '1px solid #d0d5dd', borderRadius: 6 }}
-                    aria-label="Colour"
-                  />
-                  <input
-                    className="form-control"
-                    style={{ flex: '1 1 180px' }}
-                    placeholder="Colour name e.g. Pearl White"
-                    value={c.name}
-                    onChange={(e) => updateColor(i, { name: e.target.value })}
-                  />
-                  <button type="button" className="oem-photo-toggle-btn" onClick={() => removeColor(i)} aria-label="Remove colour">
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-
-                {/* images of this colour */}
-                <div className="row gap-1 mt-1 align-center" style={{ flexWrap: 'wrap' }}>
-                  {(c.images || []).map((url) => (
-                    <div key={url} style={{ position: 'relative', width: 64, height: 64 }}>
-                      <img src={url} alt={c.name} style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 6, border: '1px solid #d0d5dd' }} />
-                      <button
-                        type="button"
-                        onClick={() => removeColorImage(i, url)}
-                        aria-label="Remove image"
-                        style={{ position: 'absolute', top: -6, right: -6, width: 18, height: 18, borderRadius: 9, border: 0, background: '#b42318', color: '#fff', fontSize: 11, cursor: 'pointer', lineHeight: '18px', padding: 0 }}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                  <label className="oem-photo-toggle-btn" style={{ cursor: 'pointer' }}>
-                    {colorUploading === i ? <Loader variant="inline" size="sm" /> : <Upload size={14} />} Upload {c.name || 'colour'} photos
-                    <input type="file" accept="image/*" multiple hidden onChange={(e) => { uploadColorImages(i, e.target.files); e.target.value = ''; }} />
-                  </label>
-                  <input
+                    type="url"
+                    placeholder="https://..."
                     className="form-control font-mono"
-                    style={{ flex: '1 1 200px', maxWidth: 280 }}
-                    placeholder="ya image URL paste karo"
-                    value={colorUrlInput[i] || ''}
-                    onChange={(e) => setColorUrlInput((prev) => ({ ...prev, [i]: e.target.value }))}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addColorImageUrl(i); } }}
+                    value={formState.imageUrl}
+                    onChange={(e) => {
+                      const newUrl = e.target.value;
+                      setFormState((prev) => {
+                        const updatedImages = [...prev.images];
+                        if (updatedImages.length > 0) {
+                          updatedImages[0] = newUrl;
+                        } else if (newUrl.trim()) {
+                          updatedImages.push(newUrl.trim());
+                        }
+                        return {
+                          ...prev,
+                          imageUrl: newUrl,
+                          images: updatedImages,
+                        };
+                      });
+                    }}
                   />
-                  <button type="button" className="oem-photo-toggle-btn" onClick={() => addColorImageUrl(i)}>
-                    <Plus size={14} /> Add
-                  </button>
+                  <span className="muted fs-xs">Automatically synchronizes with the first gallery image below</span>
                 </div>
-                {/* {!(c.images || []).length && <p className="muted fs-xs mt-1">Is colour ki photo nahi di to product ki main gallery dikhegi.</p>} */}
+
+                <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                  <label className="form-label">Product Description & Features</label>
+                  <textarea
+                    className="form-textarea"
+                    rows="3"
+                    placeholder="Key specifications, warranty coverage, accessories included..."
+                    value={formState.description}
+                    onChange={(e) => setFormState({ ...formState, description: e.target.value })}
+                  />
+                </div>
               </div>
-            ))}
-            {errors.colors && <span className="form-error">{errors.colors}</span>}
+            </div>
           </div>
-        </div>
+
+          {/* Colour variants - every category */}
+          <div className="card mb-2">
+            <div className="card-header">
+              <h3 className="card-title row align-center gap-1">
+                <Palette size={18} />
+                Colour Variants
+              </h3>
+
+            </div>
+            <div className="card-body">
+
+
+              <div className="row gap-1 mb-2" style={{ flexWrap: 'wrap' }}>
+                <span className="muted fs-xs">Quick add:</span>
+                {COMMON_COLORS.map(([name, hex]) => (
+                  <button
+                    type="button"
+                    key={name}
+                    className="oem-photo-toggle-btn"
+                    onClick={() => addColor(name, hex)}
+                    disabled={formState.colors.some((c) => c.name.toLowerCase() === name.toLowerCase())}
+                  >
+                    <span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 6, background: hex, border: '1px solid #bbb', marginRight: 6 }} />
+                    {name}
+                  </button>
+                ))}
+                <button type="button" className="oem-photo-toggle-btn" onClick={() => addColor()}>
+                  <Plus size={14} /> Custom colour
+                </button>
+              </div>
+
+              {/* {formState.colors.length === 0 && <p className="muted fs-xs">Abhi koi colour add nahi hua (optional).</p>} */}
+              {formState.colors.map((c, i) => (
+                <div key={i} className="mb-2" style={{ border: '1px solid #e4e7ec', borderRadius: 8, padding: 10 }}>
+                  <div className="row gap-2 align-center" style={{ flexWrap: 'wrap' }}>
+                    <input
+                      type="color"
+                      value={c.hex || '#cccccc'}
+                      onChange={(e) => updateColor(i, { hex: e.target.value })}
+                      style={{ width: 40, height: 36, padding: 0, border: '1px solid #d0d5dd', borderRadius: 6 }}
+                      aria-label="Colour"
+                    />
+                    <input
+                      className="form-control"
+                      style={{ flex: '1 1 180px' }}
+                      placeholder="Colour name e.g. Pearl White"
+                      value={c.name}
+                      onChange={(e) => updateColor(i, { name: e.target.value })}
+                    />
+                    <button type="button" className="oem-photo-toggle-btn" onClick={() => removeColor(i)} aria-label="Remove colour">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+
+                  {/* images of this colour */}
+                  <div className="row gap-1 mt-1 align-center" style={{ flexWrap: 'wrap' }}>
+                    {(c.images || []).map((url) => (
+                      <div key={url} style={{ position: 'relative', width: 64, height: 64 }}>
+                        <img src={url} alt={c.name} style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 6, border: '1px solid #d0d5dd' }} />
+                        <button
+                          type="button"
+                          onClick={() => removeColorImage(i, url)}
+                          aria-label="Remove image"
+                          style={{ position: 'absolute', top: -6, right: -6, width: 18, height: 18, borderRadius: 9, border: 0, background: '#b42318', color: '#fff', fontSize: 11, cursor: 'pointer', lineHeight: '18px', padding: 0 }}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                    <label className="oem-photo-toggle-btn" style={{ cursor: 'pointer' }}>
+                      {colorUploading === i ? <Loader variant="inline" size="sm" /> : <Upload size={14} />} Upload {c.name || 'colour'} photos
+                      <input type="file" accept="image/*" multiple hidden onChange={(e) => { uploadColorImages(i, e.target.files); e.target.value = ''; }} />
+                    </label>
+                    <input
+                      className="form-control font-mono"
+                      style={{ flex: '1 1 200px', maxWidth: 280 }}
+                      placeholder="Image URL"
+                      value={colorUrlInput[i] || ''}
+                      onChange={(e) => setColorUrlInput((prev) => ({ ...prev, [i]: e.target.value }))}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addColorImageUrl(i); } }}
+                    />
+                    <button type="button" className="oem-photo-toggle-btn" onClick={() => addColorImageUrl(i)}>
+                      <Plus size={14} /> Add
+                    </button>
+                  </div>
+                  {/* {!(c.images || []).length && <p className="muted fs-xs mt-1">Is colour ki photo nahi di to product ki main gallery dikhegi.</p>} */}
+                </div>
+              ))}
+              {errors.colors && <span className="form-error">{errors.colors}</span>}
+            </div>
+          </div>
 
         </fieldset>
 

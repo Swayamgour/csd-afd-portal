@@ -41,9 +41,11 @@ export default function DigiLockerCallback() {
       mode: String(params.get('mode') || '').toUpperCase(),
       code: params.get('code'),
       ticket: params.get('ticket'),
+      providerError: params.get('providerError'),
+      reason: params.get('reason'),
     };
   }
-  const { status, mode, code, ticket } = initial.current;
+  const { status, mode, code, ticket, providerError, reason } = initial.current;
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -52,9 +54,17 @@ export default function DigiLockerCallback() {
   const [completeLogin] = useDigilockerCompleteLoginMutation();
   const [completeLink] = useDigilockerLinkCompleteMutation();
 
-  const [phase, setPhase] = useState(status === 'ok' && ticket ? 'working' : 'error');
+  const [phase, setPhase] = useState(
+    status === 'ok' && ticket ? 'working' : status === 'loggedout' ? 'loggedout' : 'error'
+  );
   const [error, setError] = useState(
-    status === 'ok' && ticket ? '' : digilockerMessage(code, 'The DigiLocker response was incomplete. Please try again.')
+    status === 'ok' && ticket
+      ? ''
+      : status === 'loggedout'
+        ? 'You have been signed out of DigiLocker.'
+        : reason
+          ? `${reason}${providerError ? ` (${providerError})` : ''}`
+          : digilockerMessage(code, 'The DigiLocker response was incomplete. Please try again.')
   );
   const [info, setInfo] = useState(null);
 
@@ -127,6 +137,20 @@ export default function DigiLockerCallback() {
               {mode === 'LOGIN' ? 'Signing you in…' : mode === 'LINK' ? 'Linking your DigiLocker account…' : 'Verifying with DigiLocker…'}
             </span>
           </div>
+        )}
+
+        {phase === 'loggedout' && (
+          <>
+            <div className="alert-banner success mb-3 row align-center gap-1" role="status">
+              <ShieldCheck size={18} className="flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+            <div className="row gap-1 flex-wrap">
+              <Link to="/login" className="btn">
+                <ArrowLeft size={16} /> <span>Back to sign in</span>
+              </Link>
+            </div>
+          </>
         )}
 
         {phase === 'error' && (

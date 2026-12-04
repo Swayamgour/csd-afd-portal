@@ -6,10 +6,14 @@ import { API_BASE_URL } from '../config/env.js';
 
 const API_BASE = API_BASE_URL;
 
-export function startDigiLocker(mode) {
+export function startDigiLocker(mode, options = {}) {
   const m = String(mode).toUpperCase();
   if (!['LOGIN', 'REGISTER'].includes(m)) throw new Error('Invalid DigiLocker mode');
-  window.location.assign(`${API_BASE}/auth/digilocker/start?mode=${m}`);
+  const params = new URLSearchParams({ mode: m });
+  if (options.dlFlow === 'signup') params.set('dl_flow', 'signup');
+  if (options.prompt === 'login' || options.prompt === 'login_mobile') params.set('prompt', options.prompt);
+  if (options.loginHint) params.set('login_hint', String(options.loginHint));
+  window.location.assign(`${API_BASE}/auth/digilocker/start?${params.toString()}`);
 }
 
 const MESSAGES = {
@@ -23,6 +27,10 @@ const MESSAGES = {
   LINKED_TO_OTHER_ACCOUNT: 'This DigiLocker account is already linked to another CSD AFD account.',
   DIGILOCKER_NOT_LINKED: 'This DigiLocker account is not linked to any CSD AFD account.',
   DIGILOCKER_TICKET_INVALID: 'Your DigiLocker session expired or was already used. Please start again.',
+  DIGILOCKER_TOKEN_FAILED: 'Could not exchange DigiLocker authorization token. Please try again.',
+  DIGILOCKER_PROFILE_FAILED: 'Could not retrieve your DigiLocker profile details. Please try again.',
+  DIGILOCKER_NO_SUBJECT: 'DigiLocker did not provide a valid account identifier.',
+  DIGILOCKER_HMAC_MISMATCH: 'DigiLocker document integrity verification failed.',
   DIGILOCKER_ERROR: 'We could not complete the DigiLocker verification. Please try again in a few minutes.',
   INVALID_ROLE: 'DigiLocker sign-in is only available for beneficiaries.',
   ACCOUNT_LOCKED: 'Your account is temporarily locked. Please try again later.',

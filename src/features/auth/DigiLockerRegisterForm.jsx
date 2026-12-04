@@ -89,7 +89,7 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
     name: info?.name || '',
     dob: toDateInput(info?.dob),
     cardId: '', chip: '', employment: '', org: '', doe: '', dor: '', entitlement: '', payLevel: '',
-    pan: '', ppo: '', username: '', email: '', mobile: '',
+    pan: info?.panNumber || '', ppo: '', username: '', email: info?.email || '', mobile: info?.mobile || '',
     setPassword: false, pw: '', pwC: '', agree: false,
   });
   const [errs, setErrs] = useState({});
@@ -228,6 +228,7 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
         <span>
           Verified by DigiLocker{info?.name ? <>: <strong>{info.name}</strong></> : ''}
           {info?.dob ? <> · DOB <strong>{new Date(info.dob).toLocaleDateString('en-IN')}</strong></> : ''}
+          {info?.eaadhaar ? <> · <strong>eAadhaar Linked</strong></> : ''}
         </span>
       </div>
       <p className="reg-warn">
