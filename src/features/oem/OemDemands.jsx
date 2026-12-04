@@ -90,23 +90,23 @@ export default function OemDemands() {
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
-    {
-      header: 'Action',
-      accessor: '_id',
-      render: (r) => (
-        <Button
-          size="sm"
-          variant="outline"
-          icon={Eye}
-          onClick={(e) => {
-            e.stopPropagation();
-            openDemand(r);
-          }}
-        >
-          View
-        </Button>
-      ),
-    },
+    // {
+    //   header: 'Action',
+    //   accessor: '_id',
+    //   render: (r) => (
+    //     <Button
+    //       size="sm"
+    //       variant="outline"
+    //       icon={Eye}
+    //       onClick={(e) => {
+    //         e.stopPropagation();
+    //         openDemand(r);
+    //       }}
+    //     >
+    //       View
+    //     </Button>
+    //   ),
+    // },
   ];
 
   return (

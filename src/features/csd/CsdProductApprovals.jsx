@@ -11,6 +11,7 @@ import SearchInput from '../../components/common/SearchInput.jsx';
 import { ProductCell } from '../../components/common/ProductGrid.jsx';
 import { formatCurrency, formatDate } from '../../utils/formatters.js';
 import { getErrorMessage } from '../../utils/apiError.js';
+import { API_ORIGIN } from '../../config/env.js';
 import {
   useGetProductApprovalsQuery,
   useGetProductApprovalSummaryQuery,
@@ -35,9 +36,12 @@ const Row = ({ label, children }) => (
 const Thumbs = ({ urls = [] }) =>
   urls.length ? (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-      {urls.slice(0, 8).map((u) => (
-        <img key={u} src={u} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} style={{ width: 64, height: 48, objectFit: 'cover', borderRadius: 6, border: '1px solid #dde3ee' }} />
-      ))}
+      {urls.slice(0, 8).map((u) => {
+        const src = /^(?:https?:|data:|blob:)/i.test(u) ? u : `${API_ORIGIN}${u.startsWith('/') ? '' : '/'}${u}`;
+        return (
+          <img key={u} src={src} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} style={{ width: 64, height: 48, objectFit: 'cover', borderRadius: 6, border: '1px solid #dde3ee' }} />
+        );
+      })}
       {urls.length > 8 && <span className="micro muted">+{urls.length - 8} more</span>}
     </div>
   ) : (
@@ -66,6 +70,18 @@ function ReviewBody({ p }) {
             <Row label="Current images"><Thumbs urls={p.images?.length ? p.images : p.imageUrl ? [p.imageUrl] : []} /></Row>
             <Row label="New images"><Thumbs urls={ch.images} /></Row>
           </>
+        )}
+        {Array.isArray(ch.colors) && (
+          <Row label="Colour variants">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {ch.colors.map((c, idx) => (
+                <div key={`${c.name}-${idx}`}>
+                  <div className="micro font-semibold" style={{ marginBottom: 4 }}>{c.name}</div>
+                  <Thumbs urls={c.images || []} />
+                </div>
+              ))}
+            </div>
+          </Row>
         )}
       </div>
     );

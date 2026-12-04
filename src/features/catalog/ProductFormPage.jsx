@@ -13,6 +13,13 @@ import { useGetOemsQuery } from '../../redux/api/orgApi.js';
 import { categoryKind, fieldsFor, KIND_LABEL, COMMON_COLORS } from './categoryFields.js';
 import Loader from '../../components/common/Loader.jsx';
 import { TAX_CLASS_TABLE, computePrice, taxClassNo } from '../../config/taxClass.js';
+import { API_ORIGIN } from '../../config/env.js';
+
+const resolveImageSrc = (url) => {
+  if (!url || typeof url !== 'string') return '';
+  if (/^(?:https?:|data:|blob:)/i.test(url)) return url;
+  return `${API_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`;
+};
 
 // colours saved as objects ({name, hex, price}); old products may only have a comma separated string / string array
 function colorsFromProduct(product) {
@@ -119,7 +126,9 @@ export function ProductFormPage() {
         status: product.status || 'ACTIVE',
         description: product.description || '',
         specs: { ...(product.attributes || {}) },
-        colors: colorsFromProduct(product),
+        colors: colorsFromProduct(
+          Array.isArray(pend.colors) ? { ...product, colors: pend.colors } : product
+        ),
       });
     } else if (!isEdit && categories.length > 0) {
       setFormState((prev) => ({
@@ -183,7 +192,13 @@ export function ProductFormPage() {
       files.forEach((f) => fd.append('files', f));
       const res = await uploadFiles(fd).unwrap();
       const items = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
-      addColorImages(i, items.map((it) => it.url).filter(Boolean));
+      const newUrls = items.map((it) => it.url).filter(Boolean);
+      if (newUrls.length > 0) {
+        addColorImages(i, newUrls);
+        setUploadError('');
+        setUploadSuccess(`Uploaded ${newUrls.length} colour photo(s) successfully!`);
+        setTimeout(() => setUploadSuccess(''), 4000);
+      }
     } catch (err) {
       setUploadError(err?.data?.message || err?.message || 'Colour image upload failed');
       setTimeout(() => setUploadError(''), 6000);
@@ -405,9 +420,9 @@ export function ProductFormPage() {
 
       if (isOem) {
         if (isEdit) {
-          // live product: server accepts ONLY price / images from an OEM
+          // live product: server accepts price / images / colour variant images from an OEM
           const body = lockedEdit
-            ? { price: payload.price, imageUrl: payload.imageUrl, images: payload.images }
+            ? { price: payload.price, imageUrl: payload.imageUrl, images: payload.images, colors: payload.colors }
             : payload;
           await updateOemProduct({ id, ...body }).unwrap();
         } else {
@@ -721,8 +736,9 @@ export function ProductFormPage() {
               </div>
             </div>
           </div>
+        </fieldset>
 
-          {/* Colour variants - every category */}
+          {/* Colour variants - every category (kept outside disabled fieldset so OEM can upload/manage colour photos on edit) */}
           <div className="card mb-2">
             <div className="card-header">
               <h3 className="card-title row align-center gap-1">
@@ -732,6 +748,18 @@ export function ProductFormPage() {
 
             </div>
             <div className="card-body">
+              {uploadError && (
+                <div className="alert alert-danger mb-2 row align-center gap-1" style={{ padding: '0.5rem 0.75rem' }}>
+                  <AlertCircle size={16} className="text-danger" />
+                  <span className="fs-sm">{uploadError}</span>
+                </div>
+              )}
+              {uploadSuccess && (
+                <div className="alert alert-success mb-2 row align-center gap-1" style={{ padding: '0.5rem 0.75rem' }}>
+                  <CheckCircle2 size={16} className="text-success" />
+                  <span className="fs-sm">{uploadSuccess}</span>
+                </div>
+              )}
 
 
               <div className="row gap-1 mb-2" style={{ flexWrap: 'wrap' }}>
@@ -780,7 +808,7 @@ export function ProductFormPage() {
                   <div className="row gap-1 mt-1 align-center" style={{ flexWrap: 'wrap' }}>
                     {(c.images || []).map((url) => (
                       <div key={url} style={{ position: 'relative', width: 64, height: 64 }}>
-                        <img src={url} alt={c.name} style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 6, border: '1px solid #d0d5dd' }} />
+                        <img src={resolveImageSrc(url)} alt={c.name} style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 6, border: '1px solid #d0d5dd' }} />
                         <button
                           type="button"
                           onClick={() => removeColorImage(i, url)}
@@ -813,8 +841,6 @@ export function ProductFormPage() {
               {errors.colors && <span className="form-error">{errors.colors}</span>}
             </div>
           </div>
-
-        </fieldset>
 
         {/* 4. Multiple Images & Media Gallery Card */}
         <div className="card mb-2">
@@ -964,7 +990,7 @@ export function ProductFormPage() {
                   {formState.images.map((imgUrl, index) => (
                     <div key={`${imgUrl}-${index}`} className="oem-photo-card">
                       <img
-                        src={imgUrl}
+                        src={resolveImageSrc(imgUrl)}
                         alt={`Product thumbnail ${index + 1}`}
                         className="oem-photo-img"
                         onError={(e) => {

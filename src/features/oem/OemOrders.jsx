@@ -150,32 +150,32 @@ export default function OemOrders() {
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
-    {
-      header: 'Actions',
-      accessor: '_id',
-      render: (r) => (
-        <div className="flex items-center gap-1">
-          <Button
-            size="sm"
-            variant="outline"
-            icon={Eye}
-            onClick={() => setDetailOrderId(r._id)}
-          >
-            Details
-          </Button>
-          {r.status !== 'DELIVERED' && r.status !== 'CANCELLED' && (
-            <Button
-              size="sm"
-              variant="primary"
-              icon={Edit3}
-              onClick={() => openStatusModal(r)}
-            >
-              Update Status
-            </Button>
-          )}
-        </div>
-      ),
-    },
+    // {
+    //   header: 'Actions',
+    //   accessor: '_id',
+    //   render: (r) => (
+    //     <div className="flex items-center gap-1">
+    //       <Button
+    //         size="sm"
+    //         variant="outline"
+    //         icon={Eye}
+    //         onClick={() => setDetailOrderId(r._id)}
+    //       >
+    //         Details
+    //       </Button>
+    //       {r.status !== 'DELIVERED' && r.status !== 'CANCELLED' && (
+    //         <Button
+    //           size="sm"
+    //           variant="primary"
+    //           icon={Edit3}
+    //           onClick={() => openStatusModal(r)}
+    //         >
+    //           Update Status
+    //         </Button>
+    //       )}
+    //     </div>
+    //   ),
+    // },
   ];
 
   return (

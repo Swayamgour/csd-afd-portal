@@ -119,7 +119,7 @@ export default function OemPricingFormPage() {
 
   const applyBulk = (targets) => {
     if (!bulkPrice || Number(bulkPrice) <= 0) {
-      setError('Pehle upar price box me price likho.');
+      setError('Enter a price in the price box above first.');
       return;
     }
     setError('');
@@ -143,10 +143,10 @@ export default function OemPricingFormPage() {
 
   const handleSave = async () => {
     setError('');
-    if (!productId) return setError('Pehle product select karo.');
-    if (!changedStates.length) return setError('Koi change nahi hai.');
+    if (!productId) return setError('Please select a product first.');
+    if (!changedStates.length) return setError('There are no changes to save.');
     const bad = changedStates.find((s) => rows[s] !== '' && Number(rows[s]) <= 0);
-    if (bad) return setError(`${bad}: price 0 se zyada hona chahiye.`);
+    if (bad) return setError(`${bad}: price must be greater than 0.`);
 
     setSaving(true);
     const failed = [];
@@ -211,7 +211,7 @@ export default function OemPricingFormPage() {
     <div className="oem-pricing-form-page space-y-6 maxw-5xl mx-auto">
       <PageHeader
         title="State-wise Price"
-        subtitle="Product chuno, har state ka price likho, ek baar Save karo"
+        subtitle="Select a product, enter the price for each state, then save once"
         breadcrumbs={[
           { label: 'OEM Portal', href: '/oem/dashboard' },
           { label: 'State Pricing', href: '/oem/pricing' },
@@ -232,7 +232,7 @@ export default function OemPricingFormPage() {
       )}
 
       {/* STEP 1 */}
-      <Card title="Step 1 · Product chuno">
+      <Card title="Step 1 · Select a product">
         <div className="grid grid-cols-1 cols-md-3 gap-4">
           <div className="form-field span-md-2">
             <label className="form-label font-medium">Product</label>
@@ -246,14 +246,14 @@ export default function OemPricingFormPage() {
             </select>
             {product && (
               <p className="text-xs text-slate-500 mt-1">
-                Standard (national) price: <strong>{formatCurrency(product.price || 0)}</strong> - jis state me price set nahi hoga, wahi lagega.
+                Standard (national) price: <strong>{formatCurrency(product.price || 0)}</strong> 
               </p>
             )}
           </div>
           <div className="form-field">
-            <label className="form-label font-medium">GST % (sab states ke liye)</label>
+            <label className="form-label font-medium">GST % (applies to all states)</label>
             <input type="number" min="0" max="100" className="form-control font-mono" value={gst} onChange={(e) => setGst(e.target.value)} />
-            <p className="text-xs text-slate-500 mt-1">Base price isi se auto-calculate hota hai.</p>
+            <p className="text-xs text-slate-500 mt-1">Base price is calculated automatically from this.</p>
           </div>
         </div>
       </Card>
@@ -261,13 +261,13 @@ export default function OemPricingFormPage() {
       {!productId ? (
         <Card>
           <p className="muted" style={{ textAlign: 'center', padding: '24px 0' }}>
-            Upar se product chuno - phir saare states yahin dikhenge.
+            Select a product above - all states will then be listed here.
           </p>
         </Card>
       ) : (
         <>
           {/* STEP 2 */}
-          <Card title="Step 2 · Ek price kai states me lagao (optional shortcut)">
+          <Card title="Step 2 · Apply one price to multiple states (optional shortcut)">
             <div className="flex flex-wrap items-end gap-3">
               <div className="form-field" style={{ minWidth: 200 }}>
                 <label className="form-label font-medium">Price (₹)</label>
@@ -280,28 +280,28 @@ export default function OemPricingFormPage() {
                   onChange={(e) => setBulkPrice(e.target.value)}
                 />
               </div>
-              {/* <Button type="button" variant="outline" size="sm" icon={Wand2} disabled={!selected.size} onClick={() => applyBulk([...selected])}>
-                Selected states ({selected.size}) me lagao
+              <Button type="button" variant="outline" size="sm" icon={Wand2} disabled={!selected.size} onClick={() => applyBulk([...selected])}>
+                Apply to selected states ({selected.size})
               </Button>
               <Button type="button" variant="outline" size="sm" onClick={() => applyBulk(INDIAN_STATES)}>
-                Saare states me lagao
+                Apply to all states
               </Button>
               <Button type="button" variant="outline" size="sm" disabled={!product?.price} onClick={fillWithProductPrice}>
-                Khaali states me standard price bharo
-              </Button> */}
+                Fill empty states with the standard price
+              </Button>
             </div>
           </Card>
 
           {/* STEP 3 */}
-          <Card title={`Step 3 · States (${setCount} / ${INDIAN_STATES.length} me price set)`}>
+          <Card title={`Step 3 · States (price set for ${setCount} of ${INDIAN_STATES.length})`}>
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: 300 }}>
                 <Search size={14} style={{ position: 'absolute', left: 10, top: 12, color: '#98a2b3' }} />
-                <input className="form-control" style={{ paddingLeft: 30 }} placeholder="State search..." value={search} onChange={(e) => setSearch(e.target.value)} />
+                <input className="form-control" style={{ paddingLeft: 30 }} placeholder="Search state..." value={search} onChange={(e) => setSearch(e.target.value)} />
               </div>
-              {chip('ALL', 'Sab')}
+              {chip('ALL', 'All')}
               {chip('SET', 'Price set')}
-              {chip('UNSET', 'Price baki')}
+              {chip('UNSET', 'Price not set')}
               {loadingExisting && <span className="muted small">loading saved prices...</span>}
             </div>
 
@@ -341,7 +341,7 @@ export default function OemPricingFormPage() {
                         <td className="font-mono muted">{v ? formatCurrency(baseFromFinal(v, gst)) : '—'}</td>
                         <td className="small">
                           {changed ? (
-                            <span style={{ color: '#b54708' }}>{v === '' ? 'Hatega' : 'Unsaved'}</span>
+                            <span style={{ color: '#b54708' }}>{v === '' ? 'Will be removed' : 'Unsaved'}</span>
                           ) : v ? (
                             <span style={{ color: '#067647', display: 'inline-flex', gap: 4, alignItems: 'center' }}>
                               <CheckCircle2 size={14} /> Saved
@@ -356,7 +356,7 @@ export default function OemPricingFormPage() {
                   {!visible.length && (
                     <tr>
                       <td colSpan={5} className="muted" style={{ textAlign: 'center', padding: 16 }}>
-                        Koi state nahi mila.
+                        No states found.
                       </td>
                     </tr>
                   )}
@@ -369,7 +369,7 @@ export default function OemPricingFormPage() {
             className="flex items-center justify-between pt-3 border-t border-slate-200"
             style={{ position: 'sticky', bottom: 0, background: 'var(--color-bg, #fff)', padding: '12px 0' }}
           >
-            <span className="small muted">{changedStates.length ? `${changedStates.length} state(s) me unsaved change` : 'Koi unsaved change nahi'}</span>
+            <span className="small muted">{changedStates.length ? `${changedStates.length} state(s) with unsaved changes` : ''}</span>
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={() => navigate('/oem/pricing')}>
                 Cancel
