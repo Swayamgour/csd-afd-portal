@@ -1,3 +1,4 @@
+import EntityLockerCard from '../../components/common/EntityLockerCard.jsx';
 import React, { useState, useEffect } from 'react';
 import { CheckCircle2, AlertCircle, X, Edit3, RefreshCw } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
@@ -359,6 +360,7 @@ export default function OemProfile() {
           </form>
         </Card>
       )}
+      <EntityLockerCard />
     </div>
   );
 }

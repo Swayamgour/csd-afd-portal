@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { getRoleNavigatePath, isPathAllowedForRole } from '../../permissions/roles.js';
 import { makeCaptcha } from '../../utils/captcha.js';
 import DigiLockerButton from '../../components/common/DigiLockerButton.jsx';
+import EntityLockerButton from '../../components/common/EntityLockerButton.jsx';
 import Loader from '../../components/common/Loader.jsx';
 
 // Test / demo accounts are visible in development mode only.
@@ -335,6 +336,10 @@ export default function LoginForm({ onNeedOtp }) {
       <DigiLockerButton mode="LOGIN" disabled={loading} />
       <p className="small hint" style={{ marginTop: '.4rem' }}>
         DigiLocker sign-in is for beneficiaries. No password or OTP needed.
+      </p>
+      <EntityLockerButton disabled={loading} />
+      <p className="small hint" style={{ marginTop: '.4rem' }}>
+        Entity Locker sign-in is for OEM and Dealer accounts that are already linked.
       </p>
 
       {/* {SHOW_DEMO_ACCOUNTS && ( */}

@@ -120,6 +120,30 @@ export const authApi = api.injectEndpoints({
       invalidatesTags: ['Auth'],
     }),
 
+    // ---- Entity Locker (OEM / Dealer only) ----
+    entityLockerCompleteLogin: builder.mutation({
+      query: (body) => ({ url: '/auth/entitylocker/complete-login', method: 'POST', body }),
+      transformResponse: (r) => r?.data || r,
+      invalidatesTags: ['Auth', 'Dashboard'],
+    }),
+
+    entityLockerLinkStart: builder.mutation({
+      query: (body) => ({ url: '/auth/entitylocker/link/start', method: 'POST', body }),
+      transformResponse: (r) => r?.data || r,
+    }),
+
+    entityLockerLinkComplete: builder.mutation({
+      query: (body) => ({ url: '/auth/entitylocker/link/complete', method: 'POST', body }),
+      transformResponse: (r) => r?.data || r,
+      invalidatesTags: ['Auth'],
+    }),
+
+    entityLockerUnlink: builder.mutation({
+      query: (body) => ({ url: '/auth/entitylocker/unlink', method: 'DELETE', body }),
+      transformResponse: (r) => r?.data || r,
+      invalidatesTags: ['Auth'],
+    }),
+
     logout: builder.mutation({
       query: () => ({
         url: '/auth/logout',
@@ -151,4 +175,8 @@ export const {
   useDigilockerLinkStartMutation,
   useDigilockerLinkCompleteMutation,
   useDigilockerUnlinkMutation,
+  useEntityLockerCompleteLoginMutation,
+  useEntityLockerLinkStartMutation,
+  useEntityLockerLinkCompleteMutation,
+  useEntityLockerUnlinkMutation,
 } = authApi

@@ -89,7 +89,8 @@ const baseQueryWithReauth = async (args, apiInstance, extraOptions) => {
         url.includes("/auth/verify-credentials") ||
         url.includes("/auth/send-otp") ||
         url.includes("/auth/logout") ||
-        url.includes("/auth/digilocker/complete-"));
+        url.includes("/auth/digilocker/complete-") ||
+        url.includes("/auth/entitylocker/complete-"));
 
     if (!isAuthEndpoint) {
       const refreshToken = getRefreshToken();

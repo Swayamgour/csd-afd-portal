@@ -25,6 +25,7 @@ const Demands = lazy(() => import('./pages/Demands.jsx'));
 const ResubmitDemand = lazy(() => import('./pages/ResubmitDemand.jsx'));
 const DemandDetail = lazy(() => import('./pages/DemandDetail.jsx'));
 const DigiLockerCallback = lazy(() => import('./features/auth/DigiLockerCallback.jsx'));
+const EntityLockerCallback = lazy(() => import('./features/auth/EntityLockerCallback.jsx'));
 const PaymentResult = lazy(() => import('./features/payment/PaymentResult.jsx'));
 
 // Failsafe lazy-import helper supporting default exports, named exports, and mixed bundlers
@@ -215,6 +216,7 @@ export default function App() {
           <Route path="/unauthorized" element={<Unauthorized />} />
           <Route path="/session-expired" element={<SessionExpired />} />
           <Route path="/auth/digilocker/callback" element={<DigiLockerCallback />} />
+          <Route path="/auth/entitylocker/callback" element={<EntityLockerCallback />} />
 
         </Route>
 

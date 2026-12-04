@@ -1,3 +1,4 @@
+import EntityLockerCard from '../../components/common/EntityLockerCard.jsx';
 import React from 'react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
@@ -72,6 +73,7 @@ export default function DealerProfile() {
           </div>
         </Card>
       </div>
+      <EntityLockerCard />
     </div>
   );
 }

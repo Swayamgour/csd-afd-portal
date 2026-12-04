@@ -7,7 +7,7 @@ import { startDigiLocker } from '../../utils/digilocker.js';
  * mode: 'LOGIN' | 'REGISTER'
  */
 export default function DigiLockerButton({ mode = 'LOGIN', disabled = false, label }) {
-  const text = label || (mode === 'REGISTER' ? 'Register with DigiLocker' : 'Sign in with DigiLocker');
+  const text = label || (mode === 'REGISTER' ? 'Register with DigiLocker' : 'Beneficiary: Sign in with DigiLocker');
   return (
     <button
       type="button"
