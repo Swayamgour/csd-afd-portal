@@ -1,0 +1,998 @@
+/* =====================================================================
+   portal-charts.css
+   - Chart kit (Charts.jsx)
+   - Full-page detail layout (DetailPage.jsx)
+   - Dashboard layout helpers (CSD HO + Admin dashboards)
+   Imported in layouts/AppShell.jsx AFTER admin.css.
+   ===================================================================== */
+
+.app-shell-root {
+  --dp-ink: var(--pp-ink, #0c1a3a);
+  --dp-muted: var(--pp-muted, #5a6785);
+  --dp-line: var(--pp-line, #e3e8f3);
+  --dp-brand: var(--pp-brand, #1e4fd8);
+  --dp-brand-soft: var(--pp-brand-soft, #e8eeff);
+  --dp-navy: var(--pp-navy, #0b2559);
+  --dp-ok: var(--pp-ok, #12805c);
+  --dp-ok-soft: var(--pp-ok-soft, #e3f6ec);
+  --dp-warn: var(--pp-warn, #b54708);
+  --dp-warn-soft: var(--pp-warn-soft, #fff4e0);
+  --dp-bad: var(--pp-bad, #d92d20);
+  --dp-bad-soft: var(--pp-bad-soft, #fef3f2);
+  --dp-info: var(--pp-info, #0e7490);
+  --dp-info-soft: var(--pp-info-soft, #e0f4f8);
+}
+
+/* ------------------------------------------------------------------ */
+/* Dashboard layout helpers                                            */
+/* ------------------------------------------------------------------ */
+.app-shell-root .dash-section-title {
+  margin: 1.5rem 0 .75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--dp-ink);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.app-shell-root .dash-grid {
+  display: grid;
+  gap: 1.1rem;
+  margin-bottom: 1.25rem;
+  align-items: stretch;
+}
+
+.app-shell-root .dash-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.app-shell-root .dash-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.app-shell-root .dash-grid.cols-2-1 {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.app-shell-root .dash-grid.cols-1-2 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+@media (max-width: 1100px) {
+
+  .app-shell-root .dash-grid.cols-3,
+  .app-shell-root .dash-grid.cols-2-1,
+  .app-shell-root .dash-grid.cols-1-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+
+  .app-shell-root .dash-grid.cols-2,
+  .app-shell-root .dash-grid.cols-3,
+  .app-shell-root .dash-grid.cols-2-1,
+  .app-shell-root .dash-grid.cols-1-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.app-shell-root .chart-card {
+  background: #fff;
+  border: 1px solid var(--dp-line);
+  border-radius: 16px;
+  padding: 1.1rem 1.25rem 1.2rem;
+  box-shadow: 0 1px 2px rgba(12, 31, 71, .05), 0 6px 18px rgba(12, 31, 71, .04);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-shell-root .chart-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .9rem;
+}
+
+.app-shell-root .chart-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--dp-ink);
+}
+
+.app-shell-root .chart-card-sub {
+  margin: .2rem 0 0;
+  font-size: .8rem;
+  color: var(--dp-muted);
+}
+
+.app-shell-root .chart-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-shell-root .chart-card-foot {
+  margin-top: .9rem;
+  padding-top: .75rem;
+  border-top: 1px dashed var(--dp-line);
+  font-size: .8rem;
+  color: var(--dp-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Charts                                                              */
+/* ------------------------------------------------------------------ */
+.app-shell-root .ch-wrap {
+  width: 100%;
+}
+
+.app-shell-root .ch-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.app-shell-root .ch-grid {
+  stroke: #e8edf6;
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.app-shell-root .ch-cursor {
+  stroke: #b8c3dc;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.app-shell-root .ch-axis {
+  fill: #6b7794;
+  font-size: 11px;
+  font-family: inherit;
+}
+
+.app-shell-root .ch-bar {
+  transition: opacity .15s ease;
+}
+
+.app-shell-root .ch-bar-val {
+  fill: var(--dp-ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.app-shell-root .ch-series-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem 1.1rem;
+  margin-top: .5rem;
+  font-size: .8rem;
+  color: var(--dp-muted);
+}
+
+.app-shell-root .ch-series-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.app-shell-root .ch-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: 0 0 10px;
+  display: inline-block;
+}
+
+.app-shell-root .ch-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  color: #8793ad;
+  font-size: .85rem;
+  background: #f8fafd;
+  border: 1px dashed var(--dp-line);
+  border-radius: 12px;
+  text-align: center;
+  padding: 1rem;
+}
+
+/* Donut */
+.app-shell-root .ch-donut {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.app-shell-root .ch-donut-svg-wrap {
+  width: 100%;
+  max-width: 210px;
+  margin: 0 auto;
+}
+
+.app-shell-root .ch-donut-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.app-shell-root .ch-donut-seg {
+  transition: stroke-width .15s ease, opacity .15s ease;
+}
+
+.app-shell-root .ch-donut-value {
+  fill: var(--dp-ink);
+  font-size: 26px;
+  font-weight: 800;
+  font-family: inherit;
+}
+
+.app-shell-root .ch-donut-label {
+  fill: #6b7794;
+  font-size: 11px;
+  font-family: inherit;
+}
+
+@media (max-width: 560px) {
+  .app-shell-root .ch-donut {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.app-shell-root .ch-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+
+.app-shell-root .ch-legend-item {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: .55rem;
+  padding: .4rem .55rem;
+  border-radius: 9px;
+  font-size: .85rem;
+  transition: background .12s ease;
+}
+
+.app-shell-root .ch-legend-item.is-active,
+.app-shell-root .ch-legend-item:hover {
+  background: #f3f6fc;
+}
+
+.app-shell-root .ch-legend-label {
+  color: var(--dp-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell-root .ch-legend-val {
+  font-weight: 700;
+  color: var(--dp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell-root .ch-legend-pct {
+  color: var(--dp-muted);
+  font-size: .78rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ranked bars */
+.app-shell-root .ch-ranked {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .95rem;
+}
+
+.app-shell-root .ch-ranked-head {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  font-size: .85rem;
+  margin-bottom: .3rem;
+}
+
+.app-shell-root .ch-ranked-label {
+  color: var(--dp-ink);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell-root .ch-ranked-val {
+  color: var(--dp-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.app-shell-root .ch-ranked-track {
+  height: 9px;
+  background: #edf1f8;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.app-shell-root .ch-ranked-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width .4s ease;
+}
+
+.app-shell-root .ch-ranked-sub {
+  margin-top: .25rem;
+  font-size: .74rem;
+  color: var(--dp-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Dashboard: pipeline / insight strips                                */
+/* ------------------------------------------------------------------ */
+.app-shell-root .insight-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: .75rem;
+}
+
+.app-shell-root .insight-tile {
+  background: #f8fafd;
+  border: 1px solid var(--dp-line);
+  border-radius: 12px;
+  padding: .75rem .9rem;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+
+.app-shell-root .insight-tile b {
+  font-size: 1.35rem;
+  color: var(--dp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell-root .insight-tile span {
+  font-size: .78rem;
+  color: var(--dp-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Table "View" button - clearer affordance                            */
+/* ------------------------------------------------------------------ */
+.app-shell-root .row-link {
+  cursor: pointer;
+}
+
+.app-shell-root .row-link:hover td {
+  background: #f6f9ff;
+}
+
+/* ------------------------------------------------------------------ */
+/* Detail page                                                         */
+/* ------------------------------------------------------------------ */
+.app-shell-root .dp {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding-bottom: 2rem;
+}
+
+.app-shell-root .dp-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .5rem .9rem .5rem .7rem;
+  background: #fff;
+  border: 1px solid var(--dp-line);
+  border-radius: 999px;
+  color: var(--dp-brand);
+  font-weight: 600;
+  font-size: .85rem;
+  cursor: pointer;
+  transition: background .12s ease, box-shadow .12s ease;
+}
+
+.app-shell-root .dp-back:hover {
+  background: var(--dp-brand-soft);
+  box-shadow: 0 2px 8px rgba(30, 79, 216, .12);
+}
+
+.app-shell-root .dp-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  padding: 1.4rem 1.6rem;
+  border-radius: 18px;
+  color: #fff;
+  background-color: var(--dp-navy);
+  background-image: radial-gradient(circle at 104% 120%, transparent 0 120px, rgba(255, 255, 255, .07) 121px 122px, transparent 123px 180px, rgba(255, 255, 255, .07) 181px 182px, transparent 183px);
+  box-shadow: 0 10px 26px rgba(11, 37, 89, .22);
+}
+
+.app-shell-root .dp-hero-main {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.app-shell-root .dp-eyebrow {
+  display: inline-block;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #b9c7ee;
+  margin-bottom: .35rem;
+}
+
+.app-shell-root .dp-title {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  color: #fff;
+  word-break: break-word;
+}
+
+.app-shell-root .dp-subtitle {
+  margin: .4rem 0 0;
+  color: #c9d6f5;
+  font-size: .92rem;
+}
+
+.app-shell-root .dp-hero-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .75rem;
+}
+
+.app-shell-root .dp-actions {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.app-shell-root .dp-hero .btn:not(.out):not(.ghost):not(.danger) {
+  background: var(--pp-saffron, #ff8a1f);
+  border-color: var(--pp-saffron, #ff8a1f);
+  color: #1d1200;
+}
+
+.app-shell-root .dp-hero .btn.out,
+.app-shell-root .dp-hero .btn.ghost {
+  background: rgba(255, 255, 255, .1);
+  border-color: rgba(255, 255, 255, .35);
+  color: #fff;
+}
+
+.app-shell-root .dp-hero .btn.out:hover {
+  background: rgba(255, 255, 255, .2);
+}
+
+@media (max-width: 720px) {
+  .app-shell-root .dp-hero-side {
+    align-items: flex-start;
+  }
+
+  .app-shell-root .dp-actions {
+    justify-content: flex-start;
+  }
+}
+
+.app-shell-root .dp-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: .9rem;
+}
+
+.app-shell-root .dp-summary-item {
+  background: #fff;
+  border: 1px solid var(--dp-line);
+  border-left: 4px solid var(--dp-brand);
+  border-radius: 14px;
+  padding: .85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  box-shadow: 0 1px 2px rgba(12, 31, 71, .04);
+}
+
+.app-shell-root .dp-summary-item.tone-ok {
+  border-left-color: var(--dp-ok);
+}
+
+.app-shell-root .dp-summary-item.tone-warn {
+  border-left-color: var(--pp-saffron, #ff8a1f);
+}
+
+.app-shell-root .dp-summary-item.tone-bad {
+  border-left-color: var(--dp-bad);
+}
+
+.app-shell-root .dp-summary-label {
+  font-size: .75rem;
+  color: var(--dp-muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.app-shell-root .dp-summary-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--dp-ink);
+  word-break: break-word;
+}
+
+.app-shell-root .dp-summary-hint {
+  font-size: .75rem;
+  color: var(--dp-muted);
+}
+
+.app-shell-root .dp-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+}
+
+.app-shell-root .dp-cols.has-side {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.app-shell-root .dp-col-main,
+.app-shell-root .dp-col-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+@media (max-width: 1000px) {
+  .app-shell-root .dp-cols.has-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.app-shell-root .dp-section {
+  background: #fff;
+  border: 1px solid var(--dp-line);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(12, 31, 71, .05), 0 6px 18px rgba(12, 31, 71, .04);
+  overflow: hidden;
+}
+
+.app-shell-root .dp-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  padding: .9rem 1.2rem;
+  border-bottom: 1px solid var(--dp-line);
+  background: #fafbfe;
+}
+
+.app-shell-root .dp-section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+}
+
+.app-shell-root .dp-section-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dp-brand-soft);
+  color: var(--dp-brand);
+  flex: 0 0 30px;
+}
+
+.app-shell-root .dp-section-title {
+  margin: 0;
+  font-size: .98rem;
+  font-weight: 700;
+  color: var(--dp-ink);
+}
+
+.app-shell-root .dp-section-sub {
+  margin: .1rem 0 0;
+  font-size: .78rem;
+  color: var(--dp-muted);
+}
+
+.app-shell-root .dp-section-body {
+  padding: 1.1rem 1.2rem;
+}
+
+.app-shell-root .dp-fields {
+  margin: 0;
+  display: grid;
+  gap: .95rem 1.5rem;
+}
+
+.app-shell-root .dp-fields.cols-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-shell-root .dp-fields.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.app-shell-root .dp-fields.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 760px) {
+
+  .app-shell-root .dp-fields.cols-2,
+  .app-shell-root .dp-fields.cols-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.app-shell-root .dp-field {
+  min-width: 0;
+}
+
+.app-shell-root .dp-field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.app-shell-root .dp-field dt {
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--dp-muted);
+  margin-bottom: .2rem;
+}
+
+.app-shell-root .dp-field dd {
+  margin: 0;
+  font-size: .92rem;
+  color: var(--dp-ink);
+  word-break: break-word;
+}
+
+.app-shell-root .dp-field dd.is-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .88rem;
+}
+
+.app-shell-root .dp-field dd.is-strong {
+  font-weight: 700;
+}
+
+.app-shell-root .dp-note {
+  padding: .8rem 1rem;
+  border-radius: 12px;
+  font-size: .85rem;
+  border: 1px solid;
+}
+
+.app-shell-root .dp-note.tone-info {
+  background: var(--dp-info-soft);
+  border-color: #b6e3ec;
+  color: #0b5566;
+}
+
+.app-shell-root .dp-note.tone-warn {
+  background: var(--dp-warn-soft);
+  border-color: #f6d9a8;
+  color: var(--dp-warn);
+}
+
+.app-shell-root .dp-note.tone-ok {
+  background: var(--dp-ok-soft);
+  border-color: #b9e6cf;
+  color: var(--dp-ok);
+}
+
+.app-shell-root .dp-note.tone-bad {
+  background: var(--dp-bad-soft);
+  border-color: #f7c9c4;
+  color: var(--dp-bad);
+}
+
+.app-shell-root .dp-doc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: .65rem;
+}
+
+.app-shell-root .dp-doc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .65rem .8rem;
+  border: 1px solid var(--dp-line);
+  border-radius: 10px;
+  color: var(--dp-brand);
+  font-weight: 600;
+  font-size: .85rem;
+  text-decoration: none;
+  background: #fff;
+}
+
+.app-shell-root .dp-doc:hover {
+  background: var(--dp-brand-soft);
+}
+
+.app-shell-root .dp-doc span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell-root .dp-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+}
+
+.app-shell-root .dp-step {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: .75rem;
+  align-items: flex-start;
+  position: relative;
+}
+
+.app-shell-root .dp-step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf1f8;
+  color: #8793ad;
+  font-size: .7rem;
+  font-weight: 700;
+}
+
+.app-shell-root .dp-step.is-done .dp-step-dot {
+  background: var(--dp-ok);
+  color: #fff;
+}
+
+.app-shell-root .dp-step.is-current .dp-step-dot {
+  background: var(--pp-saffron, #ff8a1f);
+  color: #fff;
+}
+
+.app-shell-root .dp-step-label {
+  font-size: .9rem;
+  color: var(--dp-ink);
+  font-weight: 600;
+}
+
+.app-shell-root .dp-step-note {
+  font-size: .78rem;
+  color: var(--dp-muted);
+  margin-top: .1rem;
+}
+
+.app-shell-root .dp-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  margin-bottom: .85rem;
+}
+
+.app-shell-root .dp-form-row label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--dp-ink);
+}
+
+.app-shell-root .dp-thread {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  margin-bottom: 1rem;
+}
+
+.app-shell-root .dp-msg {
+  padding: .7rem .9rem;
+  border-radius: 12px;
+  background: #f5f7fc;
+  border: 1px solid var(--dp-line);
+  font-size: .85rem;
+}
+
+.app-shell-root .dp-msg b {
+  display: block;
+  font-size: .75rem;
+  color: var(--dp-muted);
+  margin-bottom: .2rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Period / metric segmented control                                   */
+/* ------------------------------------------------------------------ */
+.app-shell-root .chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  margin: 1.5rem 0 .9rem;
+}
+
+.app-shell-root .chart-toolbar-title {
+  margin: 0;
+}
+
+.app-shell-root .seg-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  background: #eef2fa;
+  border: 1px solid var(--dp-line);
+  border-radius: 12px;
+}
+
+.app-shell-root .seg-btn {
+  border: 0;
+  background: transparent;
+  padding: .42rem .85rem;
+  border-radius: 9px;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--dp-muted);
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease, box-shadow .12s ease;
+}
+
+.app-shell-root .seg-btn:hover {
+  color: var(--dp-ink);
+}
+
+.app-shell-root .seg-btn.is-active {
+  background: #fff;
+  color: var(--dp-brand);
+  box-shadow: 0 1px 3px rgba(12, 31, 71, .15);
+}
+
+.app-shell-root .seg-sm .seg-btn {
+  padding: .3rem .7rem;
+  font-size: .75rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Report tabs + filter bar (Admin MIS)                                */
+/* ------------------------------------------------------------------ */
+.app-shell-root .rep-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .6rem;
+  background: #fff;
+  border: 1px solid var(--dp-line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(12, 31, 71, .05);
+  margin-bottom: 1.1rem;
+}
+
+.app-shell-root .rep-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .5rem .9rem;
+  border: 1px solid var(--dp-line);
+  border-radius: 999px;
+  background: #f8fafd;
+  color: var(--dp-muted);
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+
+.app-shell-root .rep-tab:hover {
+  background: var(--dp-brand-soft);
+  color: var(--dp-brand);
+  border-color: #c9d6f5;
+}
+
+.app-shell-root .rep-tab.is-active {
+  background: var(--dp-brand);
+  border-color: var(--dp-brand);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(30, 79, 216, .25);
+}
+
+.app-shell-root .filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .9rem 1rem;
+  padding: .35rem .25rem;
+}
+
+.app-shell-root .filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  min-width: 160px;
+  margin: 0;
+}
+
+.app-shell-root .filter-field.filter-grow {
+  flex: 1 1 280px;
+}
+
+.app-shell-root .filter-label {
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--dp-muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.app-shell-root .filter-search {
+  position: relative;
+  display: block;
+}
+
+.app-shell-root .filter-search>svg {
+  position: absolute;
+  left: .75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.app-shell-root .filter-search>.form-control {
+  padding-left: 2.3rem;
+  width: 100%;
+}
+
+.app-shell-root .filter-reset {
+  border: 0;
+  background: var(--dp-bad-soft);
+  color: var(--dp-bad);
+  font-weight: 600;
+  font-size: .8rem;
+  padding: .6rem .9rem;
+  border-radius: 10px;
+  cursor: pointer;
+  align-self: flex-end;
+}
+
+.app-shell-root .filter-reset:hover {
+  background: #fde4e1;
+}

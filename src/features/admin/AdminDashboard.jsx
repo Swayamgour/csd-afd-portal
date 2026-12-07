@@ -1,27 +1,66 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/common/PageHeader.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
 import QuickActions from '../../components/common/QuickActions.jsx';
 import { DASHBOARD_ACTIONS } from '../../components/common/dashboardActions.js';
-import { Card } from '../../components/common/Card.jsx';
 import { Button } from '../../components/common/Button.jsx';
-import { useGetAdminSummaryQuery, useGetAdminAnalyticsQuery, useGetAdminRecentDemandsQuery, useGetAdminActivityQuery, useGetUsersQuery } from '../../redux/api/adminApi.js';
+import {
+  ChartPanel,
+  DonutChart,
+  TrendChart,
+  RankedBars,
+  STATUS_COLORS,
+  CHART_COLORS,
+  compactINR,
+} from '../../components/common/Charts.jsx';
+import { STATUS_LABELS, upper } from '../../utils/demandStatus.js';
+import { useGetAdminSummaryQuery, useGetAdminAnalyticsQuery } from '../../redux/api/adminApi.js';
 
-import { Users, UserCheck, Clock, CheckCircle2, RefreshCw, Building2, Store, Warehouse, Layers, ShoppingBag, IndianRupee, Package, Calendar, Shield, FileCheck, XCircle } from 'lucide-react';
+import { Users, UserCheck, Clock, CheckCircle2, RefreshCw, Building2, Store, Warehouse, Layers, ShoppingBag, IndianRupee, Package, Shield, FileCheck, XCircle, BarChart3 } from 'lucide-react';
 import Loader from '../../components/common/Loader.jsx';
 
-const toPctClass = (pct, prefix = 'w-pct') => `${prefix}-${Math.min(100, Math.max(0, Math.round(Number(pct || 0) / 5) * 5))}`;
+const TIMEFRAMES = [
+  { key: 'today', label: 'Today' },
+  { key: '7d', label: '7 Days' },
+  { key: '15d', label: '15 Days' },
+  { key: '30d', label: '30 Days' },
+  { key: 'month', label: 'This Month' },
+  { key: 'prev_month', label: 'Last Month' },
+  { key: 'year', label: 'This Year' },
+];
+
+const STATUS_TONE = {
+  CREATED: STATUS_COLORS.info,
+  APPROVED: STATUS_COLORS.brand,
+  PAYMENT_PENDING: STATUS_COLORS.warning,
+  PAID: '#06b6d4',
+  PROCESSING: '#8b5cf6',
+  SUPPLY_ORDER_ISSUED: STATUS_COLORS.success,
+  COMPLETED: '#0b7a45',
+  REJECTED: STATUS_COLORS.danger,
+  CANCELLED: '#b42318',
+  EXPIRED: STATUS_COLORS.neutral,
+  REFUNDED: '#b8861f',
+};
+
+// 'YYYY-MM-DD' -> '07 Dec', 'YYYY-MM' -> 'Dec 26'
+const shortDate = (raw) => {
+  const str = String(raw || '');
+  const d = new Date(str);
+  if (Number.isNaN(d.getTime())) return str.slice(-5);
+  if (/^\d{4}-\d{2}$/.test(str)) return `${d.toLocaleString('en-IN', { month: 'short' })} ${String(d.getFullYear()).slice(2)}`;
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+};
 
 export const AdminDashboard = () => {
   // Timeframe filter for analytics & charts
   const [timeframe, setTimeframe] = useState('30d');
-  const [activeChartTab, setActiveChartTab] = useState('demands'); // 'demands' | 'depots' | 'oems'
+  const [trendMetric, setTrendMetric] = useState('count'); // 'count' | 'volume'
+  const [toastMessage, setToastMessage] = useState('');
 
-  // RTK Query: Dynamic API driven data
   const {
     data: summaryData,
-    isLoading: isSummaryLoading,
     isFetching: isSummaryFetching,
     refetch: refetchSummary,
   } = useGetAdminSummaryQuery();
@@ -33,30 +72,6 @@ export const AdminDashboard = () => {
     refetch: refetchAnalytics,
   } = useGetAdminAnalyticsQuery({ timeframe });
 
-  const {
-    data: recentDemands = [],
-    isLoading: isDemandsLoading,
-    refetch: refetchDemands,
-  } = useGetAdminRecentDemandsQuery();
-
-  const {
-    data: activityLogs = [],
-    isLoading: isActivityLoading,
-    refetch: refetchActivity,
-  } = useGetAdminActivityQuery();
-
-  const {
-    data: fetchedUsers = [],
-    isLoading: isUsersLoading,
-    refetch: refetchUsers,
-  } = useGetUsersQuery({ limit: 100 });
-
-  // UI State for User Directory inspection
-  const [statusTab, setStatusTab] = useState('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedUserForDetails, setSelectedUserForDetails] = useState(null);
-  const [toastMessage, setToastMessage] = useState('');
-
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(''), 4000);
@@ -64,13 +79,7 @@ export const AdminDashboard = () => {
 
   const handleRefreshAll = async () => {
     try {
-      await Promise.all([
-        refetchSummary(),
-        refetchAnalytics(),
-        refetchDemands(),
-        refetchActivity(),
-        refetchUsers(),
-      ]);
+      await Promise.all([refetchSummary(), refetchAnalytics()]);
       showToast('✓ Admin dashboard metrics & charts synchronized with database.');
     } catch (e) {
       console.error('[AdminDashboard] Refresh error:', e);
@@ -106,43 +115,85 @@ export const AdminDashboard = () => {
   const completedOrders = s.completedOrders ?? 0;
   const totalRevenue = s.totalRevenue ?? 0;
 
-  // Filtered Users
-  const users = Array.isArray(fetchedUsers) ? fetchedUsers : [];
-  const filteredUsers = users.filter((u) => {
-    const isPending = u.verificationStatus === 'PENDING' || u.status === 'PENDING';
-    const isApproved = u.verificationStatus === 'VERIFIED' || u.verificationStatus === 'APPROVED' || u.status === 'ACTIVE';
-    const isRejected = u.verificationStatus === 'REJECTED' || u.status === 'REJECTED';
-
-    if (statusTab === 'PENDING' && !isPending) return false;
-    if (statusTab === 'APPROVED' && !isApproved) return false;
-    if (statusTab === 'REJECTED' && !isRejected) return false;
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      const n = (u.name || '').toLowerCase();
-      const un = (u.username || '').toLowerCase();
-      const em = (u.email || '').toLowerCase();
-      const card = (u.cardId || u.serviceNumber || '').toLowerCase();
-      if (!n.includes(q) && !un.includes(q) && !em.includes(q) && !card.includes(q)) return false;
-    }
-    return true;
-  });
-
   // Analytics datasets
   const demandTrends = analyticsData?.demandTrends || [];
-  const maxTrendCount = Math.max(...demandTrends.map((d) => d.count), 1);
   const depotWise = analyticsData?.depotWise || [];
   const oemWise = analyticsData?.oemWise || [];
   const statusWise = analyticsData?.statusWise || {};
+  const timeframeLabel = TIMEFRAMES.find((t) => t.key === timeframe)?.label || timeframe;
 
-  const timeframeLabels = {
-    today: 'Today',
-    '7d': '7 Days',
-    '30d': '30 Days',
-    month: 'This Month',
-    prev_month: 'Previous Month',
-    year: 'This Year',
-  };
+  const charts = useMemo(() => {
+    const statusData = Object.entries(statusWise)
+      .filter(([, v]) => Number(v) > 0)
+      .map(([k, v], i) => ({
+        label: STATUS_LABELS[upper(k)] || k.replace(/_/g, ' '),
+        value: Number(v),
+        color: STATUS_TONE[upper(k)] || CHART_COLORS[i % CHART_COLORS.length],
+      }));
+
+    const trendLabels = demandTrends.map((d) => shortDate(d.date));
+    const trendCounts = demandTrends.map((d) => Number(d.count) || 0);
+    const trendVolumes = demandTrends.map((d) => Number(d.volume) || 0);
+
+    const depotBars = [...depotWise]
+      .sort((a, b) => (b.count || 0) - (a.count || 0))
+      .slice(0, 8)
+      .map((d, i) => ({
+        label: d.depot || 'Unassigned',
+        value: Number(d.count) || 0,
+        displayValue: `${d.count} demands`,
+        sub: `Order volume ${compactINR(d.amount)}`,
+        color: CHART_COLORS[i % CHART_COLORS.length],
+      }));
+
+    const oemBars = [...oemWise]
+      .sort((a, b) => (b.count || 0) - (a.count || 0))
+      .slice(0, 8)
+      .map((o, i) => ({
+        label: o.oem || 'Unassigned',
+        value: Number(o.count) || 0,
+        displayValue: `${o.count} demands`,
+        sub: `Order volume ${compactINR(o.amount)}`,
+        color: CHART_COLORS[i % CHART_COLORS.length],
+      }));
+
+    const beneficiaries = [
+      { label: 'Verified / Approved', value: verifiedBeneficiaries, color: STATUS_COLORS.success },
+      { label: 'Pending verification', value: pendingBeneficiaryVerification, color: STATUS_COLORS.warning },
+    ];
+
+    const network = [
+      { label: 'Products', a: activeProducts, t: totalProducts },
+      { label: 'Dealers', a: activeDealers, t: totalDealers },
+      { label: 'URC Canteens', a: activeUrcs, t: totalUrcs },
+      { label: 'Regional Depots', a: activeDepots, t: totalDepots },
+      { label: 'OEM Partners', a: activeOems, t: totalOems },
+    ].map((n, i) => ({
+      label: n.label,
+      value: Number(n.t) || 0,
+      displayValue: `${Number(n.a) || 0} active / ${Number(n.t) || 0}`,
+      color: CHART_COLORS[i % CHART_COLORS.length],
+    }));
+
+    const demandFlow = [
+      { label: 'Processing', value: processingDemands, color: '#8b5cf6' },
+      { label: 'Pending payment', value: pendingPaymentDemands, color: STATUS_COLORS.warning },
+      { label: 'Approved', value: approvedDemands, color: STATUS_COLORS.success },
+      { label: 'Rejected', value: rejectedDemands, color: STATUS_COLORS.danger },
+      { label: 'Completed orders', value: completedOrders, color: '#0b7a45' },
+    ];
+
+    return { statusData, trendLabels, trendCounts, trendVolumes, depotBars, oemBars, beneficiaries, network, demandFlow };
+  }, [
+    statusWise, demandTrends, depotWise, oemWise,
+    verifiedBeneficiaries, pendingBeneficiaryVerification,
+    activeProducts, totalProducts, activeDealers, totalDealers, activeUrcs, totalUrcs,
+    activeDepots, totalDepots, activeOems, totalOems,
+    processingDemands, pendingPaymentDemands, approvedDemands, rejectedDemands, completedOrders,
+  ]);
+
+  const trendTotal = charts.trendCounts.reduce((a, b) => a + b, 0);
+  const trendValueTotal = charts.trendVolumes.reduce((a, b) => a + b, 0);
 
   const isRefreshing = isSummaryFetching || isAnalyticsFetching;
 
@@ -158,7 +209,7 @@ export const AdminDashboard = () => {
 
       {/* HEADER */}
       <PageHeader
-        title="CSD HO Admin Dashboard"
+        title="System Administrator Dashboard"
         subtitle="Real-time operational intelligence, master catalog management, and supply chain telemetry"
         breadcrumbs={[{ label: 'System Admin', href: '/admin/dashboard' }, { label: 'Dashboard' }]}
         actions={
@@ -331,200 +382,99 @@ export const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* SECTION 2: DYNAMIC ANALYTICS & CHARTS WITH TIMEFRAME FILTERS */}
-      <Card
-        title="Enterprise Analytics & Supply Chain Insights"
-        className="dashboard-section"
-        actions={
-          <div className="portal-period-container">
-            <span className="portal-period-label">
-              <Calendar size={13} className="portal-calendar-icon" />
-              Period:
-            </span>
-            {['today', '7d', '15d', 'month', 'prev_month', 'year'].map((tf) => (
-              <button
-                key={tf}
-                type="button"
-                onClick={() => setTimeframe(tf)}
-                className={`period-toggle-btn ${timeframe === tf ? 'active' : ''}`}
-              >
-                {timeframeLabels[tf]}
-              </button>
-            ))}
-          </div>
-        }
-      >
-        {/* TAB TOGGLE: DEMANDS / DEPOTS / OEMS */}
-        <div className="dashboard-chart-tabs">
-          <button
-            type="button"
-            onClick={() => setActiveChartTab('demands')}
-            className={`chart-tab-btn ${activeChartTab === 'demands' ? 'active' : ''}`}
-          >
-            Demand Volume & Status
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveChartTab('depots')}
-            className={`chart-tab-btn ${activeChartTab === 'depots' ? 'active' : ''}`}
-          >
-            Depot Processing Load
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveChartTab('oems')}
-            className={`chart-tab-btn ${activeChartTab === 'oems' ? 'active' : ''}`}
-          >
-            OEM & Category Distribution
-          </button>
+      {/* SECTION 2: ANALYTICS & CHARTS */}
+      <div className="chart-toolbar">
+        <h2 className="dash-section-title chart-toolbar-title">
+          <BarChart3 size={18} /> Analytics &amp; Supply Chain Insights
+        </h2>
+        <div className="seg-control" role="tablist" aria-label="Analytics period">
+          {TIMEFRAMES.map((tf) => (
+            <button
+              key={tf.key}
+              type="button"
+              role="tab"
+              aria-selected={timeframe === tf.key}
+              onClick={() => setTimeframe(tf.key)}
+              className={`seg-btn ${timeframe === tf.key ? 'is-active' : ''}`}
+            >
+              {tf.label}
+            </button>
+          ))}
         </div>
+      </div>
 
-        {isAnalyticsLoading ? (
-          <Loader label="Loading live analytics aggregation from database" />
-        ) : (
-          <div>
-            {activeChartTab === 'demands' && (
-              <div className="dashboard-charts-grid">
-                {/* Demand Trends Bar Chart */}
-                <div className="dashboard-chart-card">
-                  <div className="chart-card-header">
-                    <strong className="chart-card-title">
-                      Daily Demand Generation ({timeframeLabels[timeframe]})
-                    </strong>
-                    <span className="chart-card-subtitle">
-                      Total: {demandTrends.reduce((a, b) => a + b.count, 0)} demands
-                    </span>
-                  </div>
-                  {demandTrends.length === 0 ? (
-                    <div className="dashboard-empty-msg">
-                      No demand records found for the selected {timeframeLabels[timeframe]}.
-                    </div>
-                  ) : (
-                    <div className="bar-chart-track-container">
-                      {demandTrends.map((d, i) => {
-                        const heightPct = Math.round((d.count / maxTrendCount) * 100);
-                        return (
-                          <div key={d.date || i} className="bar-col-item">
-                            <span className="bar-val-label">{d.count}</span>
-                            <div
-                              title={`${d.date}: ${d.count} demands (₹${(d.volume || 0).toLocaleString('en-IN')})`}
-                              className={`bar-fill-gradient ${toPctClass(Math.max(heightPct, 6), 'h-pct')}`}
-                            />
-                            <span className={`bar-date-label ${demandTrends.length > 10 ? 'rotated' : ''}`}>
-                              {(d.date || '').slice(5)}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+      {isAnalyticsLoading ? (
+        <Loader label="Loading live analytics aggregation from database" />
+      ) : (
+        <>
+          <div className="dash-grid cols-2-1">
+            <ChartPanel
+              title={`Demand Generation · ${timeframeLabel}`}
+              subtitle={trendMetric === 'count' ? 'Number of demands raised per day' : 'Indent value raised per day'}
+              actions={
+                <div className="seg-control seg-sm">
+                  <button type="button" className={`seg-btn ${trendMetric === 'count' ? 'is-active' : ''}`} onClick={() => setTrendMetric('count')}>
+                    Count
+                  </button>
+                  <button type="button" className={`seg-btn ${trendMetric === 'volume' ? 'is-active' : ''}`} onClick={() => setTrendMetric('volume')}>
+                    Value
+                  </button>
                 </div>
+              }
+              footer={
+                <>
+                  <span>Total demands: <b>{trendTotal}</b></span>
+                  <span>Total value: <b>{compactINR(trendValueTotal)}</b></span>
+                </>
+              }
+            >
+              <TrendChart
+                labels={charts.trendLabels}
+                series={[
+                  trendMetric === 'count'
+                    ? { name: 'Demands', values: charts.trendCounts, color: '#1a3f8f' }
+                    : { name: 'Indent value', values: charts.trendVolumes, color: '#0f9d58' },
+                ]}
+                valueFormat={trendMetric === 'count' ? undefined : compactINR}
+                emptyMessage={`No demand records found for ${timeframeLabel}`}
+              />
+            </ChartPanel>
 
-                {/* Status Breakdown */}
-                <div className="dashboard-chart-card">
-                  <strong className="chart-card-title">
-                    Demand Status Pipeline Distribution
-                  </strong>
-                  <div className="status-pipeline-list">
-                    {[
-                      { key: 'CREATED', label: 'Created / Initiated', fillClass: 'fill-status-created' },
-                      { key: 'PAYMENT_PENDING', label: 'Payment Pending', fillClass: 'fill-status-payment-pending' },
-                      { key: 'PAID', label: 'Paid / Under Depot Review', fillClass: 'fill-status-paid' },
-                      { key: 'PROCESSING', label: 'Depot Processing', fillClass: 'fill-status-processing' },
-                      { key: 'APPROVED', label: 'Depot Approved', fillClass: 'fill-status-approved' },
-                      { key: 'SUPPLY_ORDER_ISSUED', label: 'Supply Order Issued', fillClass: 'fill-status-supply-order' },
-                      { key: 'REJECTED', label: 'Rejected / Cancelled', fillClass: 'fill-status-rejected' },
-                    ].map((item) => {
-                      const count = statusWise[item.key] || 0;
-                      const pct = totalDemands > 0 ? Math.round((count / totalDemands) * 100) : 0;
-                      return (
-                        <div key={item.key}>
-                          <div className="status-row-header">
-                            <span className="status-label-text">{item.label}</span>
-                            <span className="status-val-text">
-                              <strong>{count}</strong> ({pct}%)
-                            </span>
-                          </div>
-                          <div className="status-bar-track">
-                            <div className={`status-bar-fill ${item.fillClass} ${toPctClass(pct, 'w-pct')}`} />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeChartTab === 'depots' && (
-              <div className="dashboard-chart-card">
-                <strong className="chart-card-title">
-                  Depot-wise Demand Ingestion & Processing Load
-                </strong>
-                {depotWise.length === 0 ? (
-                  <div className="empty-center-pad">
-                    No depot demands recorded for the chosen timeframe.
-                  </div>
-                ) : (
-                  <div className="depot-load-grid">
-                    {depotWise.map((d, i) => (
-                      <div key={d.depot || i} className="depot-load-card">
-                        <div className="depot-load-header">
-                          <span className="depot-name-title">{d.depot}</span>
-                          <span className="badge-depot-demand-pill">
-                            {d.count} Demands
-                          </span>
-                        </div>
-                        <div className="depot-volume-text">
-                          Order Volume: ₹{Number(d.amount || 0).toLocaleString('en-IN')}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {activeChartTab === 'oems' && (
-              <div className="dashboard-chart-card">
-                <strong className="chart-card-title">
-                  Top Manufacturers (OEMs) by Demand Volume
-                </strong>
-                {oemWise.length === 0 ? (
-                  <div className="empty-center-pad">
-                    No manufacturer demand records for this period.
-                  </div>
-                ) : (
-                  <div className="oem-list-container">
-                    {oemWise.map((o, i) => {
-                      const maxOemCount = Math.max(...oemWise.map((x) => x.count), 1);
-                      const pct = Math.round((o.count / maxOemCount) * 100);
-                      return (
-                        <div key={o.oem || i}>
-                          <div className="oem-item-header">
-                            <span className="oem-item-name">{o.oem}</span>
-                            <span className="oem-item-details">
-                              <strong>{o.count} Demands</strong> (₹{Number(o.amount || 0).toLocaleString('en-IN')})
-                            </span>
-                          </div>
-                          <div className="oem-bar-track">
-                            <div className={`oem-bar-fill ${toPctClass(pct, 'w-pct')}`} />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
+            <ChartPanel title="Demand Status Distribution" subtitle={`Pipeline stage · ${timeframeLabel}`}>
+              <DonutChart
+                data={charts.statusData}
+                centerLabel="Total demands"
+                emptyMessage="No demands in this period"
+              />
+            </ChartPanel>
           </div>
-        )}
-      </Card>
 
-      {/* SECTION 3: RECENT DEMANDS & AUDIT ACTIVITY STREAMS */}
-    
-      {/* SECTION 4: USER & BENEFICIARY DIRECTORY (View-only for Admin, approvals reserved for Director) */}
-    
+          <div className="dash-grid cols-2">
+            <ChartPanel title="Depot Processing Load" subtitle="Depots with the most demands in this period">
+              <RankedBars data={charts.depotBars} emptyMessage="No depot demands recorded for this period" />
+            </ChartPanel>
+            <ChartPanel title="Top Manufacturers (OEMs)" subtitle="OEMs ranked by demand volume in this period">
+              <RankedBars data={charts.oemBars} emptyMessage="No manufacturer demand records for this period" />
+            </ChartPanel>
+          </div>
+
+          <div className="dash-grid cols-3">
+            <ChartPanel title="Overall Demand Outcome" subtitle="All-time position of indents">
+              <DonutChart data={charts.demandFlow} centerLabel="Indents" centerValue={totalDemands} emptyMessage="No demands yet" />
+            </ChartPanel>
+            <ChartPanel
+              title="Beneficiary Verification"
+              subtitle="Registrations vs. pending approval"
+              footer={<Link to="/admin/users" className="link font-semibold">Open user directory</Link>}
+            >
+              <DonutChart data={charts.beneficiaries} centerLabel="Beneficiaries" centerValue={totalBeneficiaries} emptyMessage="No beneficiaries registered yet" />
+            </ChartPanel>
+            <ChartPanel title="Network Coverage" subtitle="Active vs. total master records">
+              <RankedBars data={charts.network} />
+            </ChartPanel>
+          </div>
+        </>
+      )}
 
     </div>
   );

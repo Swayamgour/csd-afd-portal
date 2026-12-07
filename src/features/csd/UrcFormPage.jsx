@@ -52,6 +52,7 @@ export default function UrcFormPage() {
     phone: '',
     address: '',
     city: '',
+    pincode: '',
     active: true,
   });
   const [link, setLink] = useState(emptyOrgLink());
@@ -67,12 +68,13 @@ export default function UrcFormPage() {
       email: urc.email || urc.contact?.email || '',
       phone: urc.phone || urc.contact?.phone || '',
       address: urc.address || urc.contact?.address || '',
-      city: urc.city || '',
+      city: urc.city || urc.depotId?.city || '',
+      pincode: urc.pincode || '',
       active: urc.active ?? true,
     });
     setLink((prev) => ({
       ...prev,
-      state: normState(urc.state),
+      state: normState(urc.state || urc.depotId?.state),
       depotId: urc.depotId?._id || urc.depotId?.id || urc.depotId || '',
     }));
   }, [urc]);
@@ -85,6 +87,10 @@ export default function UrcFormPage() {
 
     if (!formData.name.trim()) return setErrorMsg('URC Canteen Name is required.');
     if (!formData.code.trim()) return setErrorMsg('URC Code is required.');
+    const cleanPincode = formData.pincode.trim();
+    if (cleanPincode && !/^\d{6}$/.test(cleanPincode)) {
+      return setErrorMsg('Pincode must be a valid 6-digit number.');
+    }
     const linkErr = validateOrgLink(ROLE, link);
     if (linkErr) return setErrorMsg(linkErr);
 
@@ -96,13 +102,15 @@ export default function UrcFormPage() {
       phone: formData.phone.trim() || undefined,
       address: formData.address.trim() || undefined,
       city: formData.city.trim() || undefined,
+      pincode: cleanPincode || undefined,
+      state: normState(link.state) || undefined,
       active: formData.active,
     };
 
     try {
       if (isEdit) {
         await updateUrc({ id, ...base, depotId: link.depotId }).unwrap();
-        navigate('/csd/urcs', { state: { toast: `✓ URC Canteen "${base.name}" updated successfully.` } });
+        navigate(`/csd/urcs/${id}`, { state: { toast: `✓ URC Canteen "${base.name}" updated successfully.` } });
         return;
       }
 
@@ -215,10 +223,20 @@ export default function UrcFormPage() {
               <MapPin size={18} className="text-brand" /> Location
             </h3>
           </div>
-          <div className="grid-2-col gap-3">
+          <div className="grid-3-col gap-3">
             <div>
               <label className="form-label">Station / City</label>
               <input className="form-control" value={formData.city} onChange={(e) => set({ city: e.target.value })} />
+            </div>
+            <div>
+              <label className="form-label">Pincode</label>
+              <input
+                className="form-control font-mono"
+                maxLength={6}
+                placeholder="6-digit pincode"
+                value={formData.pincode}
+                onChange={(e) => set({ pincode: e.target.value.replace(/\D/g, '') })}
+              />
             </div>
             <div>
               <label className="form-label">Address</label>

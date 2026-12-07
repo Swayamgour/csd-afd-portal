@@ -1,12 +1,13 @@
 import React, { useState, useMemo } from 'react';
-import { Truck, Eye, Search, RefreshCw, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Truck, Eye, Search, RefreshCw } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
 import DataTable from '../../components/common/DataTable.jsx';
 import Badge from '../../components/common/Badge.jsx';
 import Button from '../../components/common/Button.jsx';
-import { formatCurrency, formatDate } from '../../utils/formatters.js';
+import { formatCurrency } from '../../utils/formatters.js';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useGetOrdersQuery } from '../../redux/api/demandApi.js';
 import Loader from '../../components/common/Loader.jsx';
@@ -15,7 +16,7 @@ export default function CsdOrders() {
   const [statusFilter, setStatusFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 400);
-  const [selectedOrder, setSelectedOrder] = useState(null);
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
 
@@ -72,10 +73,10 @@ export default function CsdOrders() {
       render: (row) => (
         <div>
           <span className="font-semibold text-xs block text-ink">
-            {row.beneficiaryId?.fullName || row.beneficiaryId?.name || row.beneficiaryName || 'Applicant'}
+            {row.beneficiaryId?.name || row.beneficiaryId?.fullName || row.userId?.name || row.beneficiaryName || 'Applicant'}
           </span>
           <span className="text-tiny text-muted font-mono">
-            {row.beneficiaryId?.serviceNumber || row.serviceNumber || ''}
+            {row.beneficiaryId?.cardId || row.beneficiaryId?.serviceNumber || row.serviceNumber || ''}
           </span>
         </div>
       ),
@@ -108,7 +109,7 @@ export default function CsdOrders() {
       accessor: 'amount',
       render: (row) => (
         <span className="font-bold font-mono text-xs text-ink">
-          {formatCurrency(row.amount || row.totalAmount || row.csdPrice)}
+          {formatCurrency(row.amount || row.totalAmount || row.csdPrice, 2)}
         </span>
       ),
     },
@@ -136,7 +137,7 @@ export default function CsdOrders() {
         <div className="csd-action-row">
           <button
             type="button"
-            onClick={() => setSelectedOrder(row)}
+            onClick={() => navigate(`/csd/orders/${row._id || row.id}`)}
             className="csd-btn-action-view"
             title="Inspect Order Dossier"
           >
@@ -257,88 +258,6 @@ export default function CsdOrders() {
         )}
       </Card>
 
-      {/* Order Dossier Inline Card */}
-      {selectedOrder && (
-        <Card className="mb-3 border-accent">
-          <div className="card-header between mb-2">
-            <div>
-              <h3 className="card-title">Supply Order Dossier: {selectedOrder.orderNo || selectedOrder.id}</h3>
-              <p className="micro muted">Detailed view of issued supply order and logistics progress</p>
-            </div>
-            <Button variant="ghost" size="sm" icon={X} onClick={() => setSelectedOrder(null)}>
-              Close Dossier
-            </Button>
-          </div>
-          <div className="director-modal-form">
-            <div className="csd-card-preview-box">
-              <div className="csd-card-preview-header">
-                <h3 className="csd-card-preview-title">
-                  {selectedOrder.items?.[0]?.name || selectedOrder.productName || 'AFD Item'}
-                </h3>
-                <Badge
-                  variant={
-                    selectedOrder.status === 'DELIVERED' || selectedOrder.status === 'COMPLETED'
-                      ? 'success'
-                      : selectedOrder.status === 'IN_TRANSIT'
-                        ? 'brand'
-                        : 'warning'
-                  }
-                >
-                  {selectedOrder.status}
-                </Badge>
-              </div>
-              <div className="csd-subtext-muted">
-                Order No: <strong>{selectedOrder.orderNo || selectedOrder.id}</strong> | Demand: <strong>{selectedOrder.demandId?.demandNo || selectedOrder.demandNo || 'N/A'}</strong> | SKU: <strong>{selectedOrder.items?.[0]?.sku || selectedOrder.sku || 'N/A'}</strong>
-              </div>
-            </div>
-
-            <div className="csd-preview-grid-2">
-              <div>
-                <span className="csd-preview-field-label">Beneficiary</span>
-                <div className="csd-preview-field-value">
-                  {selectedOrder.beneficiaryId?.fullName || selectedOrder.beneficiaryId?.name || selectedOrder.beneficiaryName || 'Applicant'}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Service Number</span>
-                <div className="csd-preview-field-value font-mono">
-                  {selectedOrder.beneficiaryId?.serviceNumber || selectedOrder.serviceNumber || 'Armed Forces'}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Commercial Dealer</span>
-                <div className="csd-preview-field-value">
-                  {selectedOrder.dealerId?.name || selectedOrder.dealer || '—'}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Allocated Depot</span>
-                <div className="csd-preview-field-value">
-                  {selectedOrder.depotId?.name || selectedOrder.depot || '—'}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Date Issued</span>
-                <div className="csd-preview-field-value">
-                  {formatDate(selectedOrder.createdAt)}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Total Sanction Value</span>
-                <div className="csd-preview-field-value font-bold text-brand">
-                  {formatCurrency(selectedOrder.amount || selectedOrder.totalAmount || selectedOrder.csdPrice)}
-                </div>
-              </div>
-            </div>
-
-            <div className="row justify-end mt-2">
-              <Button variant="outline" onClick={() => setSelectedOrder(null)}>
-                Close Dossier
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

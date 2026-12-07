@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { PlusCircle, CheckCircle2, X } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
@@ -19,7 +20,7 @@ export default function CsdUsers() {
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 400);
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
+  const navigate = useNavigate();
   const [toast, setToast] = useState('');
 
   const queryParams = useMemo(() => ({
@@ -123,7 +124,7 @@ export default function CsdUsers() {
           <button
             type="button"
             className="btn sm out"
-            onClick={() => setSelectedUser(row)}
+            onClick={() => navigate(`/csd/users/${row.id}`, { state: { row } })}
           >
             Details
           </button>
@@ -215,51 +216,6 @@ export default function CsdUsers() {
           emptyText="No user accounts match the current filter criteria."
         />
       </Card>
-
-      {/* User Details Section */}
-      {selectedUser && (
-        <Card className="mb-3 border-accent">
-          <div className="card-header between mb-2">
-            <div>
-              <h3 className="card-title">User Dossier · {selectedUser.name}</h3>
-              <p className="micro muted">ID: {selectedUser.id} · Role: {ROLE_LABELS[selectedUser.role]}</p>
-            </div>
-            <Button variant="ghost" size="sm" icon={X} onClick={() => setSelectedUser(null)}>
-              Close Dossier
-            </Button>
-          </div>
-          <div className="info-kv-list">
-            <div className="kv-row between small py-1 border-bottom">
-              <span className="muted">User ID:</span>
-              <span className="font-mono font-semibold">{selectedUser.id}</span>
-            </div>
-            <div className="kv-row between small py-1 border-bottom">
-              <span className="muted">Username:</span>
-              <span className="font-mono">{selectedUser.username}</span>
-            </div>
-            <div className="kv-row between small py-1 border-bottom">
-              <span className="muted">Role Authority:</span>
-              <span className="font-bold text-brand">{ROLE_LABELS[selectedUser.role]}</span>
-            </div>
-            <div className="kv-row between small py-1 border-bottom">
-              <span className="muted">Email:</span>
-              <span>{selectedUser.email}</span>
-            </div>
-            <div className="kv-row between small py-1 border-bottom">
-              <span className="muted">Phone:</span>
-              <span>{selectedUser.phone}</span>
-            </div>
-            <div className="kv-row between small py-1 border-bottom">
-              <span className="muted">Assigned Depot / Unit:</span>
-              <span>{selectedUser.depot || selectedUser.department || 'National HQ'}</span>
-            </div>
-            <div className="kv-row between small py-1">
-              <span className="muted">Account Status:</span>
-              <StatusBadge status={selectedUser.status} />
-            </div>
-          </div>
-        </Card>
-      )}
 
       {/* Create User Card */}
       {createModalOpen && (

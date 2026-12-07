@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { CheckCircle2, Plus, Edit2, Eye, X, RefreshCw, Search } from 'lucide-react';
+import { CheckCircle2, Plus, Edit2, Eye, RefreshCw, Search } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import DataTable from '../../components/common/DataTable.jsx';
 
 import Button from '../../components/common/Button.jsx';
 import { useGetOemsQuery, useUpdateOemMutation } from '../../redux/api/orgApi.js';
+import { useGetCategoriesQuery } from '../../redux/api/productApi.js';
 import Loader from '../../components/common/Loader.jsx';
 
 export default function CsdOems() {
@@ -14,10 +15,10 @@ export default function CsdOems() {
   const location = useLocation();
 
   const { data: oems = [], isLoading: loading, isFetching: refreshing, refetch } = useGetOemsQuery();
+  const { data: categories = [] } = useGetCategoriesQuery();
   const [updateOem] = useUpdateOemMutation();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedOemForView, setSelectedOemForView] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
 
   const showToast = (msg) => {
@@ -34,10 +35,11 @@ export default function CsdOems() {
 
   const handleToggleStatus = async (oem) => {
     try {
-      const nextActive = !oem.active;
+      const nextActive = !(oem.active ?? oem.status === 'ACTIVE');
       await updateOem({
         id: oem._id || oem.id,
         active: nextActive,
+        status: nextActive ? 'ACTIVE' : 'INACTIVE',
       }).unwrap();
       showToast(`OEM "${oem.name}" is now ${nextActive ? 'ACTIVE' : 'INACTIVE'}.`);
     } catch (err) {
@@ -45,15 +47,33 @@ export default function CsdOems() {
     }
   };
 
+  const categoryNameById = new Map((Array.isArray(categories) ? categories : []).map((c) => [String(c._id || c.id), c.name || c.code]));
+  const getCategories = (o) => {
+    const names = Array.isArray(o.categoryIds)
+      ? o.categoryIds
+          .map((c) => (typeof c === 'object' ? c?.name || c?.code : categoryNameById.get(String(c)) || ''))
+          .filter(Boolean)
+      : [];
+    return names.length ? names.join(', ') : o.category || '—';
+  };
+
   const filteredOems = oems.filter((o) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase().trim();
+    const personName = o.person || o.contactPerson?.name || '';
+    const emailVal = o.email || o.contactPerson?.email || '';
     return (
       (o.name || '').toLowerCase().includes(q) ||
+      (o.legalName || '').toLowerCase().includes(q) ||
+      (o.shortName || '').toLowerCase().includes(q) ||
       (o.code || '').toLowerCase().includes(q) ||
-      (o.person || '').toLowerCase().includes(q) ||
-      (o.email || '').toLowerCase().includes(q) ||
-      (o.city || '').toLowerCase().includes(q)
+      (o.vendorCode || '').toLowerCase().includes(q) ||
+      (o.firmCode || '').toLowerCase().includes(q) ||
+      (o.gstin || '').toLowerCase().includes(q) ||
+      personName.toLowerCase().includes(q) ||
+      emailVal.toLowerCase().includes(q) ||
+      (o.city || '').toLowerCase().includes(q) ||
+      (o.state || '').toLowerCase().includes(q)
     );
   });
 
@@ -64,7 +84,9 @@ export default function CsdOems() {
       render: (row) => (
         <div>
           <strong className="csd-row-title">{row.name}</strong>
-          <span className="csd-loc-secondary">GSTIN: {row.gstin || 'N/A'}</span>
+          <span className="csd-loc-secondary">
+            {row.gstin ? `GSTIN: ${row.gstin}` : row.vendorCode ? `Vendor: ${row.vendorCode}` : row.legalName && row.legalName !== row.name ? row.legalName : 'GSTIN: —'}
+          </span>
         </div>
       ),
     },
@@ -72,70 +94,87 @@ export default function CsdOems() {
       header: 'Code',
       accessor: 'code',
       render: (row) => (
-        <span className="csd-code-badge">
-          {row.code}
-        </span>
+        <div>
+          <span className="csd-code-badge">{row.code}</span>
+          {row.firmCode && <span className="csd-loc-secondary">Firm: {row.firmCode}</span>}
+        </div>
       ),
+    },
+    {
+      header: 'Categories',
+      accessor: 'categoryIds',
+      render: (row) => getCategories(row),
     },
     {
       header: 'Contact Person',
       accessor: 'person',
-      render: (row) => row.person || 'Institutional Officer',
+      render: (row) => row.person || row.contactPerson?.name || '—',
     },
     {
       header: 'Official Email',
       accessor: 'email',
-      render: (row) => row.email || '—',
+      render: (row) => row.email || row.contactPerson?.email || '—',
     },
     {
       header: 'Mobile',
       accessor: 'phone',
-      render: (row) => row.phone || '—',
+      render: (row) => row.phone || row.contactPerson?.phone || row.alternatePhone || '—',
     },
     {
       header: 'Location',
       accessor: 'city',
-      render: (row) => (row.city ? `${row.city}, ${row.state || ''}` : row.address || '—'),
+      render: (row) => [row.city, row.state].filter(Boolean).join(', ') || row.address || '—',
     },
     {
       header: 'Status',
       accessor: 'active',
-      render: (row) => (
-        <span className={row.active ? 'csd-badge-active' : 'csd-badge-inactive'}>
-          {row.active ? 'ACTIVE' : 'INACTIVE'}
-        </span>
-      ),
+      render: (row) => {
+        const isActive = row.active ?? row.status === 'ACTIVE';
+        return (
+          <div>
+            <span className={isActive ? 'csd-badge-active' : 'csd-badge-inactive'}>
+              {isActive ? 'ACTIVE' : 'INACTIVE'}
+            </span>
+            {row.approvalStatus && row.approvalStatus !== 'APPROVED' && (
+              <span className="csd-loc-secondary">{row.approvalStatus}</span>
+            )}
+          </div>
+        );
+      },
     },
     {
       header: 'Actions',
       accessor: '_id',
-      render: (row) => (
-        <div className="csd-action-row">
-          <button
-            type="button"
-            onClick={() => setSelectedOemForView(row)}
-            className="csd-btn-action-view"
-            title="Inspect OEM Profile"
-          >
-            <Eye size={13} /> View
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate(`/csd/oems/${row._id || row.id}/edit`)}
-            className="csd-btn-action-edit"
-            title="Edit Details"
-          >
-            <Edit2 size={13} /> Edit
-          </button>
-          <button
-            type="button"
-            onClick={() => handleToggleStatus(row)}
-            className={row.active ? 'csd-btn-action-delete' : 'csd-btn-action-view'}
-          >
-            {row.active ? 'Deactivate' : 'Activate'}
-          </button>
-        </div>
-      ),
+      render: (row) => {
+        const isActive = row.active ?? row.status === 'ACTIVE';
+        return (
+          <div className="csd-action-row">
+            <button
+              type="button"
+              onClick={() => navigate(`/csd/oems/${row._id || row.id}`)}
+              className="csd-btn-action-view"
+              title="Inspect OEM Profile"
+            >
+              <Eye size={13} /> View
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(`/csd/oems/${row._id || row.id}/edit`)}
+              className="csd-btn-action-edit"
+              title="Edit Details"
+            >
+              <Edit2 size={13} /> Edit
+            </button>
+            <button
+              type="button"
+              onClick={() => handleToggleStatus(row)}
+              className={isActive ? 'csd-btn-action-delete' : 'csd-btn-action-view'}
+            >
+              {isActive ? 'Deactivate' : 'Activate'}
+            </button>
+          </div>
+        );
+      },
     },
   ];
 
@@ -189,89 +228,6 @@ export default function CsdOems() {
         />
       </Card>
 
-      {/* OEM DETAILS INSPECTION INLINE CARD */}
-      {selectedOemForView && (
-        <Card className="mb-3 border-accent">
-          <div className="card-header between mb-2">
-            <div>
-              <h3 className="card-title">OEM Profile: {selectedOemForView.name}</h3>
-              <p className="micro muted">Corporate registration and institutional contact data</p>
-            </div>
-            <Button variant="ghost" size="sm" icon={X} onClick={() => setSelectedOemForView(null)}>
-              Close
-            </Button>
-          </div>
-          <div className="director-modal-form">
-            <div className="csd-card-preview-box">
-              <div className="csd-card-preview-header">
-                <h3 className="csd-card-preview-title">{selectedOemForView.name}</h3>
-                <span className={selectedOemForView.active ? 'csd-badge-active' : 'csd-badge-inactive'}>
-                  {selectedOemForView.active ? 'ACTIVE' : 'INACTIVE'}
-                </span>
-              </div>
-              <div className="csd-subtext-muted">
-                Code: <strong>{selectedOemForView.code}</strong>
-                {selectedOemForView.vendorCode ? <> | Vendor Code: <strong>{selectedOemForView.vendorCode}</strong></> : null}
-                {selectedOemForView.firmCode ? <> | Firm Code: <strong>{selectedOemForView.firmCode}</strong></> : null}
-                {' '}| GSTIN: <strong>{selectedOemForView.gstin || selectedOemForView.gstNumber || 'N/A'}</strong>
-                {selectedOemForView.panNumber ? <> | PAN: <strong>{selectedOemForView.panNumber}</strong></> : null}
-              </div>
-            </div>
-
-            <div className="csd-preview-grid-2">
-              <div>
-                <span className="csd-preview-field-label">Institutional Head</span>
-                <div className="csd-preview-field-value">
-                  {selectedOemForView.person || selectedOemForView.contactPerson?.name || (typeof selectedOemForView.contactPerson === 'string' ? selectedOemForView.contactPerson : '') || '—'}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Contact Mobile</span>
-                <div className="csd-preview-field-value">
-                  {selectedOemForView.phone || selectedOemForView.contactPerson?.phone || selectedOemForView.alternatePhone || '—'}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Official Email</span>
-                <div className="csd-preview-field-value">
-                  {selectedOemForView.email || selectedOemForView.contactPerson?.email || '—'}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Location / City</span>
-                <div className="csd-preview-field-value">
-                  {selectedOemForView.city
-                    ? `${selectedOemForView.city}${selectedOemForView.state ? `, ${selectedOemForView.state}` : ''}${selectedOemForView.pincode ? ` - ${selectedOemForView.pincode}` : ''}`
-                    : selectedOemForView.state || '—'}
-                </div>
-              </div>
-            </div>
-
-            {selectedOemForView.address && (
-              <div>
-                <span className="csd-preview-field-label">Plant / Head Office Address</span>
-                <div className="csd-preview-field-value">{selectedOemForView.address}</div>
-              </div>
-            )}
-
-            <div className="row gap-1 justify-end mt-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  const target = selectedOemForView;
-                  setSelectedOemForView(null);
-                  navigate(`/csd/oems/${target._id || target.id}/edit`);
-                }}
-              >
-                <Edit2 size={13} className="mr-xs" /> Edit OEM
-              </Button>
-              <Button variant="primary" onClick={() => setSelectedOemForView(null)}>
-                Close Dossier
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

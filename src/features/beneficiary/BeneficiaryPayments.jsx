@@ -76,7 +76,7 @@ export default function BeneficiaryPayments() {
       const pId = String(p._id || '').toLowerCase();
       const pNo = String(p.paymentNo || '').toLowerCase();
       const dNo = String(p.demandId?.demandNo || p.demandId || '').toLowerCase();
-      const utr = String(p.utr || p.gatewayPaymentId || '').toLowerCase();
+      const utr = String(p.transferDetails?.self?.utrNumber || p.utr || p.gatewayTxnId || p.gatewayPaymentId || '').toLowerCase();
       const method = String(p.method || '').toLowerCase();
 
       return pId.includes(q) || pNo.includes(q) || dNo.includes(q) || utr.includes(q) || method.includes(q);
@@ -112,7 +112,11 @@ export default function BeneficiaryPayments() {
     {
       header: 'Amount',
       accessor: 'amount',
-      render: (row) => <span className="font-bold text-slate-900">₹ {(row.amount || 0).toLocaleString('en-IN')}</span>,
+      render: (row) => (
+        <span className="font-bold text-slate-900">
+          ₹ {Number(row.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </span>
+      ),
     },
     {
       header: 'Method',

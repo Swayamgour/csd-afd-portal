@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Eye, Users, RefreshCw, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, Eye, Users, RefreshCw } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
@@ -17,7 +18,7 @@ export default function CsdBeneficiaries() {
   const isDirector = user?.role === ROLES.CS_DIRECTOR;
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [selectedBeneficiary, setSelectedBeneficiary] = useState(null);
+  const navigate = useNavigate();
 
   const queryParams = useMemo(() => {
     const p = {};
@@ -104,7 +105,7 @@ export default function CsdBeneficiaries() {
           <button
             type="button"
             className="csd-btn-action-view"
-            onClick={() => setSelectedBeneficiary(row)}
+            onClick={() => navigate(`/csd/beneficiaries/${row._id || row.id}`, { state: { row } })}
             title="Inspect Beneficiary Dossier"
           >
             <Eye size={13} /> View
@@ -210,73 +211,6 @@ export default function CsdBeneficiaries() {
         )}
       </Card>
 
-      {/* Dossier Inline Card */}
-      {selectedBeneficiary && (
-        <Card className="mb-3 border-accent">
-          <div className="card-header between mb-2">
-            <div>
-              <h3 className="card-title">Beneficiary Dossier · {selectedBeneficiary.name}</h3>
-              <p className="micro muted">Service No: {selectedBeneficiary.serviceNumber || 'N/A'} · Rank: {selectedBeneficiary.rank || 'Armed Forces'}</p>
-            </div>
-            <Button variant="ghost" size="sm" icon={X} onClick={() => setSelectedBeneficiary(null)}>
-              Close Dossier
-            </Button>
-          </div>
-          <div className="space-y-4 text-xs">
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 grid grid-cols-2 gap-2">
-              <div>
-                <span className="text-slate-500 block">Service Number:</span>
-                <span className="font-mono font-bold text-ink">{selectedBeneficiary.serviceNumber || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Rank / Cadre:</span>
-                <span className="font-semibold">{selectedBeneficiary.rank || 'Armed Forces'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Pay Level:</span>
-                <span className="font-mono font-semibold">Level {selectedBeneficiary.payLevel || '1'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Verification Status:</span>
-                <Badge variant={selectedBeneficiary.verificationStatus === 'APPROVED' ? 'success' : 'warning'}>
-                  {selectedBeneficiary.verificationStatus || 'PENDING'}
-                </Badge>
-              </div>
-            </div>
-
-            <div className="p-3 bg-white border border-slate-200 rounded-lg stack-tight">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Permanent Account Number (PAN):</span>
-                <span className="font-mono font-semibold">{selectedBeneficiary.pan || 'N/A'}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Canteen Grocery Card:</span>
-                <span className="font-mono">{selectedBeneficiary.cardId || 'CSD-CARD'}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Entitlement Category:</span>
-                <span className="font-semibold text-brand">{selectedBeneficiary.category || 'DEFENCE'}</span>
-              </div>
-              <div className="flex justify-between border-t border-slate-100 pt-1">
-                <span className="text-slate-500">Registration Date:</span>
-                <span className="font-mono">{formatDate(selectedBeneficiary.createdAt)}</span>
-              </div>
-            </div>
-
-            {!isDirector && (
-              <div className="p-snug bg-blue-50 border border-blue-200 rounded-lg text-blue-800 text-xsmall">
-                <strong>Governance Rule:</strong> Admin & CSD-HO have strictly View-Only access to the Beneficiary Registry. Registration approvals and profile modifications are exclusively exercised by the <strong>CS Director</strong>.
-              </div>
-            )}
-
-            <div className="row justify-end mt-2">
-              <Button variant="outline" onClick={() => setSelectedBeneficiary(null)}>
-                Close Dossier
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

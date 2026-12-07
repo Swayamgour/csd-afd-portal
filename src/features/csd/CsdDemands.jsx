@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Search, FileText, Eye, RefreshCw, Warehouse, Package, ExternalLink, X } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Search, FileText, Eye, RefreshCw } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
@@ -15,7 +16,9 @@ export default function CsdDemands() {
   const [statusFilter, setStatusFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 400);
-  const [selectedDemand, setSelectedDemand] = useState(null);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const detailBase = pathname.startsWith('/admin') ? '/admin/demands' : '/csd/demands';
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
 
@@ -62,8 +65,15 @@ export default function CsdDemands() {
       accessor: 'beneficiaryId',
       render: (d) => (
         <div>
-          <div className="font-semibold text-xs text-ink">{d.beneficiaryId?.fullName || d.userId?.name || 'Applicant'}</div>
-          <div className="text-tiny text-muted font-mono">{d.beneficiaryId?.serviceNumber} {d.beneficiaryId?.rank ? `(${d.beneficiaryId.rank})` : ''}</div>
+          <div className="font-semibold text-xs text-ink">
+            {d.beneficiaryId?.name || d.beneficiaryId?.fullName || d.userId?.name || 'Applicant'}
+          </div>
+          <div className="text-tiny text-muted font-mono">
+            {d.beneficiaryId?.cardId || d.beneficiaryId?.serviceNumber || ''}
+            {(d.beneficiaryId?.entitlement || d.beneficiaryId?.rank || d.payLevel)
+              ? ` (${d.beneficiaryId?.entitlement || d.beneficiaryId?.rank || `Pay Level ${d.payLevel}`})`
+              : ''}
+          </div>
         </div>
       ),
     },
@@ -72,8 +82,11 @@ export default function CsdDemands() {
       accessor: 'productSnapshot',
       render: (d) => (
         <div>
-          <div className="font-medium text-xs text-ink">{d.productSnapshot?.name || 'AFD Item'}</div>
-          <div className="text-tiny text-muted font-mono">SKU: {d.productSnapshot?.sku || d.productSnapshot?.indexNo || 'N/A'}</div>
+          <div className="font-medium text-xs text-ink">{d.productSnapshot?.name || d.productId?.name || 'AFD Item'}</div>
+          <div className="text-tiny text-muted font-mono">
+            SKU: {d.productSnapshot?.sku || d.productSnapshot?.indexNo || d.productId?.sku || 'N/A'}
+            {d.selectedColor ? ` · ${d.selectedColor}` : ''}
+          </div>
         </div>
       ),
     },
@@ -83,7 +96,9 @@ export default function CsdDemands() {
       render: (d) => (
         <div className="text-xs">
           <div className="font-semibold text-slate-800">{d.dealerId?.name || 'Authorized Dealership'}</div>
-          <div className="text-tiny text-muted">{d.dealerId?.city ? `${d.dealerId.city}` : ''}</div>
+          <div className="text-tiny text-muted">
+            {[d.dealerId?.city, d.dealerId?.code ? `Code: ${d.dealerId.code}` : ''].filter(Boolean).join(' · ')}
+          </div>
         </div>
       ),
     },
@@ -94,13 +109,14 @@ export default function CsdDemands() {
         <div className="text-xs">
           <div><strong className="text-slate-600">Depot:</strong> {d.depotId?.name || 'Base Depot'}</div>
           <div className="text-muted"><strong className="text-slate-600">URC:</strong> {d.urcId?.name || 'Assigned URC'}</div>
+          {d.supplyOrderNo && <div className="text-tiny font-mono text-brand">SO: {d.supplyOrderNo}</div>}
         </div>
       ),
     },
     {
       header: 'Sanction Amount',
       accessor: 'totalAmount',
-      render: (d) => <span className="font-bold font-mono text-ink text-xs">{formatCurrency(d.totalAmount)}</span>,
+      render: (d) => <span className="font-bold font-mono text-ink text-xs">{formatCurrency(d.totalAmount, 2)}</span>,
     },
     {
       header: 'Payment',
@@ -137,7 +153,7 @@ export default function CsdDemands() {
         <div className="csd-action-row">
           <button
             type="button"
-            onClick={() => setSelectedDemand(d)}
+            onClick={() => navigate(`${detailBase}/${d._id || d.id}`)}
             className="csd-btn-action-view"
             title="Inspect Demand"
           >
@@ -264,121 +280,6 @@ export default function CsdDemands() {
         )}
       </Card>
 
-      {/* Scrutiny & Dossier Inline Card */}
-      {selectedDemand && (
-        <Card className="mb-3 border-accent">
-          <div className="card-header between mb-2">
-            <div>
-              <h3 className="card-title">Scrutiny Dossier · Indent {selectedDemand.demandNo}</h3>
-              <p className="micro muted">Reviewing beneficiary demand indent scrutiny details</p>
-            </div>
-            <Button variant="ghost" size="sm" icon={X} onClick={() => setSelectedDemand(null)}>
-              Close Dossier
-            </Button>
-          </div>
-          <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-2 cols-md-4 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div>
-                <span className="text-slate-500 block">Applicant:</span>
-                <span className="font-semibold text-ink">{selectedDemand.beneficiaryId?.fullName || selectedDemand.userId?.name || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Service Number:</span>
-                <span className="font-mono font-bold">{selectedDemand.beneficiaryId?.serviceNumber || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Rank / Level:</span>
-                <span>{selectedDemand.beneficiaryId?.rank || 'Armed Forces'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Current Status:</span>
-                <Badge variant={selectedDemand.status === 'APPROVED' ? 'brand' : selectedDemand.status === 'COMPLETED' ? 'success' : 'warning'}>
-                  {selectedDemand.status}
-                </Badge>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 cols-md-2 gap-4">
-              <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
-                <h5 className="font-bold text-slate-800 flex items-center gap-tight">
-                  <Package className="icon-14 icon-14 text-brand" /> Product & Pricing Structure
-                </h5>
-                <div className="space-y-1">
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Product:</span>
-                    <span className="font-medium text-ink">{selectedDemand.productSnapshot?.name}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Selected Color:</span>
-                    <span>{selectedDemand.selectedColor || 'Standard'}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Price Zone:</span>
-                    <span className="font-medium">{selectedDemand.priceZone || 'DELHI NCR'}</span>
-                  </div>
-                  <div className="flex justify-between border-t border-slate-100 pt-1 font-bold">
-                    <span>Final Payable:</span>
-                    <span className="text-brand font-mono text-sm">{formatCurrency(selectedDemand.totalAmount)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
-                <h5 className="font-bold text-slate-800 flex items-center gap-tight">
-                  <Warehouse className="icon-14 icon-14 text-brand" /> Operational & Commercial Allocation
-                </h5>
-                <div className="space-y-1">
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Commercial Dealer:</span>
-                    <span className="font-medium text-ink">{selectedDemand.dealerId?.name || 'Authorized Showroom'}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Regional Depot:</span>
-                    <span className="font-medium">{selectedDemand.depotId?.name || 'Base Depot'}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Station URC:</span>
-                    <span className="font-medium">{selectedDemand.urcId?.name || 'Base Canteen'}</span>
-                  </div>
-                  <div className="flex justify-between border-t border-slate-100 pt-1">
-                    <span className="text-slate-500">Payment Status:</span>
-                    <Badge variant={selectedDemand.paymentStatus === 'PAID' ? 'success' : 'warning'}>
-                      {selectedDemand.paymentStatus}
-                    </Badge>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Document Attachments */}
-            {selectedDemand.documents?.length > 0 && (
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
-                <h5 className="font-bold text-slate-800">Uploaded Verification Documents</h5>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {selectedDemand.documents.map((doc, i) => (
-                    <a
-                      key={i}
-                      href={doc.url || doc.fileUrl || '#'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between p-2 bg-white border border-slate-200 rounded hover-bg-muted transition text-brand font-medium text-left"
-                    >
-                      <span className="truncate">{doc.name || doc.type}</span>
-                      <ExternalLink className="icon-14 icon-14 flex-shrink-0 ml-2" />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="row justify-end mt-2">
-              <Button variant="outline" onClick={() => setSelectedDemand(null)}>
-                Close Dossier
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

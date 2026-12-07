@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { CheckCircle2, Plus, Edit2, Eye, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
+import { CheckCircle2, Plus, Edit2, Eye, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import DataTable from '../../components/common/DataTable.jsx';
@@ -20,7 +20,6 @@ export default function CsdDealers() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebounce(searchQuery, 300);
-  const [selectedDealerForView, setSelectedDealerForView] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
@@ -181,7 +180,7 @@ export default function CsdDealers() {
 
           <button
             type="button"
-            onClick={() => setSelectedDealerForView(row)}
+            onClick={() => navigate(`/csd/dealers/${row._id || row.id}`)}
             className="csd-btn-action-view"
             title="Inspect Dealership"
           >
@@ -284,76 +283,6 @@ export default function CsdDealers() {
 
 
 
-      {/* DEALER DETAILS INSPECTION INLINE CARD */}
-      {selectedDealerForView && (
-        <Card className="mb-3 border-accent">
-          <div className="card-header between mb-2">
-            <div>
-              <h3 className="card-title">Dealership Profile: {selectedDealerForView.name}</h3>
-              <p className="micro muted">Inspecting dealer credentials and registered address</p>
-            </div>
-            <Button variant="ghost" size="sm" icon={X} onClick={() => setSelectedDealerForView(null)}>
-              Close
-            </Button>
-          </div>
-          <div className="director-modal-form">
-            <div className="csd-card-preview-box">
-              <div className="csd-card-preview-header">
-                <h3 className="csd-card-preview-title">{selectedDealerForView.name}</h3>
-                <span className={selectedDealerForView.active ? 'csd-badge-active' : 'csd-badge-inactive'}>
-                  {selectedDealerForView.active ? 'ACTIVE' : 'INACTIVE'}
-                </span>
-              </div>
-              <div className="csd-subtext-muted">
-                <span>Code: <strong>{selectedDealerForView.code}</strong></span>
-                <span>OEM: <strong>{selectedDealerForView.oemId?.name || 'Authorized OEM'}</strong></span>
-              </div>
-            </div>
-
-            <div className="csd-preview-grid-2">
-              <div>
-                <span className="csd-preview-field-label">Nodal Manager</span>
-                <div className="csd-preview-field-value">{selectedDealerForView.person || '—'}</div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Phone Number</span>
-                <div className="csd-preview-field-value">{selectedDealerForView.phone || '—'}</div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Official Email</span>
-                <div className="csd-preview-field-value">{selectedDealerForView.email || '—'}</div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Station / City</span>
-                <div className="csd-preview-field-value">{selectedDealerForView.city ? `${selectedDealerForView.city}, ${selectedDealerForView.state || ''}` : '—'}</div>
-              </div>
-            </div>
-
-            {selectedDealerForView.address && (
-              <div>
-                <span className="csd-preview-field-label">Showroom Address</span>
-                <div className="csd-preview-field-value">{selectedDealerForView.address}</div>
-              </div>
-            )}
-
-            <div className="row gap-1 justify-end mt-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  const target = selectedDealerForView;
-                  setSelectedDealerForView(null);
-                  navigate(`/csd/dealers/${target._id || target.id}/edit`);
-                }}
-              >
-                <Edit2 size={13} className="mr-xs" /> Edit Dealer
-              </Button>
-              <Button variant="primary" onClick={() => setSelectedDealerForView(null)}>
-                Close Dossier
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

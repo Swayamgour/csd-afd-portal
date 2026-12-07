@@ -2,14 +2,15 @@
  * Enterprise Formatting Utilities for CSD AFD Portal
  */
 
-export function formatCurrency(amount) {
+export function formatCurrency(amount, decimals = 0) {
   if (amount === undefined || amount === null || isNaN(Number(amount))) {
     return '₹ 0';
   }
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    maximumFractionDigits: 0,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   }).format(Number(amount));
 }
 

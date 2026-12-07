@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-import { HelpCircle, Search, RefreshCw, Eye, MessageSquare, X } from 'lucide-react';
+import { HelpCircle, Search, RefreshCw, Eye } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
@@ -8,17 +9,14 @@ import DataTable from '../../components/common/DataTable.jsx';
 import Badge from '../../components/common/Badge.jsx';
 import Button from '../../components/common/Button.jsx';
 import { formatDate } from '../../utils/formatters.js';
-import { useGetTicketsQuery, useUpdateTicketStatusMutation, useAddTicketMessageMutation } from '../../redux/api/ticketApi.js';
+import { useGetTicketsQuery } from '../../redux/api/ticketApi.js';
 import Loader from '../../components/common/Loader.jsx';
 
 export default function CsdSupport() {
   const [statusFilter, setStatusFilter] = useState('');
   const [severityFilter, setSeverityFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedTicket, setSelectedTicket] = useState(null);
-  const [replyText, setReplyText] = useState('');
-  const [resolutionSummary, setResolutionSummary] = useState('');
-  const [actionStatus, setActionStatus] = useState('');
+  const navigate = useNavigate();
 
   const queryParams = useMemo(() => {
     const p = {};
@@ -29,8 +27,6 @@ export default function CsdSupport() {
   }, [statusFilter, severityFilter, searchTerm]);
 
   const { data: tickets = [], isLoading, isFetching, refetch } = useGetTicketsQuery(queryParams);
-  const [updateStatus, { isLoading: isUpdating }] = useUpdateTicketStatusMutation();
-  const [addMessage, { isLoading: isMessaging }] = useAddTicketMessageMutation();
 
   // Dynamic KPI Stats based on real database records
   const kpiStats = useMemo(() => {
@@ -48,38 +44,6 @@ export default function CsdSupport() {
       { title: 'SLA Breached', value: breached, subtitle: breached > 0 ? 'Critical Attention' : 'Compliant' },
     ];
   }, [tickets]);
-
-  const handleUpdateStatus = async () => {
-    if (!selectedTicket || !actionStatus) return;
-    try {
-      await updateStatus({
-        id: selectedTicket._id,
-        status: actionStatus,
-        resolutionSummary: actionStatus === 'RESOLVED' ? resolutionSummary : undefined,
-        note: `Status updated to ${actionStatus} by Directorate Official`,
-      }).unwrap();
-      setSelectedTicket(null);
-      setResolutionSummary('');
-      setActionStatus('');
-    } catch (err) {
-      alert(err?.data?.message || 'Failed to update status');
-    }
-  };
-
-  const handleSendReply = async () => {
-    if (!selectedTicket || !replyText.trim()) return;
-    try {
-      await addMessage({
-        id: selectedTicket._id,
-        text: replyText.trim(),
-        internal: false,
-      }).unwrap();
-      setReplyText('');
-      alert('Official reply posted successfully');
-    } catch (err) {
-      alert(err?.data?.message || 'Failed to post reply');
-    }
-  };
 
   const columns = [
     {
@@ -148,10 +112,7 @@ export default function CsdSupport() {
         <div className="csd-action-row">
           <button
             type="button"
-            onClick={() => {
-              setSelectedTicket(row);
-              setActionStatus(row.status);
-            }}
+            onClick={() => navigate(`/csd/support/${row._id || row.id}`)}
             className="csd-btn-action-view"
             title="Inspect Ticket Details"
           >
@@ -268,120 +229,6 @@ export default function CsdSupport() {
         )}
       </Card>
 
-      {/* Ticket Review & Action Inline Card */}
-      {selectedTicket && (
-        <Card className="mb-3 border-accent">
-          <div className="card-header between mb-2">
-            <div>
-              <h3 className="card-title">Review Ticket {selectedTicket.ticketNo}</h3>
-              <p className="micro muted">Operational resolution, internal notes, and direct communications</p>
-            </div>
-            <Button variant="ghost" size="sm" icon={X} onClick={() => setSelectedTicket(null)}>
-              Close
-            </Button>
-          </div>
-          <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-2 cols-md-4 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div>
-                <span className="text-slate-500 block">Complainant:</span>
-                <span className="font-semibold text-ink">{selectedTicket.requester?.name || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Contact:</span>
-                <span className="font-mono">{selectedTicket.requester?.mobile || selectedTicket.requester?.email || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Category:</span>
-                <span className="font-semibold">{selectedTicket.category}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Current Status:</span>
-                <Badge variant={selectedTicket.status === 'RESOLVED' ? 'success' : 'warning'}>{selectedTicket.status}</Badge>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-slate-800 text-sm mb-1">{selectedTicket.subject}</h4>
-              <p className="p-3 bg-white border border-slate-200 rounded-lg text-slate-700 pre-wrap lh-relaxed">
-                {selectedTicket.description}
-              </p>
-            </div>
-
-            {/* Quick Status Update Form */}
-            <div className="border-t border-slate-200 pt-3 space-y-3">
-              <h5 className="font-semibold text-slate-800">Operational Resolution & Stage Update</h5>
-              <div className="grid grid-cols-1 cols-md-2 gap-3">
-                <div>
-                  <label className="form-label">Target Status</label>
-                  <select
-                    value={actionStatus}
-                    onChange={(e) => setActionStatus(e.target.value)}
-                    className="form-control"
-                  >
-                    <option value="ASSIGNED">ASSIGNED</option>
-                    <option value="IN_PROGRESS">IN_PROGRESS</option>
-                    <option value="RESOLVED">RESOLVED</option>
-                    <option value="CLOSED">CLOSED</option>
-                    <option value="REOPENED">REOPENED</option>
-                  </select>
-                </div>
-                {actionStatus === 'RESOLVED' && (
-                  <div className="span-md-2">
-                    <label className="form-label">Resolution Summary (Mandatory for Resolution)</label>
-                    <textarea
-                      rows={2}
-                      value={resolutionSummary}
-                      onChange={(e) => setResolutionSummary(e.target.value)}
-                      placeholder="Enter precise resolution notes and action taken..."
-                      className="form-control"
-                    />
-                  </div>
-                )}
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button
-                  size="sm"
-                  variant="primary"
-                  loading={isUpdating}
-                  onClick={handleUpdateStatus}
-                >
-                  Apply Status Update
-                </Button>
-              </div>
-            </div>
-
-            {/* Post Message / Response */}
-            <div className="border-t border-slate-200 pt-3 space-y-2">
-              <h5 className="font-semibold text-slate-800">Post Official Communication</h5>
-              <textarea
-                rows={2}
-                value={replyText}
-                onChange={(e) => setReplyText(e.target.value)}
-                placeholder="Type reply to complainant..."
-                className="form-control"
-              />
-              <div className="flex justify-end">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  icon={MessageSquare}
-                  loading={isMessaging}
-                  disabled={!replyText.trim()}
-                  onClick={handleSendReply}
-                >
-                  Post Official Reply
-                </Button>
-              </div>
-            </div>
-
-            <div className="row justify-end border-t border-slate-200 pt-2">
-              <Button variant="outline" onClick={() => setSelectedTicket(null)}>
-                Close Ticket View
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

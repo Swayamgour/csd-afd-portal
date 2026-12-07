@@ -31,13 +31,13 @@ const fmtDateTime = (d) =>
     : '—';
 const pretty = (v) => (v ? String(v).replace(/_/g, ' ') : '—');
 
-// Beneficiary details: name/phone/email come from the user (userId), card/category from beneficiaryId
+// Beneficiary details: name comes from beneficiary profile or linked user, card/entitlement from beneficiaryId
 const personOf = (r) => ({
-  name: r.userId?.name || r.beneficiaryId?.fullName || 'Applicant',
+  name: r.beneficiaryId?.name || r.beneficiaryId?.fullName || r.userId?.name || 'Applicant',
   mobile: r.userId?.mobile || r.deliveryAddress?.mobile || '',
   email: r.userId?.email || '',
   cardId: r.beneficiaryId?.cardId || r.beneficiaryId?.serviceNumber || '',
-  category: r.beneficiaryId?.category || '',
+  category: r.beneficiaryId?.entitlement || r.beneficiaryId?.category || '',
 });
 
 const Field = ({ label, children }) => (
@@ -338,10 +338,10 @@ export default function UrcDemands() {
           <Section title="Payment">
             <Field label="Method">{pretty(sel.paymentMethod)}</Field>
             <Field label="Status">{pretty(sel.paymentStatus)}</Field>
-            <Field label="Payment No">{sel.latestPayment?.paymentNo}</Field>
-            <Field label="UTR / Txn ID">{sel.latestPayment?.gatewayTxnId}</Field>
-            <Field label="Paid at">{fmtDateTime(sel.latestPayment?.paidAt)}</Field>
-            <Field label="OR number">{sel.paymentDetails?.orNumber}</Field>
+            <Field label="Payment No">{sel.latestPayment?.paymentNo || sel.payments?.[0]?.paymentNo}</Field>
+            <Field label="UTR / Txn ID">{sel.latestPayment?.gatewayTxnId || sel.payments?.[0]?.gatewayTxnId || sel.paymentDetails?.bankRefNumber}</Field>
+            <Field label="Paid at">{fmtDateTime(sel.latestPayment?.paidAt || sel.payments?.[0]?.paidAt)}</Field>
+            <Field label="OR number">{[sel.paymentDetails?.orNumber, sel.paymentDetails?.orDate].filter(Boolean).join(' · ')}</Field>
             <Field label="Loan">{sel.loan?.isLoan ? `Yes · ${fmtMoney(sel.loan.loanAmount)} · ${sel.loan.bankName}` : 'No'}</Field>
           </Section>
 

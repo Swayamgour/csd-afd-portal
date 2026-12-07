@@ -7,6 +7,8 @@ import Breadcrumbs from './Breadcrumbs.jsx';
 // Admin-only styles (single file). Every selector is scoped to .app-shell-root / .admin-portal,
 // so the public storefront is never affected.
 import '../styles/admin.css';
+// Charts, full-page detail layout and dashboard grids (must come after admin.css)
+import '../styles/portal-charts.css';
 import Loader from '../components/common/Loader.jsx';
 
 export function AppShell({ children }) {

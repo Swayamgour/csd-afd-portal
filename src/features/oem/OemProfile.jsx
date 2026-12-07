@@ -7,10 +7,12 @@ import Button from '../../components/common/Button.jsx';
 import Badge from '../../components/common/Badge.jsx';
 import { ErrorState } from '../../components/common/States.jsx';
 import { useGetOemProfileQuery, useUpdateOemProfileMutation } from '../../redux/api/oemApi.js';
+import { useGetCategoriesQuery } from '../../redux/api/productApi.js';
 import Loader from '../../components/common/Loader.jsx';
 
 export default function OemProfile() {
   const { data: profileData, isLoading, isFetching, error, refetch } = useGetOemProfileQuery();
+  const { data: categories = [] } = useGetCategoriesQuery();
   const [updateProfile, { isLoading: isUpdating }] = useUpdateOemProfileMutation();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -20,6 +22,8 @@ export default function OemProfile() {
   const [formState, setFormState] = useState({
     legalName: '',
     shortName: '',
+    gstin: '',
+    panNumber: '',
     alternatePhone: '',
     address: '',
     city: '',
@@ -32,20 +36,29 @@ export default function OemProfile() {
 
   const org = profileData?.organization || {};
   const user = profileData?.user || {};
+  const categoryById = new Map((Array.isArray(categories) ? categories : []).map((c) => [String(c._id || c.id), c.name || c.code]));
+  const categoryLabel = Array.isArray(org.categoryIds)
+    ? org.categoryIds
+        .map((c) => (typeof c === 'object' ? c?.name || c?.code : categoryById.get(String(c)) || ''))
+        .filter(Boolean)
+        .join(', ')
+    : org.category || '';
 
   useEffect(() => {
     if (org) {
       setFormState({
         legalName: org.legalName || '',
         shortName: org.shortName || '',
+        gstin: org.gstin || org.gstNumber || '',
+        panNumber: org.panNumber || '',
         alternatePhone: org.alternatePhone || '',
         address: org.address || '',
         city: org.city || '',
         state: org.state || '',
         pincode: org.pincode || '',
-        contactPersonName: org.contactPerson?.name || '',
-        contactPersonEmail: org.contactPerson?.email || '',
-        contactPersonPhone: org.contactPerson?.phone || '',
+        contactPersonName: org.contactPerson?.name || org.person || '',
+        contactPersonEmail: org.contactPerson?.email || org.email || '',
+        contactPersonPhone: org.contactPerson?.phone || org.phone || '',
       });
     }
   }, [org]);
@@ -55,17 +68,22 @@ export default function OemProfile() {
     setFormError('');
 
     const payload = {
-      legalName: formState.legalName.trim() || undefined,
-      shortName: formState.shortName.trim() || undefined,
-      alternatePhone: formState.alternatePhone.trim() || undefined,
-      address: formState.address.trim() || undefined,
-      city: formState.city.trim() || undefined,
-      state: formState.state.trim() || undefined,
-      pincode: formState.pincode.trim() || undefined,
+      legalName: formState.legalName.trim(),
+      shortName: formState.shortName.trim(),
+      gstin: formState.gstin.trim().toUpperCase(),
+      panNumber: formState.panNumber.trim().toUpperCase(),
+      alternatePhone: formState.alternatePhone.trim(),
+      address: formState.address.trim(),
+      city: formState.city.trim(),
+      state: formState.state.trim(),
+      pincode: formState.pincode.trim(),
+      person: formState.contactPersonName.trim(),
+      email: formState.contactPersonEmail.trim(),
+      phone: formState.contactPersonPhone.trim(),
       contactPerson: {
-        name: formState.contactPersonName.trim() || undefined,
-        email: formState.contactPersonEmail.trim() || undefined,
-        phone: formState.contactPersonPhone.trim() || undefined,
+        name: formState.contactPersonName.trim(),
+        email: formState.contactPersonEmail.trim(),
+        phone: formState.contactPersonPhone.trim(),
       },
     };
 
@@ -161,12 +179,24 @@ export default function OemProfile() {
               <span className="font-semibold text-slate-900">{org.name || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Legal Name:</span>
-              <span className="font-medium">{org.legalName || org.name}</span>
+              <span className="muted">OEM Code / Short Name:</span>
+              <span className="font-mono font-semibold">{org.code || '—'} {org.shortName ? `(${org.shortName})` : ''}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">CSD Vendor Code:</span>
+              <span className="muted">Legal Name:</span>
+              <span className="font-medium">{org.legalName || org.name || '—'}</span>
+            </div>
+            <div className="kv-row between small py-tight border-bottom">
+              <span className="muted">Categories:</span>
+              <span>{categoryLabel || '—'}</span>
+            </div>
+            <div className="kv-row between small py-tight border-bottom">
+              <span className="muted">CSD Vendor / Firm Code:</span>
               <span className="font-mono font-semibold text-brand">{org.vendorCode || org.firmCode || '—'}</span>
+            </div>
+            <div className="kv-row between small py-tight border-bottom">
+              <span className="muted">GSTIN / PAN:</span>
+              <span className="font-mono">{[org.gstin || org.gstNumber, org.panNumber].filter(Boolean).join(' · ') || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
               <span className="muted">CSD Empanelment Status:</span>
@@ -184,11 +214,11 @@ export default function OemProfile() {
             </div>
             <div className="kv-row between small py-tight border-bottom">
               <span className="muted">City / State:</span>
-              <span>{org.city || '—'}, {org.state || '—'} {org.pincode ? `(${org.pincode})` : ''}</span>
+              <span>{[org.city, org.state].filter(Boolean).join(', ') || '—'} {org.pincode ? `(${org.pincode})` : ''}</span>
             </div>
             <div className="kv-row between small py-tight">
               <span className="muted">Institutional Helpline:</span>
-              <span>{org.phone || org.alternatePhone || '—'}</span>
+              <span>{[org.phone, org.alternatePhone].filter(Boolean).join(' / ') || '—'}</span>
             </div>
           </div>
         </Card>
@@ -217,15 +247,15 @@ export default function OemProfile() {
             </div>
             <div className="kv-row between small py-tight border-bottom">
               <span className="muted">Contact Person:</span>
-              <span className="font-medium">{org.contactPerson?.name || '—'}</span>
+              <span className="font-medium">{org.contactPerson?.name || org.person || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
               <span className="muted">Contact Email:</span>
-              <span>{org.contactPerson?.email || user.email || '—'}</span>
+              <span>{org.contactPerson?.email || org.email || user.email || '—'}</span>
             </div>
             <div className="kv-row between small py-tight">
               <span className="muted">Contact Phone:</span>
-              <span>{org.contactPerson?.phone || user.mobile || '—'}</span>
+              <span>{org.contactPerson?.phone || org.phone || user.mobile || '—'}</span>
             </div>
           </div>
         </Card>
@@ -268,6 +298,39 @@ export default function OemProfile() {
                   className="form-control"
                   value={formState.shortName}
                   onChange={(e) => setFormState({ ...formState, shortName: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div className="form-field">
+                <label className="form-label">GSTIN</label>
+                <input
+                  type="text"
+                  maxLength={15}
+                  className="form-control font-mono"
+                  value={formState.gstin}
+                  onChange={(e) => setFormState({ ...formState, gstin: e.target.value.toUpperCase() })}
+                />
+              </div>
+              <div className="form-field">
+                <label className="form-label">PAN Number</label>
+                <input
+                  type="text"
+                  maxLength={10}
+                  className="form-control font-mono"
+                  value={formState.panNumber}
+                  onChange={(e) => setFormState({ ...formState, panNumber: e.target.value.toUpperCase() })}
+                />
+              </div>
+              <div className="form-field">
+                <label className="form-label">Alternate Phone</label>
+                <input
+                  type="text"
+                  maxLength={15}
+                  className="form-control font-mono"
+                  value={formState.alternatePhone}
+                  onChange={(e) => setFormState({ ...formState, alternatePhone: e.target.value })}
                 />
               </div>
             </div>

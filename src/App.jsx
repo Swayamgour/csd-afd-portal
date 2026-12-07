@@ -90,6 +90,17 @@ const CsdNotifications = lazyImport(() => import('./features/csd/CsdNotification
 const CsdContent = lazyImport(() => import('./features/csd/CsdContent.jsx'), 'CsdContent');
 const CsdSupport = lazyImport(() => import('./features/csd/CsdSupport.jsx'), 'CsdSupport');
 const CsdSettings = lazyImport(() => import('./features/csd/CsdSettings.jsx'), 'CsdSettings');
+// Full-page "View details" screens (replace the old inline boxes under each table)
+const CsdDemandDetail = lazyImport(() => import('./features/csd/CsdDetailPages.jsx'), 'CsdDemandDetail');
+const CsdBeneficiaryDetail = lazyImport(() => import('./features/csd/CsdDetailPages.jsx'), 'CsdBeneficiaryDetail');
+const CsdPaymentDetail = lazyImport(() => import('./features/csd/CsdDetailPages.jsx'), 'CsdPaymentDetail');
+const CsdOrderDetail = lazyImport(() => import('./features/csd/CsdDetailPages.jsx'), 'CsdOrderDetail');
+const CsdTicketDetail = lazyImport(() => import('./features/csd/CsdDetailPages.jsx'), 'CsdTicketDetail');
+const CsdUserDetail = lazyImport(() => import('./features/csd/CsdDetailPages.jsx'), 'CsdUserDetail');
+const CsdOemDetail = lazyImport(() => import('./features/csd/CsdDetailPages.jsx'), 'CsdOemDetail');
+const CsdDealerDetail = lazyImport(() => import('./features/csd/CsdDetailPages.jsx'), 'CsdDealerDetail');
+const CsdDepotDetail = lazyImport(() => import('./features/csd/CsdDetailPages.jsx'), 'CsdDepotDetail');
+const CsdUrcDetail = lazyImport(() => import('./features/csd/CsdDetailPages.jsx'), 'CsdUrcDetail');
 
 // 3. Depot Pages
 const DepotDashboard = lazyImport(() => import('./features/depot/DepotDashboard.jsx'), 'DepotDashboard');
@@ -127,6 +138,8 @@ const CsdDealerRequests = lazyImport(() => import('./features/csd/CsdDealerReque
 const NewDealerRequestPage = lazyImport(() => import('./features/dealerRequest/NewDealerRequestPage.jsx'), 'default');
 const DealerRequestDetailPage = lazyImport(() => import('./features/dealerRequest/DealerRequestDetailPage.jsx'), 'default');
 const DepotDealerRequests = lazyImport(() => import('./features/depot/DepotDealerRequests.jsx'), 'default');
+const OemDealerDetail = lazyImport(() => import('./features/oem/OemDetailPages.jsx'), 'OemDealerDetail');
+const OemOrderDetail = lazyImport(() => import('./features/oem/OemDetailPages.jsx'), 'OemOrderDetail');
 const OemProfile = lazyImport(() => import('./features/oem/OemProfile.jsx'), 'OemProfile');
 
 // 6. Dealer Pages
@@ -247,7 +260,9 @@ export default function App() {
           {/* 2. CSD-HO OFFICIAL & SYSTEM ADMIN MONITORING PORTAL */}
           <Route path="/csd/dashboard" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdDashboard /></RoleRoute>} />
           <Route path="/csd/users" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdUsers /></RoleRoute>} />
+          <Route path="/csd/users/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdUserDetail /></RoleRoute>} />
           <Route path="/csd/beneficiaries" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdBeneficiaries /></RoleRoute>} />
+          <Route path="/csd/beneficiaries/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdBeneficiaryDetail /></RoleRoute>} />
           <Route path="/csd/products" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdProducts /></RoleRoute>} />
           <Route path="/csd/product-approvals" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdProductApprovals /></RoleRoute>} />
           <Route path="/csd/excel-import" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><OemExcelImportPage /></RoleRoute>} />
@@ -255,31 +270,40 @@ export default function App() {
           <Route path="/csd/products/:id/edit" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><ProductFormPage /></RoleRoute>} />
           <Route path="/csd/categories" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdCategories /></RoleRoute>} />
           <Route path="/csd/oems" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdOems /></RoleRoute>} />
+          <Route path="/csd/oems/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdOemDetail /></RoleRoute>} />
           <Route path="/csd/oems/new" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><OemFormPage /></RoleRoute>} />
           <Route path="/csd/oems/:id/edit" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><OemFormPage /></RoleRoute>} />
           <Route path="/csd/dealers" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdDealers /></RoleRoute>} />
+          <Route path="/csd/dealers/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdDealerDetail /></RoleRoute>} />
           <Route path="/csd/dealer-requests" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdDealerRequests /></RoleRoute>} />
           <Route path="/csd/dealer-requests/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><DealerRequestDetailPage mode="csd" /></RoleRoute>} />
           <Route path="/csd/dealers/new" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><DealerFormPage /></RoleRoute>} />
           <Route path="/csd/dealers/:id/edit" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><DealerFormPage /></RoleRoute>} />
           <Route path="/csd/dealer-products" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><DealerProducts /></RoleRoute>} />
           <Route path="/csd/depots" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdDepots /></RoleRoute>} />
+          <Route path="/csd/depots/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdDepotDetail /></RoleRoute>} />
           <Route path="/csd/depots/new" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><DepotFormPage /></RoleRoute>} />
           <Route path="/csd/depots/:id/edit" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><DepotFormPage /></RoleRoute>} />
           <Route path="/csd/urcs" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdUrcs /></RoleRoute>} />
+          <Route path="/csd/urcs/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdUrcDetail /></RoleRoute>} />
           <Route path="/csd/urcs/new" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><UrcFormPage /></RoleRoute>} />
           <Route path="/csd/urcs/:id/edit" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><UrcFormPage /></RoleRoute>} />
           <Route path="/csd/demands" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdDemands /></RoleRoute>} />
+          <Route path="/csd/demands/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdDemandDetail /></RoleRoute>} />
           <Route path="/csd/orders" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdOrders /></RoleRoute>} />
+          <Route path="/csd/orders/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdOrderDetail /></RoleRoute>} />
           <Route path="/csd/payments" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdPayments /></RoleRoute>} />
+          <Route path="/csd/payments/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdPaymentDetail /></RoleRoute>} />
           <Route path="/csd/reports" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdReports /></RoleRoute>} />
           <Route path="/csd/audit-logs" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdAuditLogs /></RoleRoute>} />
           <Route path="/csd/login-history" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdLoginHistory /></RoleRoute>} />
           <Route path="/csd/notifications" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdNotifications /></RoleRoute>} />
           <Route path="/csd/content" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdContent /></RoleRoute>} />
           <Route path="/csd/support" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdSupport /></RoleRoute>} />
+          <Route path="/csd/support/:id" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdTicketDetail /></RoleRoute>} />
           <Route path="/csd/settings" element={<RoleRoute allowedRoles={[ROLES.CSD_OFFICIAL, ROLES.ADMIN]}><CsdSettings /></RoleRoute>} />
           <Route path="/admin/demands" element={<RoleRoute allowedRoles={[ROLES.ADMIN]}><CsdDemands /></RoleRoute>} />
+          <Route path="/admin/demands/:id" element={<RoleRoute allowedRoles={[ROLES.ADMIN]}><CsdDemandDetail /></RoleRoute>} />
 
           {/* 3. DEPOT OFFICIAL PORTAL */}
           <Route path="/depot/dashboard" element={<RoleRoute allowedRoles={[ROLES.DEPOT_OFFICIAL]}><DepotDashboard /></RoleRoute>} />
@@ -314,12 +338,14 @@ export default function App() {
           <Route path="/oem/products/new" element={<RoleRoute allowedRoles={[ROLES.OEM]}><ProductFormPage /></RoleRoute>} />
           <Route path="/oem/products/:id/edit" element={<RoleRoute allowedRoles={[ROLES.OEM]}><ProductFormPage /></RoleRoute>} />
           <Route path="/oem/dealers" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDealers /></RoleRoute>} />
+          <Route path="/oem/dealers/:id" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDealerDetail /></RoleRoute>} />
           <Route path="/oem/dealer-products" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDealerProducts /></RoleRoute>} />
           <Route path="/oem/dealer-products/new" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDealerProductFormPage /></RoleRoute>} />
           <Route path="/oem/pricing" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemPricing /></RoleRoute>} />
           <Route path="/oem/pricing/new" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemPricingFormPage /></RoleRoute>} />
           <Route path="/oem/pricing/:id/edit" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemPricingFormPage /></RoleRoute>} />
           <Route path="/oem/orders" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemOrders /></RoleRoute>} />
+          <Route path="/oem/orders/:id" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemOrderDetail /></RoleRoute>} />
           <Route path="/oem/demands" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDemands /></RoleRoute>} />
           <Route path="/oem/demands/:id" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDemandDetail /></RoleRoute>} />
           <Route path="/oem/documents" element={<RoleRoute allowedRoles={[ROLES.OEM]}><OemDocuments /></RoleRoute>} />

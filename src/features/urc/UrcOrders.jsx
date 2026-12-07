@@ -25,7 +25,16 @@ export default function UrcOrders() {
     {
       header: 'Beneficiary',
       accessor: 'beneficiaryId',
-      render: (r) => r.beneficiaryId?.fullName || 'Applicant',
+      render: (r) => (
+        <div>
+          <span className="font-semibold block">
+            {r.beneficiaryId?.name || r.beneficiaryId?.fullName || r.userId?.name || 'Applicant'}
+          </span>
+          {r.beneficiaryId?.cardId && (
+            <span className="micro muted font-mono">{r.beneficiaryId.cardId}</span>
+          )}
+        </div>
+      ),
     },
     {
       header: 'Item / Vehicle',

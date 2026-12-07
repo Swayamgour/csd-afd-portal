@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { CheckCircle2, Plus, Edit2, Eye, RefreshCw, Search, X } from 'lucide-react';
+import { CheckCircle2, Plus, Edit2, Eye, RefreshCw, Search } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import DataTable from '../../components/common/DataTable.jsx';
@@ -18,7 +18,6 @@ export default function CsdDepots() {
   const [updateDepot] = useUpdateDepotMutation();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDepotForView, setSelectedDepotForView] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
 
   const showToast = (msg) => {
@@ -49,11 +48,16 @@ export default function CsdDepots() {
   const filteredDepots = depots.filter((d) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase().trim();
+    const pzName = d.priceZoneId?.name || d.priceZoneId?.code || '';
+    const statesText = Array.isArray(d.states) ? d.states.join(' ') : '';
     return (
       (d.name || '').toLowerCase().includes(q) ||
       (d.code || '').toLowerCase().includes(q) ||
       (d.city || '').toLowerCase().includes(q) ||
-      (d.state || '').toLowerCase().includes(q)
+      (d.state || '').toLowerCase().includes(q) ||
+      statesText.toLowerCase().includes(q) ||
+      pzName.toLowerCase().includes(q) ||
+      (d.person || '').toLowerCase().includes(q)
     );
   });
 
@@ -64,7 +68,7 @@ export default function CsdDepots() {
       render: (row) => (
         <div>
           <strong className="csd-row-title">{row.name}</strong>
-          <span className="csd-loc-secondary">{row.address || row.city}</span>
+          <span className="csd-loc-secondary">{row.address || row.city || '—'}</span>
         </div>
       ),
     },
@@ -83,31 +87,47 @@ export default function CsdDepots() {
       render: (row) => {
         const zone = row.priceZoneId && typeof row.priceZoneId === 'object' ? row.priceZoneId : priceZones.find((z) => (z._id || z.id) === row.priceZoneId);
         return (
-          <span className="zone-chip">
-            {zone?.name || zone?.code || '—'}
-          </span>
+          <div>
+            <span className="zone-chip">{zone?.name || zone?.code || '—'}</span>
+            {zone?.code && zone?.name !== zone?.code && <span className="csd-loc-secondary font-mono">{zone.code}</span>}
+          </div>
         );
       },
     },
     {
       header: 'Location / State',
       accessor: 'city',
-      render: (row) => (
-        <div>
-          <span className="csd-loc-primary">{row.city || '—'}</span>
-          <span className="csd-loc-secondary">{row.state || ''}</span>
-        </div>
-      ),
+      render: (row) => {
+        const stateText = row.state || (Array.isArray(row.states) ? row.states.join(', ') : '');
+        return (
+          <div>
+            <span className="csd-loc-primary">{row.city || '—'}</span>
+            <span className="csd-loc-secondary">{stateText}</span>
+          </div>
+        );
+      },
+    },
+    {
+      header: 'URCs',
+      accessor: 'urcIds',
+      render: (row) => {
+        const count = Array.isArray(row.urcIds) ? row.urcIds.length : 0;
+        return <span className="font-mono text-xs">{count} URC{count === 1 ? '' : 's'}</span>;
+      },
     },
     {
       header: 'Commanding Officer / Nodal',
       accessor: 'person',
-      render: (row) => (
-        <div>
-          <span className="csd-contact-name">{row.person || 'Depot Manager'}</span>
-          <span className="csd-contact-phone">{row.phone || row.email || ''}</span>
-        </div>
-      ),
+      render: (row) => {
+        const contactName = row.person || row.userId?.name || '—';
+        const contactInfo = row.phone || row.email || row.userId?.mobile || row.userId?.email || '';
+        return (
+          <div>
+            <span className="csd-contact-name">{contactName}</span>
+            {contactInfo && <span className="csd-contact-phone">{contactInfo}</span>}
+          </div>
+        );
+      },
     },
     {
       header: 'Status',
@@ -125,7 +145,7 @@ export default function CsdDepots() {
         <div className="csd-action-row">
           <button
             type="button"
-            onClick={() => setSelectedDepotForView(row)}
+            onClick={() => navigate(`/csd/depots/${row._id || row.id}`)}
             className="csd-btn-action-view"
             title="Inspect Depot"
           >
@@ -203,75 +223,6 @@ export default function CsdDepots() {
 
 
 
-      {/* DEPOT DETAILS INSPECTION INLINE CARD */}
-      {selectedDepotForView && (
-        <Card className="mb-3 border-accent">
-          <div className="card-header between mb-2">
-            <div>
-              <h3 className="card-title">Depot Profile: {selectedDepotForView.name}</h3>
-              <p className="micro muted">Reviewing depot jurisdiction and operational contact info</p>
-            </div>
-            <Button variant="ghost" size="sm" icon={X} onClick={() => setSelectedDepotForView(null)}>
-              Close
-            </Button>
-          </div>
-          <div className="director-modal-form">
-            <div className="csd-card-preview-box">
-              <div className="csd-card-preview-header">
-                <h3 className="csd-card-preview-title">{selectedDepotForView.name}</h3>
-                <span className={selectedDepotForView.active ? 'csd-badge-active' : 'csd-badge-inactive'}>
-                  {selectedDepotForView.active ? 'ACTIVE' : 'INACTIVE'}
-                </span>
-              </div>
-              <div className="csd-subtext-muted">
-                Code: <strong>{selectedDepotForView.code}</strong>
-              </div>
-            </div>
-
-            <div className="csd-preview-grid-2">
-              <div>
-                <span className="csd-preview-field-label">Commanding Officer / Nodal</span>
-                <div className="csd-preview-field-value">{selectedDepotForView.person || '—'}</div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Contact Phone</span>
-                <div className="csd-preview-field-value">{selectedDepotForView.phone || '—'}</div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Official Email</span>
-                <div className="csd-preview-field-value">{selectedDepotForView.email || '—'}</div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Jurisdiction</span>
-                <div className="csd-preview-field-value">{selectedDepotForView.city ? `${selectedDepotForView.city}, ${selectedDepotForView.state || ''}` : '—'}</div>
-              </div>
-            </div>
-
-            {selectedDepotForView.address && (
-              <div>
-                <span className="csd-preview-field-label">Premises Address</span>
-                <div className="csd-preview-field-value">{selectedDepotForView.address}</div>
-              </div>
-            )}
-
-            <div className="row gap-1 justify-end mt-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  const target = selectedDepotForView;
-                  setSelectedDepotForView(null);
-                  navigate(`/csd/depots/${target._id || target.id}/edit`);
-                }}
-              >
-                <Edit2 size={13} className="mr-xs" /> Edit Depot
-              </Button>
-              <Button variant="primary" onClick={() => setSelectedDepotForView(null)}>
-                Close Dossier
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

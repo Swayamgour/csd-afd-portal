@@ -34,8 +34,16 @@ export default function DepotDemands() {
       .filter(t.test)
       .filter((d) => {
         if (!needle) return true;
-        return [d.demandNo, d.productSnapshot?.name, d.userId?.name, d.beneficiaryId?.cardId, d.dealerId?.name]
-          .some((v) => String(v || '').toLowerCase().includes(needle));
+        return [
+          d.demandNo,
+          d.supplyOrderNo,
+          d.productSnapshot?.name,
+          d.beneficiaryId?.name,
+          d.userId?.name,
+          d.beneficiaryId?.cardId,
+          d.dealerId?.name,
+          d.urcId?.name,
+        ].some((v) => String(v || '').toLowerCase().includes(needle));
       })
       .sort((a, b) => {
         const diff = new Date(b.createdAt) - new Date(a.createdAt);
@@ -60,7 +68,7 @@ export default function DepotDemands() {
       render: (d) => (
         <div className="cell-stack" style={{ minWidth: 150 }}>
           <strong>{d.productSnapshot?.name || d.productId?.name || '—'}</strong>
-          <small>{d.userId?.name || d.beneficiaryId?.cardId || '—'}</small>
+          <small>{d.beneficiaryId?.name || d.userId?.name || d.beneficiaryId?.cardId || '—'}</small>
         </div>
       ),
     },

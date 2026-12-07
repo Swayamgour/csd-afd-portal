@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { CreditCard, CheckCircle2, Search, RefreshCw, RotateCcw, Eye, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { CreditCard, CheckCircle2, Search, RefreshCw, RotateCcw, Eye } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
@@ -13,7 +14,7 @@ import Loader from '../../components/common/Loader.jsx';
 export default function CsdPayments() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [selectedPayment, setSelectedPayment] = useState(null);
+  const navigate = useNavigate();
   const [toast, setToast] = useState('');
 
   const queryParams = useMemo(() => {
@@ -41,7 +42,7 @@ export default function CsdPayments() {
     return [
       { title: 'Total Transactions', value: total, subtitle: 'All Payment Gateways' },
       { title: 'Realized & Reconciled', value: success, subtitle: `${total > 0 ? Math.round((success / total) * 100) : 0}% Realization Rate` },
-      { title: 'Treasury Volume', value: formatCurrency(totalAmt), subtitle: 'Verified Receipts' },
+      { title: 'Treasury Volume', value: formatCurrency(totalAmt, 2), subtitle: 'Verified Receipts' },
       { title: 'Pending Settlement', value: pending, subtitle: 'In Clearance' },
     ];
   }, [payments]);
@@ -81,9 +82,11 @@ export default function CsdPayments() {
       render: (row) => (
         <div>
           <span className="font-semibold text-xs block text-ink">
-            {row.beneficiaryId?.fullName || row.beneficiaryId?.name || 'Applicant'}
+            {row.beneficiaryId?.name || row.beneficiaryId?.fullName || 'Applicant'}
           </span>
-          <span className="text-tiny text-muted font-mono">{row.beneficiaryId?.serviceNumber || ''}</span>
+          <span className="text-tiny text-muted font-mono">
+            {row.beneficiaryId?.cardId || row.beneficiaryId?.serviceNumber || ''}
+          </span>
         </div>
       ),
     },
@@ -92,7 +95,7 @@ export default function CsdPayments() {
       accessor: 'amount',
       render: (row) => (
         <span className="font-bold font-mono text-xs text-green-700">
-          {formatCurrency(row.amount)}
+          {formatCurrency(row.amount, 2)}
         </span>
       ),
     },
@@ -104,7 +107,9 @@ export default function CsdPayments() {
           <span className="badge-pill badge-outline badge-sm uppercase text-tiny font-mono">
             {row.method || row.provider || 'ONLINE'}
           </span>
-          <div className="text-tiny font-mono text-slate-500 mt-hair">{row.utr || row.gatewayTxnId || 'Direct Treasury'}</div>
+          <div className="text-tiny font-mono text-slate-500 mt-hair">
+            {row.transferDetails?.self?.utrNumber || row.utr || row.gatewayTxnId || 'Direct Treasury'}
+          </div>
         </div>
       ),
     },
@@ -130,7 +135,7 @@ export default function CsdPayments() {
           <button
             type="button"
             className="csd-btn-action-view"
-            onClick={() => setSelectedPayment(row)}
+            onClick={() => navigate(`/csd/payments/${row._id || row.id}`)}
             title="Inspect Payment Details"
           >
             <Eye size={13} /> View
@@ -255,92 +260,6 @@ export default function CsdPayments() {
         )}
       </Card>
 
-      {/* Payment Inspection Inline Card */}
-      {selectedPayment && (
-        <Card className="mb-3 border-accent">
-          <div className="card-header between mb-2">
-            <div>
-              <h3 className="card-title">Payment Dossier: {selectedPayment.paymentNo || selectedPayment._id?.slice(-8)}</h3>
-              <p className="micro muted">Reviewing payment verification and cyber treasury settlement details</p>
-            </div>
-            <Button variant="ghost" size="sm" icon={X} onClick={() => setSelectedPayment(null)}>
-              Close Dossier
-            </Button>
-          </div>
-          <div className="director-modal-form">
-            <div className="csd-card-preview-box">
-              <div className="csd-card-preview-header">
-                <h3 className="csd-card-preview-title">
-                  Amount Realized: {formatCurrency(selectedPayment.amount)}
-                </h3>
-                <Badge variant={selectedPayment.status === 'SUCCESS' || selectedPayment.status === 'VERIFIED' ? 'success' : selectedPayment.status === 'FAILED' ? 'danger' : 'warning'}>
-                  {selectedPayment.status}
-                </Badge>
-              </div>
-              <div className="csd-subtext-muted">
-                Payment No: <strong>{selectedPayment.paymentNo || selectedPayment._id}</strong> | Demand Ref: <strong>{selectedPayment.demandId?.demandNo || selectedPayment.demandNo || 'N/A'}</strong>
-              </div>
-            </div>
-
-            <div className="csd-preview-grid-2">
-              <div>
-                <span className="csd-preview-field-label">Beneficiary</span>
-                <div className="csd-preview-field-value">
-                  {selectedPayment.beneficiaryId?.fullName || selectedPayment.beneficiaryId?.name || 'Applicant'}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Service Number</span>
-                <div className="csd-preview-field-value font-mono">
-                  {selectedPayment.beneficiaryId?.serviceNumber || 'Armed Forces'}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Payment Channel</span>
-                <div className="csd-preview-field-value uppercase">
-                  {selectedPayment.method || selectedPayment.provider || 'ONLINE'}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">UTR / Gateway Txn ID</span>
-                <div className="csd-preview-field-value font-mono">
-                  {selectedPayment.utr || selectedPayment.gatewayTxnId || 'Direct Treasury'}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Transaction Date</span>
-                <div className="csd-preview-field-value">
-                  {formatDate(selectedPayment.createdAt)}
-                </div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Reconciliation Status</span>
-                <div className="csd-preview-field-value">
-                  {selectedPayment.status === 'SUCCESS' || selectedPayment.status === 'VERIFIED' ? 'Fully Reconciled' : 'Pending Clearance'}
-                </div>
-              </div>
-            </div>
-
-            <div className="row gap-1 justify-end mt-2">
-              {selectedPayment.status !== 'SUCCESS' && selectedPayment.status !== 'VERIFIED' && (
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    handleVerify(selectedPayment);
-                    setSelectedPayment(null);
-                  }}
-                  disabled={isVerifying}
-                >
-                  <RotateCcw size={14} className="mr-xs" /> Reconcile Now
-                </Button>
-              )}
-              <Button variant="outline" onClick={() => setSelectedPayment(null)}>
-                Close Dossier
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

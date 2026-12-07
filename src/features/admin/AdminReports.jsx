@@ -9,6 +9,7 @@ import Badge from '../../components/common/Badge';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { useGetDemandsReportQuery, useGetBeneficiariesReportQuery, useGetPaymentsReportQuery, useGetOrdersReportQuery, useGetOemsReportQuery, useGetDealersReportQuery, useGetDepotsReportQuery, useGetUrcsReportQuery, useGetProductsReportQuery, useGetRefundsReportQuery, useGetAuditReportQuery, useGetAuthReportQuery } from '../../redux/api/adminApi';
 import Loader from '../../components/common/Loader.jsx';
+import { ChartPanel, DonutChart, TrendChart, CHART_COLORS, STATUS_COLORS, groupTotals, lastMonths, monthKey } from '../../components/common/Charts.jsx';
 
 const REPORT_TABS = [
   { id: 'demands', label: '1. Demand Report', icon: FileSpreadsheet },
@@ -281,6 +282,48 @@ export const AdminReports = () => {
 
   const activeTabObj = REPORT_TABS.find((t) => t.id === activeReport);
 
+  // Snapshot charts for the report that is currently open
+  const snapshot = useMemo(() => {
+    const cfg = {
+      demands: { label: (r) => r.status, date: (r) => r.createdAt, title: 'Demands by status' },
+      payments: { label: (r) => r.status, date: (r) => r.createdAt, title: 'Payments by status' },
+      orders: { label: (r) => r.status, date: (r) => r.createdAt, title: 'Orders by status' },
+      refunds: { label: (r) => r.status, date: (r) => r.createdAt, title: 'Refunds by status' },
+      products: { label: (r) => r.status || (r.active === false ? 'INACTIVE' : 'ACTIVE'), date: (r) => r.createdAt, title: 'Products by status' },
+      beneficiaries: { label: (r) => r.verificationStatus || 'PENDING', date: (r) => r.createdAt, title: 'Beneficiaries by verification' },
+      oems: { label: (r) => (r.active === false ? 'INACTIVE' : 'ACTIVE'), date: (r) => r.createdAt, title: 'OEMs by status' },
+      dealers: { label: (r) => (r.active === false ? 'INACTIVE' : 'ACTIVE'), date: (r) => r.createdAt, title: 'Dealers by status' },
+      depots: { label: (r) => (r.active === false ? 'INACTIVE' : 'ACTIVE'), date: (r) => r.createdAt, title: 'Depots by status' },
+      urcs: { label: (r) => (r.active === false ? 'INACTIVE' : 'ACTIVE'), date: (r) => r.createdAt, title: 'URCs by status' },
+      audit: { label: (r) => r.module || 'OTHER', date: (r) => r.timestamp, title: 'Audit events by module' },
+      auth: { label: (r) => (r.success ? 'SUCCESS' : 'FAILED'), date: (r) => r.at, title: 'Authentication outcomes' },
+    }[activeReport];
+    if (!cfg || filteredData.length === 0) return null;
+
+    const TONE = {
+      SUCCESS: STATUS_COLORS.success, VERIFIED: STATUS_COLORS.success, APPROVED: STATUS_COLORS.success, COMPLETED: '#0b7a45',
+      DELIVERED: STATUS_COLORS.success, ACTIVE: STATUS_COLORS.success, PAID: STATUS_COLORS.success,
+      PENDING: STATUS_COLORS.warning, PAYMENT_PENDING: STATUS_COLORS.warning, REQUESTED: STATUS_COLORS.warning, PLACED: STATUS_COLORS.info, CREATED: STATUS_COLORS.info,
+      PROCESSING: '#8b5cf6', SUPPLY_ORDER_ISSUED: STATUS_COLORS.brand,
+      FAILED: STATUS_COLORS.danger, REJECTED: STATUS_COLORS.danger, CANCELLED: '#b42318', INACTIVE: STATUS_COLORS.neutral, EXPIRED: STATUS_COLORS.neutral,
+    };
+    const rows = groupTotals(filteredData, (r) => String(cfg.label(r) || 'UNKNOWN').toUpperCase()).slice(0, 8);
+    const donut = rows.map((r, i) => ({
+      label: r.label.replace(/_/g, ' ').toLowerCase().replace(/(^|\s)\w/g, (c) => c.toUpperCase()),
+      value: r.value,
+      color: TONE[r.label] || CHART_COLORS[i % CHART_COLORS.length],
+    }));
+
+    const months = lastMonths(6);
+    const counts = months.map(() => 0);
+    filteredData.forEach((r) => {
+      const idx = months.findIndex((m) => m.key === monthKey(cfg.date(r)));
+      if (idx >= 0) counts[idx] += 1;
+    });
+
+    return { title: cfg.title, donut, months, counts };
+  }, [filteredData, activeReport]);
+
   return (
     <div className="admin-reports-page space-y-6">
       <PageHeader
@@ -308,31 +351,28 @@ export const AdminReports = () => {
         }
       />
 
-      {/* 13-Report Tab Navigation Bar */}
-      <div className="bg-white p-2 rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-        <div className="flex items-center gap-1 minw-max">
-          {REPORT_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeReport === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setActiveReport(tab.id);
-                  setStatusFilter('');
-                }}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition ${
- isActive
- ? 'bg-brand text-white shadow-sm'
- : 'text-slate-600 hover-bg-muted hover-text-ink'
- }`}
-              >
-                <Icon className="icon-14 icon-14" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      {/* Report tab navigation (wraps on small screens - no sideways scrolling) */}
+      <div className="rep-tabs" role="tablist" aria-label="Report type">
+        {REPORT_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeReport === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => {
+                setActiveReport(tab.id);
+                setStatusFilter('');
+              }}
+              className={`rep-tab ${isActive ? 'is-active' : ''}`}
+            >
+              <Icon size={15} aria-hidden="true" />
+              <span>{tab.label.replace(/^\d+\.\s*/, '')}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Dynamic KPI Strip for Current Report */}
@@ -347,24 +387,44 @@ export const AdminReports = () => {
         ))}
       </div>
 
+      {/* Snapshot charts */}
+      {!currentQuery.isLoading && snapshot && (
+        <div className="dash-grid cols-1-2">
+          <ChartPanel title={snapshot.title} subtitle="Based on the records currently shown">
+            <DonutChart data={snapshot.donut} centerLabel="Records" />
+          </ChartPanel>
+          <ChartPanel title="Records over the last 6 months" subtitle="Monthly volume for the current report">
+            <TrendChart
+              labels={snapshot.months.map((m) => m.label)}
+              series={[{ name: 'Records', values: snapshot.counts, color: '#1a3f8f' }]}
+              height={230}
+              emptyMessage="No dated records in the last 6 months"
+            />
+          </ChartPanel>
+        </div>
+      )}
+
       {/* Filter and Search Bar */}
       <Card>
-        <div className="flex flex-col bar-row items-center justify-between gap-4 p-2">
-          <div className="relative w-full bar-search">
-            <Search className="absolute left-3 icon-center-y h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              placeholder={`Search in ${activeTabObj?.label.replace(/^\d+\.\s*/, '')}...`}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="form-control pl-9"
-            />
-          </div>
+        <div className="filter-bar">
+          <label className="filter-field filter-grow">
+            <span className="filter-label">Search</span>
+            <span className="filter-search">
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="text"
+                placeholder={`Search in ${activeTabObj?.label.replace(/^\d+\.\s*/, '')}...`}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="form-control"
+              />
+            </span>
+          </label>
 
-          <div className="flex flex-wrap items-center gap-3 w-full bar-auto">
-            {/* Status dropdown where applicable */}
             {['demands', 'beneficiaries', 'payments', 'products', 'orders', 'refunds'].includes(activeReport) && (
-              <select
+              <label className="filter-field">
+                <span className="filter-label">Status</span>
+                <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="form-control"
@@ -417,43 +477,36 @@ export const AdminReports = () => {
                   </>
                 )}
               </select>
+              </label>
             )}
 
-            {/* Date range filter where applicable */}
             {['demands', 'payments', 'orders', 'refunds', 'audit', 'auth'].includes(activeReport) && (
-              <div className="flex items-center gap-2">
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="form-control"
-                  title="From Date"
-                />
-                <span className="text-slate-400 text-xs">to</span>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="form-control"
-                  title="To Date"
-                />
-              </div>
+              <>
+                <label className="filter-field">
+                  <span className="filter-label">From date</span>
+                  <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="form-control" />
+                </label>
+                <label className="filter-field">
+                  <span className="filter-label">To date</span>
+                  <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="form-control" />
+                </label>
+              </>
             )}
 
             {(statusFilter || startDate || endDate || search) && (
               <button
+                type="button"
                 onClick={() => {
                   setStatusFilter('');
                   setStartDate('');
                   setEndDate('');
                   setSearch('');
                 }}
-                className="text-xs text-rose-600 hover-text-bad font-medium px-2 py-1 rounded"
+                className="filter-reset"
               >
-                Reset Filters
+                Reset filters
               </button>
             )}
-          </div>
         </div>
       </Card>
 

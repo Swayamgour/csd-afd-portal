@@ -149,9 +149,9 @@ export const orgApi = api.injectEndpoints({
     }),
 
     createOrgAccount: builder.mutation({
-      // body.role = DEPOT_OFFICIAL | URC | DEALER
+      // body.role = DEPOT_OFFICIAL | URC | DEALER | OEM
       query: (body) => ({ url: '/org-accounts', method: 'POST', body }),
-      invalidatesTags: ['Dealer', 'Depot', 'Urc', 'User', 'State', 'Dashboard'],
+      invalidatesTags: ['Dealer', 'Depot', 'Urc', 'Oem', 'User', 'State', 'Dashboard'],
     }),
 
     getOrgDealer: builder.query({

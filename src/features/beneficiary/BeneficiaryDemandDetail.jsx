@@ -111,10 +111,10 @@ export default function BeneficiaryDemandDetail() {
   // Status mapping for milestone timeline
   const timelineItems = (demand.statusHistory && demand.statusHistory.length > 0)
     ? demand.statusHistory.map((h, i) => ({
-        step: h.status?.replace(/_/g, ' '),
-        date: new Date(h.changedAt || h.at || demand.createdAt).toLocaleDateString('en-IN'),
+        step: String(h.to || h.status || '').replace(/_/g, ' '),
+        date: new Date(h.at || h.changedAt || demand.createdAt).toLocaleDateString('en-IN'),
         status: i === demand.statusHistory.length - 1 ? 'current' : 'completed',
-        note: h.comment || h.remarks || 'Status update logged',
+        note: h.note || h.comment || h.remarks || 'Status update logged',
       }))
     : [
         {
@@ -308,7 +308,7 @@ export default function BeneficiaryDemandDetail() {
             <div className="info-kv-list">
               <div className="kv-row between small py-1 border-bottom">
                 <span className="muted">Product Item:</span>
-                <span className="font-semibold">{product.name || demand.productName || 'AFD Item'}</span>
+                <span className="font-semibold">{product.name || demand.productSnapshot?.name || demand.productName || 'AFD Item'}</span>
               </div>
               <div className="kv-row between small py-1 border-bottom">
                 <span className="muted">AFD Category:</span>
@@ -322,27 +322,48 @@ export default function BeneficiaryDemandDetail() {
                 <span className="muted">Selected Colour:</span>
                 <span>{demand.selectedColor || 'Standard'}</span>
               </div>
-              <div className="kv-row between small py-1">
+              <div className="kv-row between small py-1 border-bottom">
                 <span className="muted">SKU / Index:</span>
-                <span className="font-mono">{product.sku || 'N/A'}</span>
+                <span className="font-mono">{product.sku || demand.productSnapshot?.sku || 'N/A'}</span>
               </div>
+              {demand.supplyOrderNo && (
+                <div className="kv-row between small py-1">
+                  <span className="muted">Supply Order No:</span>
+                  <span className="font-mono font-bold text-brand">{demand.supplyOrderNo}</span>
+                </div>
+              )}
             </div>
           </Card>
 
           <Card title="Price & Financial Breakdown">
             <div className="info-kv-list">
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Base Concession Price:</span>
-                <span>₹ {(demand.basePrice || 0).toLocaleString('en-IN')}</span>
+                <span className="muted">Unit / Concession Price:</span>
+                <span>₹ {Number(demand.unitPrice ?? demand.basePrice ?? demand.productSnapshot?.price ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
-              <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Applicable Tax & Levies:</span>
-                <span>₹ {(demand.taxAmount || 0).toLocaleString('en-IN')}</span>
-              </div>
+              {demand.priceBreakup ? (
+                <>
+                  <div className="kv-row between small py-1 border-bottom">
+                    <span className="muted">GST ({demand.priceBreakup.gstPercent ?? 0}%):</span>
+                    <span>
+                      CGST ₹ {Number(demand.priceBreakup.cgst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} + SGST ₹ {Number(demand.priceBreakup.sgst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="kv-row between small py-1 border-bottom">
+                    <span className="muted">Incidental ({demand.priceBreakup.incidentalPercent ?? 0}%):</span>
+                    <span>₹ {Number(demand.priceBreakup.incidental || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  </div>
+                </>
+              ) : (
+                <div className="kv-row between small py-1 border-bottom">
+                  <span className="muted">Applicable Tax & Levies:</span>
+                  <span>₹ {Number(demand.taxAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                </div>
+              )}
               <div className="kv-row between small py-1 border-bottom">
                 <span className="muted">Total Sanction Amount:</span>
                 <span className="h4 text-brand mb-0">
-                  ₹ {(demand.totalPrice || demand.netPayable || 0).toLocaleString('en-IN')}
+                  ₹ {Number(demand.totalAmount ?? demand.totalPrice ?? demand.netPayable ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
               {demand.loan?.isLoan && (
@@ -350,13 +371,13 @@ export default function BeneficiaryDemandDetail() {
                   <div className="kv-row between small py-1 border-bottom">
                     <span className="muted">Bank Loan Component:</span>
                     <span className="font-semibold text-blue-800">
-                      ₹ {(demand.loan.loanAmount || 0).toLocaleString('en-IN')} ({demand.loan.bankName || 'Bank'})
+                      ₹ {Number(demand.loan.loanAmount || 0).toLocaleString('en-IN')} ({demand.loan.bankName || 'Bank'})
                     </span>
                   </div>
                   <div className="kv-row between small py-1 border-bottom">
                     <span className="muted">Net Self-Transfer:</span>
                     <span className="font-semibold text-slate-800">
-                      ₹ {((demand.totalPrice || 0) - (demand.loan.loanAmount || 0)).toLocaleString('en-IN')}
+                      ₹ {Number((demand.totalAmount ?? demand.totalPrice ?? 0) - (demand.loan.loanAmount || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                 </>

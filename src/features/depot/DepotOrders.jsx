@@ -27,8 +27,12 @@ export default function DepotOrders() {
       accessor: 'beneficiaryId',
       render: (row) => (
         <div>
-          <span className="font-semibold block">{row.beneficiaryId?.fullName || 'Applicant'}</span>
-          <span className="micro muted">{row.beneficiaryId?.serviceNumber || ''}</span>
+          <span className="font-semibold block">
+            {row.beneficiaryId?.name || row.beneficiaryId?.fullName || row.userId?.name || 'Applicant'}
+          </span>
+          <span className="micro muted font-mono">
+            {row.beneficiaryId?.cardId || row.beneficiaryId?.serviceNumber || ''}
+          </span>
         </div>
       ),
     },

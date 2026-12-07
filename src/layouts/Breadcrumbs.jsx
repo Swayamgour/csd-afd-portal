@@ -64,7 +64,8 @@ export default function Breadcrumbs({ customItems }) {
         </li>
         {segments.slice(1).map((seg, idx) => {
           const isLast = idx === segments.length - 2;
-          const formatted = seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+          const looksLikeId = /^[a-f0-9]{24}$/i.test(seg) || /^[0-9a-f-]{32,36}$/i.test(seg) || /^\d{5,}$/.test(seg);
+          const formatted = looksLikeId ? 'Details' : seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
           return (
             <React.Fragment key={idx}>
               <li aria-hidden="true" className="bc-separator">

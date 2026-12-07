@@ -45,8 +45,12 @@ export default function DealerOrders() {
       accessor: 'beneficiaryId',
       render: (r) => (
         <div>
-          <span className="font-semibold block">{r.beneficiaryName || r.userId?.name || 'CSD Beneficiary'}</span>
-          <span className="micro muted">{r.serviceNumber || 'Defence Personnel'}</span>
+          <span className="font-semibold block">
+            {r.beneficiaryId?.name || r.beneficiaryId?.fullName || r.beneficiaryName || r.userId?.name || 'CSD Beneficiary'}
+          </span>
+          <span className="micro muted font-mono">
+            {r.beneficiaryId?.cardId || r.beneficiaryId?.serviceNumber || r.serviceNumber || 'Defence Personnel'}
+          </span>
         </div>
       )
     },

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Warehouse, CheckCircle2, Plus, Edit2, Eye, RefreshCw, Search, X } from 'lucide-react';
+import { Warehouse, CheckCircle2, Plus, Edit2, Eye, RefreshCw, Search } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import DataTable from '../../components/common/DataTable.jsx';
@@ -17,7 +17,6 @@ export default function CsdUrcs() {
   const [updateUrc] = useUpdateUrcMutation();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedUrcForView, setSelectedUrcForView] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
 
   const showToast = (msg) => {
@@ -49,11 +48,16 @@ export default function CsdUrcs() {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase().trim();
     const depotName = u.depotId?.name || '';
+    const depotCode = u.depotId?.code || '';
+    const officerName = u.person || u.userId?.name || '';
     return (
       (u.name || '').toLowerCase().includes(q) ||
       (u.code || '').toLowerCase().includes(q) ||
       (u.city || '').toLowerCase().includes(q) ||
-      depotName.toLowerCase().includes(q)
+      (u.state || '').toLowerCase().includes(q) ||
+      depotName.toLowerCase().includes(q) ||
+      depotCode.toLowerCase().includes(q) ||
+      officerName.toLowerCase().includes(q)
     );
   });
 
@@ -67,6 +71,7 @@ export default function CsdUrcs() {
           <span className="csd-subtext-muted">
             <Warehouse size={12} color="#0d9488" />
             Parent Depot: <strong>{row.depotId?.name || 'Attached Depot'}</strong>
+            {row.depotId?.code ? ` (${row.depotId.code})` : ''}
           </span>
         </div>
       ),
@@ -85,8 +90,8 @@ export default function CsdUrcs() {
       accessor: 'city',
       render: (row) => (
         <div>
-          <span className="csd-loc-primary">{row.city || '—'}</span>
-          <span className="csd-loc-secondary">{row.state || ''}</span>
+          <span className="csd-loc-primary">{row.city || row.depotId?.city || '—'}</span>
+          <span className="csd-loc-secondary">{row.state || row.depotId?.state || ''}</span>
         </div>
       ),
     },
@@ -95,8 +100,8 @@ export default function CsdUrcs() {
       accessor: 'person',
       render: (row) => (
         <div>
-          <span className="csd-contact-name">{row.person || 'Canteen Officer'}</span>
-          <span className="csd-contact-phone">{row.phone || ''}</span>
+          <span className="csd-contact-name">{row.person || row.userId?.name || '—'}</span>
+          <span className="csd-contact-phone">{row.phone || row.userId?.mobile || row.email || row.userId?.email || ''}</span>
         </div>
       ),
     },
@@ -116,7 +121,7 @@ export default function CsdUrcs() {
         <div className="csd-action-row">
           <button
             type="button"
-            onClick={() => setSelectedUrcForView(row)}
+            onClick={() => navigate(`/csd/urcs/${row._id || row.id}`)}
             className="csd-btn-action-view"
             title="Inspect URC"
           >
@@ -194,76 +199,6 @@ export default function CsdUrcs() {
 
 
 
-      {/* URC DETAILS INSPECTION INLINE CARD */}
-      {selectedUrcForView && (
-        <Card className="mb-3 border-accent">
-          <div className="card-header between mb-2">
-            <div>
-              <h3 className="card-title">URC Station Profile: {selectedUrcForView.name}</h3>
-              <p className="micro muted">Reviewing URC base details and parent supply depot attachment</p>
-            </div>
-            <Button variant="ghost" size="sm" icon={X} onClick={() => setSelectedUrcForView(null)}>
-              Close
-            </Button>
-          </div>
-          <div className="director-modal-form">
-            <div className="csd-card-preview-box">
-              <div className="csd-card-preview-header">
-                <h3 className="csd-card-preview-title">{selectedUrcForView.name}</h3>
-                <span className={selectedUrcForView.active ? 'csd-badge-active' : 'csd-badge-inactive'}>
-                  {selectedUrcForView.active ? 'ACTIVE' : 'INACTIVE'}
-                </span>
-              </div>
-              <div className="csd-subtext-muted">
-                <span>Code: <strong>{selectedUrcForView.code}</strong></span>
-                <span>Parent Depot: <strong>{selectedUrcForView.depotId?.name || 'Attached Depot'}</strong></span>
-              </div>
-            </div>
-
-            <div className="csd-preview-grid-2">
-              <div>
-                <span className="csd-preview-field-label">Officer-in-Charge</span>
-                <div className="csd-preview-field-value">{selectedUrcForView.person || '—'}</div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Phone</span>
-                <div className="csd-preview-field-value">{selectedUrcForView.phone || '—'}</div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Email</span>
-                <div className="csd-preview-field-value">{selectedUrcForView.email || '—'}</div>
-              </div>
-              <div>
-                <span className="csd-preview-field-label">Station Location</span>
-                <div className="csd-preview-field-value">{selectedUrcForView.city ? `${selectedUrcForView.city}, ${selectedUrcForView.state || ''}` : '—'}</div>
-              </div>
-            </div>
-
-            {selectedUrcForView.address && (
-              <div>
-                <span className="csd-preview-field-label">Address</span>
-                <div className="csd-preview-field-value">{selectedUrcForView.address}</div>
-              </div>
-            )}
-
-            <div className="row gap-1 justify-end mt-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  const target = selectedUrcForView;
-                  setSelectedUrcForView(null);
-                  navigate(`/csd/urcs/${target._id || target.id}/edit`);
-                }}
-              >
-                <Edit2 size={13} className="mr-xs" /> Edit URC
-              </Button>
-              <Button variant="primary" onClick={() => setSelectedUrcForView(null)}>
-                Close Dossier
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

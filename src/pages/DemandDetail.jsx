@@ -138,7 +138,8 @@ export default function DemandDetail() {
             </span>
           </div>
           <div className="csd-form-helper-text mt-xs">
-            Date of Booking: <strong>{new Date(demand.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</strong> • Beneficiary: <strong>{beneficiary.fullName || beneficiary.name || 'Verified Beneficiary'}</strong>
+            Date of Booking: <strong>{new Date(demand.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</strong> • Beneficiary: <strong>{beneficiary.name || beneficiary.fullName || 'Verified Beneficiary'}</strong>
+            {demand.supplyOrderNo ? <> • Supply Order: <strong className="font-mono">{demand.supplyOrderNo}</strong></> : null}
           </div>
         </div>
 
@@ -335,19 +336,19 @@ export default function DemandDetail() {
           <div className="beneficiary-read-only-grid">
             <div className="beneficiary-field-box beneficiary-field-full">
               <div className="beneficiary-field-label">Beneficiary Full Name</div>
-              <div className="beneficiary-field-value">{beneficiary.fullName || beneficiary.name || 'CSD Beneficiary'}</div>
+              <div className="beneficiary-field-value">{beneficiary.name || beneficiary.fullName || 'CSD Beneficiary'}</div>
             </div>
             <div className="beneficiary-field-box">
-              <div className="beneficiary-field-label">Service Number</div>
-              <div className="beneficiary-field-value">{beneficiary.serviceNumber || 'N/A'}</div>
+              <div className="beneficiary-field-label">Canteen Card ID / Service No</div>
+              <div className="beneficiary-field-value">{beneficiary.cardId || beneficiary.serviceNumber || 'N/A'}</div>
             </div>
             <div className="beneficiary-field-box">
-              <div className="beneficiary-field-label">Rank / Designation</div>
-              <div className="beneficiary-field-value">{beneficiary.rank || 'N/A'}</div>
+              <div className="beneficiary-field-label">Service / Organization</div>
+              <div className="beneficiary-field-value">{beneficiary.organization || beneficiary.rank || beneficiary.employmentStatus || 'N/A'}</div>
             </div>
             <div className="beneficiary-field-box">
               <div className="beneficiary-field-label">Pay Level</div>
-              <div className="beneficiary-field-value">{beneficiary.payLevel || 'Standard'}</div>
+              <div className="beneficiary-field-value">{demand.payLevel || beneficiary.payLevel || 'Standard'}</div>
             </div>
             <div className="beneficiary-field-box">
               <div className="beneficiary-field-label">Entitlement Category</div>
@@ -420,23 +421,35 @@ export default function DemandDetail() {
             <tbody>
               <tr>
                 <td>Unit Base / CSD Basic Price</td>
-                <td>₹ {Number(demand.unitPrice || snapshot.price || 0).toLocaleString('en-IN')}</td>
+                <td>₹ {Number(demand.unitPrice || snapshot.price || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
               </tr>
+              {demand.priceBreakup && (
+                <>
+                  <tr>
+                    <td>CGST + SGST ({demand.priceBreakup.gstPercent ?? 0}%)</td>
+                    <td>₹ {Number((demand.priceBreakup.cgst || 0) + (demand.priceBreakup.sgst || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                  </tr>
+                  <tr>
+                    <td>Incidental ({demand.priceBreakup.incidentalPercent ?? 0}%)</td>
+                    <td>₹ {Number(demand.priceBreakup.incidental || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                  </tr>
+                </>
+              )}
               {demand.taxAmount > 0 && (
                 <tr>
                   <td>Concessional Taxes & Statutory Cess</td>
-                  <td>₹ {Number(demand.taxAmount).toLocaleString('en-IN')}</td>
+                  <td>₹ {Number(demand.taxAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 </tr>
               )}
               {demand.loan?.isLoan && (
                 <tr className="text-brand">
                   <td>Sanctioned Bank Loan Component</td>
-                  <td>₹ {Number(demand.loan.loanAmount || 0).toLocaleString('en-IN')} ({demand.loan.bankName || 'Bank'})</td>
+                  <td>₹ {Number(demand.loan.loanAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({demand.loan.bankName || 'Bank'})</td>
                 </tr>
               )}
               <tr className="demand-summary-net-row">
                 <td>Total Net Demand Amount</td>
-                <td className="demand-summary-net-price">₹ {netAmount.toLocaleString('en-IN')}</td>
+                <td className="demand-summary-net-price">₹ {Number(netAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
               </tr>
             </tbody>
           </table>

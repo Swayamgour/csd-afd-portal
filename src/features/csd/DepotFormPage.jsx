@@ -54,6 +54,7 @@ export default function DepotFormPage() {
     phone: '',
     address: '',
     city: '',
+    pincode: '',
     active: true,
   });
   const [link, setLink] = useState(emptyOrgLink());
@@ -70,11 +71,12 @@ export default function DepotFormPage() {
       phone: depot.phone || depot.contact?.phone || '',
       address: depot.address || depot.contact?.address || '',
       city: depot.city || '',
+      pincode: depot.pincode || '',
       active: depot.active ?? true,
     });
     setLink((prev) => ({
       ...prev,
-      state: normState(depot.state),
+      state: normState(depot.state || depot.priceZoneId?.state || (Array.isArray(depot.states) ? depot.states[0] : '')),
       priceZoneId: depot.priceZoneId?._id || depot.priceZoneId?.id || depot.priceZoneId || '',
       urcIds: (depot.urcIds || []).map((u) => String(u?._id || u?.id || u)),
     }));
@@ -86,19 +88,22 @@ export default function DepotFormPage() {
     e.preventDefault();
     setErrorMsg('');
 
+    const pincode = formData.pincode.trim();
     if (!formData.name.trim()) return setErrorMsg('Depot Name is required.');
     if (!formData.code.trim()) return setErrorMsg('Depot Code is required.');
+    if (pincode && !/^\d{6}$/.test(pincode)) return setErrorMsg('Pincode must be 6 digits.');
     const linkErr = validateOrgLink(ROLE, link);
     if (linkErr) return setErrorMsg(linkErr);
 
     const base = {
       name: formData.name.trim(),
       code: formData.code.trim().toUpperCase(),
-      person: formData.person.trim() || undefined,
-      email: formData.email.trim() || undefined,
-      phone: formData.phone.trim() || undefined,
-      address: formData.address.trim() || undefined,
-      city: formData.city.trim() || undefined,
+      person: formData.person.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      address: formData.address.trim(),
+      city: formData.city.trim(),
+      pincode,
       active: formData.active,
     };
 
@@ -107,8 +112,15 @@ export default function DepotFormPage() {
         // single price zone in the state -> pick it automatically
         const zones = meta?.states?.find((s) => s.state === normState(link.state))?.priceZones || [];
         const priceZoneId = link.priceZoneId || (zones.length === 1 ? zones[0]._id : undefined);
-        await updateDepot({ id, ...base, state: link.state, urcIds: link.urcIds || [], ...(priceZoneId ? { priceZoneId } : {}) }).unwrap();
-        navigate('/csd/depots', { state: { toast: `✓ Depot "${base.name}" updated successfully.` } });
+        await updateDepot({
+          id,
+          ...base,
+          state: link.state,
+          states: link.state ? [normState(link.state)] : [],
+          urcIds: link.urcIds || [],
+          ...(priceZoneId ? { priceZoneId } : {}),
+        }).unwrap();
+        navigate(`/csd/depots/${id}`, { state: { toast: `✓ Depot "${base.name}" updated successfully.` } });
         return;
       }
 
@@ -118,6 +130,8 @@ export default function DepotFormPage() {
       await createOrgAccount({
         role: ROLE,
         ...base,
+        email: base.email || undefined,
+        phone: base.phone || undefined,
         username: login.username.trim(),
         password: login.password,
         ...orgLinkPayload(ROLE, link),
@@ -221,10 +235,20 @@ export default function DepotFormPage() {
               <MapPin size={18} className="text-brand" /> Address
             </h3>
           </div>
-          <div className="grid-2-col gap-3">
+          <div className="grid-3-col gap-3">
             <div>
               <label className="form-label">City</label>
               <input className="form-control" value={formData.city} onChange={(e) => set({ city: e.target.value })} />
+            </div>
+            <div>
+              <label className="form-label">Pincode</label>
+              <input
+                className="form-control font-mono"
+                maxLength={6}
+                placeholder="6-digit pincode"
+                value={formData.pincode}
+                onChange={(e) => set({ pincode: e.target.value.replace(/\D/g, '') })}
+              />
             </div>
             <div>
               <label className="form-label">Address</label>
