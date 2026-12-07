@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { ShoppingCart, Check, ChevronRight, ShieldCheck, BadgePercent, Fuel, Gauge, Zap, Cog, Package, Armchair, Disc3, CircleDollarSign, Cpu, BadgeCheck, ArrowRight, Lock } from "lucide-react";
 
-import ProductCard from "../components/ProductCard.jsx";
+import ProductCard, { getProductImgSrc } from "../components/ProductCard.jsx";
 import { EmptyState, UnavailableState } from "../components/common/States.jsx";
 import { useStore } from "../context/Store.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -26,12 +26,13 @@ const val = (v) =>
 function useGallery(p, colorImages) {
   const [imgs, setImgs] = useState([]);
   // selected colour's own photos win; no photos for that colour => product gallery
+  const pKey = (p?.images || []).join("|");
   const key = (colorImages || []).join("|");
   useEffect(() => {
     if (!p) return;
     let live = true;
     const list = colorImages?.length ? colorImages : p.images || [];
-    const cands = [...new Set(list.filter(Boolean))];
+    const cands = [...new Set(list.map(getProductImgSrc).filter(Boolean))];
     setImgs(cands.length ? [cands[0]] : []);
     cands.slice(1).forEach((src) => {
       const i = new Image();
@@ -42,7 +43,7 @@ function useGallery(p, colorImages) {
     return () => {
       live = false;
     };
-  }, [p, key]);
+  }, [p?.id, pKey, key]);
   return imgs;
 }
 
@@ -233,12 +234,18 @@ export default function ProductDetails() {
     const catCode =
       prod.categoryId?.code?.toLowerCase() ||
       (prod.afdType === "AFD_II" ? "white-goods" : "car");
-    // colours: [{name, hex, price}] (new) | ["Red", ...] | attributes.colors "Red, Blue" (legacy)
-    const colorObjs = Array.isArray(prod.colors) && prod.colors.length
+    // colours: [{name, hex, price, images}] (new) | ["Red", ...] | attributes.colors "Red, Blue" (legacy)
+    const rawColorObjs = Array.isArray(prod.colors) && prod.colors.length
       ? prod.colors.map((c) => (typeof c === "string" ? { name: c } : c)).filter((c) => c?.name)
       : prod.attributes?.colors
         ? String(prod.attributes.colors).split(",").map((c) => ({ name: c.trim() })).filter((c) => c.name)
         : [];
+    const colorObjs = rawColorObjs.map((c) => ({
+      ...c,
+      images: Array.isArray(c.images)
+        ? [...new Set(c.images.map(getProductImgSrc).filter(Boolean))]
+        : [],
+    }));
     const colorsList = colorObjs.map((c) => c.name);
 
     // Feature groups only if the server sends them: ["a","b"] or [{ group, items }]
@@ -253,6 +260,15 @@ export default function ProductDetails() {
 
     const price = Number(prod.priceToCustomer || prod.price || 0) || null;
     const mrp = null;
+
+    const rawProductImages = Array.isArray(prod.images) && prod.images.length
+      ? prod.images.filter(Boolean)
+      : prod.imageUrl
+        ? [prod.imageUrl]
+        : prod.image
+          ? [prod.image]
+          : [];
+    const resolvedProductImages = [...new Set(rawProductImages.map(getProductImgSrc).filter(Boolean))];
 
     return {
       ...prod,
@@ -276,12 +292,8 @@ export default function ProductDetails() {
       priceToCustomer: price,
       dealerRefName: prod.dealerRefName || "",
       priceListRef: prod.priceListRef || "",
-      image: prod.images?.[0] || prod.image || "",
-      images: prod.images?.length
-        ? prod.images
-        : prod.image
-          ? [prod.image]
-          : [],
+      image: resolvedProductImages[0] || getProductImgSrc(prod.imageUrl || prod.image) || "",
+      images: resolvedProductImages,
       colors: colorsList,
       colorObjs,
       featureGroups,
@@ -430,10 +442,10 @@ export default function ProductDetails() {
     return null;
   }, [currentDepot, availableStates, selectedState]);
 
-  const colorImages = useMemo(
-    () => (p?.colorObjs || []).find((c) => c.name === color)?.images || [],
-    [p, color],
-  );
+  const colorImages = useMemo(() => {
+    const target = (color || "").trim().toLowerCase();
+    return (p?.colorObjs || []).find((c) => (c.name || "").trim().toLowerCase() === target)?.images || [];
+  }, [p, color]);
   const imgs = useGallery(p, colorImages);
 
   useEffect(() => {
@@ -478,7 +490,7 @@ export default function ProductDetails() {
     appl = p.category === "white-goods";
   const w = wish.includes(p.id),
     c = cmp.includes(p.id);
-  const gallery = imgs.length ? imgs : [p.image];
+  const gallery = imgs.length ? imgs : (p.image ? [p.image] : []);
 
   const highlights = (
     car

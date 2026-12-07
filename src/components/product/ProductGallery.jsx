@@ -1,9 +1,10 @@
 import React from 'react';
 import { Heart } from 'lucide-react';
+import { placeholder } from '../../data/art.js';
 
 export function ProductGallery({
   p,
-  gallery,
+  gallery = [],
   main,
   setMain,
   zoom,
@@ -14,6 +15,7 @@ export function ProductGallery({
   w,
   toggleWish,
 }) {
+  const activeSrc = gallery[Math.min(main, Math.max(0, gallery.length - 1))] || '';
   return (
     <div className="gallery">
       <div
@@ -29,8 +31,9 @@ export function ProductGallery({
         onMouseLeave={() => setZoom(false)}
       >
         <img
+          key={activeSrc || p?.id || 'empty'}
           className="main-img"
-          src={gallery[Math.min(main, gallery.length - 1)]}
+          src={activeSrc || placeholder(p?.name)}
           alt={`${p?.name} view ${main + 1}`}
           onError={(e) => onImgError?.(e, p?.name)}
         />
