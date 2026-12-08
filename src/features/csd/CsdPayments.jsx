@@ -8,14 +8,16 @@ import DataTable from '../../components/common/DataTable.jsx';
 import Badge from '../../components/common/Badge.jsx';
 import Button from '../../components/common/Button.jsx';
 import { formatCurrency, formatDate } from '../../utils/formatters.js';
-import { useGetPaymentsQuery, useVerifyPaymentMutation } from '../../redux/api/paymentApi.js';
+import { gatewayLabel } from '../../utils/gatewayCheckout.js';
+import { getErrorMessage } from '../../utils/apiError.js';
+import { useGetPaymentsQuery, useReverifyGatewayPaymentMutation } from '../../redux/api/paymentApi.js';
 import Loader from '../../components/common/Loader.jsx';
 
 export default function CsdPayments() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const navigate = useNavigate();
-  const [toast, setToast] = useState('');
+  const [notice, setNotice] = useState({ type: '', text: '' });
 
   const queryParams = useMemo(() => {
     const p = {};
@@ -25,7 +27,7 @@ export default function CsdPayments() {
   }, [statusFilter, searchTerm]);
 
   const { data: paymentsData, isLoading, isFetching, refetch } = useGetPaymentsQuery(queryParams);
-  const [verifyPayment, { isLoading: isVerifying }] = useVerifyPaymentMutation();
+  const [reverifyPayment, { isLoading: isVerifying }] = useReverifyGatewayPaymentMutation();
 
   const payments = useMemo(() => {
     return paymentsData?.items || (Array.isArray(paymentsData) ? paymentsData : []);
@@ -47,17 +49,22 @@ export default function CsdPayments() {
     ];
   }, [payments]);
 
+  const showNotice = (type, text) => {
+    setNotice({ type, text });
+    setTimeout(() => setNotice({ type: '', text: '' }), 6000);
+  };
+
   const handleVerify = async (payment) => {
     try {
-      await verifyPayment({
-        paymentId: payment._id || payment.id,
-        demandId: payment.demandId?._id || payment.demandId,
-        gatewayPaymentId: payment.gatewayPaymentId || payment.utr || 'VERIFIED_TREASURY_' + Date.now(),
-      }).unwrap();
-      setToast(`Transaction ${payment.paymentNo || payment._id} verified and reconciled against Treasury.`);
-      setTimeout(() => setToast(''), 5000);
+      const out = await reverifyPayment(payment._id || payment.id).unwrap();
+      if (out?.verifyUnavailable || out?.result === 'VERIFY_UNAVAILABLE') {
+        showNotice('error', `Gateway status verification unavailable right now for ${payment.paymentNo || payment._id}. Check gateway query configuration or retry later.`);
+      } else {
+        showNotice('success', `Transaction ${payment.paymentNo || payment._id} verified with gateway (${out?.status || 'UPDATED'}).`);
+      }
+      refetch();
     } catch (err) {
-      alert(err?.data?.message || err.message || 'Failed to verify transaction');
+      showNotice('error', getErrorMessage(err, 'Failed to verify gateway transaction.'));
     }
   };
 
@@ -100,29 +107,34 @@ export default function CsdPayments() {
       ),
     },
     {
-      header: 'Channel & UTR',
+      header: 'Channel & Gateway Ref',
       accessor: 'method',
       render: (row) => (
         <div>
           <span className="badge-pill badge-outline badge-sm uppercase text-tiny font-mono">
-            {row.method || row.provider || 'ONLINE'}
+            {row.provider ? gatewayLabel(row.provider) : row.method || 'ONLINE'}
           </span>
           <div className="text-tiny font-mono text-slate-500 mt-hair">
-            {row.transferDetails?.self?.utrNumber || row.utr || row.gatewayTxnId || 'Direct Treasury'}
+            {row.transferDetails?.self?.utrNumber || row.gatewayTxnId || row.gatewayOrderId || 'Direct Treasury'}
           </div>
+          {row.gatewayOrderId && row.gatewayTxnId && (
+            <div className="text-tiny font-mono text-slate-400">
+              Ord: {row.gatewayOrderId}
+            </div>
+          )}
         </div>
       ),
     },
     {
       header: 'Transaction Date',
       accessor: 'createdAt',
-      render: (row) => <span className="text-xs text-muted font-mono">{formatDate(row.createdAt)}</span>,
+      render: (row) => <span className="text-xs text-muted font-mono">{formatDate(row.paidAt || row.createdAt)}</span>,
     },
     {
       header: 'Status',
       accessor: 'status',
       render: (row) => (
-        <Badge variant={row.status === 'SUCCESS' || row.status === 'VERIFIED' ? 'success' : row.status === 'FAILED' ? 'danger' : 'warning'}>
+        <Badge variant={row.status === 'SUCCESS' || row.status === 'VERIFIED' ? 'success' : row.status === 'FAILED' ? 'danger' : row.status === 'REFUNDED' || row.status === 'PARTIALLY_REFUNDED' ? 'info' : 'warning'}>
           {row.status}
         </Badge>
       ),
@@ -140,21 +152,25 @@ export default function CsdPayments() {
           >
             <Eye size={13} /> View
           </button>
-          {row.status !== 'SUCCESS' && row.status !== 'VERIFIED' ? (
+          {['SUCCESS', 'VERIFIED'].includes(row.status) ? (
+            <span className="csd-badge-active" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+              <CheckCircle2 size={13} /> Reconciled
+            </span>
+          ) : ['REFUNDED', 'PARTIALLY_REFUNDED'].includes(row.status) ? (
+            <span className="text-tiny text-slate-600 font-medium">{row.status.replace('_', ' ')}</span>
+          ) : ['SBIEPAY', 'NDML'].includes(String(row.provider || '').toUpperCase()) ? (
             <button
               type="button"
               className="csd-btn-action-edit"
               onClick={() => handleVerify(row)}
               disabled={isVerifying}
-              title="Verify & Reconcile against Treasury"
+              title="Verify & Reconcile against Gateway"
             >
               {isVerifying ? <Loader variant="inline" size="sm" /> : <RotateCcw size={13} />}
               <span>Verify & Reconcile</span>
             </button>
           ) : (
-            <span className="csd-badge-active" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-              <CheckCircle2 size={13} /> Reconciled
-            </span>
+            <span className="text-tiny text-muted font-medium">Awaiting Depot</span>
           )}
         </div>
       ),
@@ -184,10 +200,17 @@ export default function CsdPayments() {
         }
       />
 
-      {toast && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-          <span>{toast}</span>
+      {notice.text && (
+        <div
+          className={`p-3 rounded-lg text-xs flex items-center gap-2 border ${
+            notice.type === 'error'
+              ? 'bg-red-50 border-red-200 text-red-800'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          }`}
+          role="alert"
+        >
+          <CheckCircle2 className={`w-4 h-4 flex-shrink-0 ${notice.type === 'error' ? 'text-red-600' : 'text-emerald-600'}`} />
+          <span>{notice.text}</span>
         </div>
       )}
 
@@ -228,6 +251,7 @@ export default function CsdPayments() {
               <option value="INITIATED">Initiated</option>
               <option value="PENDING">Pending</option>
               <option value="FAILED">Failed</option>
+              <option value="REFUNDED">Refunded</option>
             </select>
 
             {(statusFilter || searchTerm) && (

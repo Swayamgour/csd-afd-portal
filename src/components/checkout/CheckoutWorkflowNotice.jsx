@@ -153,8 +153,8 @@ export function CheckoutWorkflowNotice({
             )}
 
             <div className="checkout-gateway-box">
-              <strong>Pay Gov Payment Gateway</strong>
-              <div className="small muted">Pay by Razorpay - Cards, Netbanking, Wallet &amp; UPI</div>
+              <strong>NSDL SurePay (NDML) / SBIePay Payment Gateway</strong>
+              <div className="small muted">Pay securely online via Cards, Netbanking &amp; UPI after depot approval.</div>
               <div className="small muted">The payment link is enabled after the depot approves your demand.</div>
             </div>
           </div>

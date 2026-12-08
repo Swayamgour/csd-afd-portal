@@ -33,7 +33,8 @@ import { STATUS_LABELS, paymentMethodLabel, upper } from '../../utils/demandStat
 import { useAuth } from '../../context/AuthContext.jsx';
 import { ROLES, ROLE_LABELS } from '../../permissions/roles.js';
 import { useGetDemandByIdQuery, useGetOrderByIdQuery } from '../../redux/api/demandApi.js';
-import { useGetPaymentByIdQuery, useVerifyPaymentMutation } from '../../redux/api/paymentApi.js';
+import { useGetPaymentByIdQuery, useReverifyGatewayPaymentMutation, useCompleteRefundMutation } from '../../redux/api/paymentApi.js';
+import { getErrorMessage } from '../../utils/apiError.js';
 import {
   useGetTicketByIdQuery,
   useUpdateTicketStatusMutation,
@@ -483,8 +484,10 @@ export function CsdBeneficiaryDetail() {
 export function CsdPaymentDetail() {
   const { id } = useParams();
   const { data: raw, isLoading, isError, refetch } = useGetPaymentByIdQuery(id);
-  const [verifyPayment, { isLoading: isVerifying }] = useVerifyPaymentMutation();
-  const [toast, setToast] = useState('');
+  const [reverifyPayment, { isLoading: isVerifying }] = useReverifyGatewayPaymentMutation();
+  const [completeRefund, { isLoading: isCompletingRefund }] = useCompleteRefundMutation();
+  const [notice, setNotice] = useState({ tone: 'ok', text: '' });
+  const [refundRefs, setRefundRefs] = useState({});
   const p = unwrap(raw) || {};
 
   const rawDemandId = typeof p.demandId === 'string' ? p.demandId : p.demandId?._id || '';
@@ -505,6 +508,7 @@ export function CsdPaymentDetail() {
     {};
 
   const done = p.status === 'SUCCESS' || p.status === 'VERIFIED';
+  const isRedirectGateway = ['SBIEPAY', 'NDML'].includes(String(p.provider || '').toUpperCase());
   const selfTx = p.transferDetails?.self || null;
   const loanTx = p.transferDetails?.loan || null;
   const receiptUrl = p.transferDetails?.receiptUrl || '';
@@ -514,15 +518,30 @@ export function CsdPaymentDetail() {
 
   const handleVerify = async () => {
     try {
-      await verifyPayment({
-        paymentId: p._id || p.id,
-        demandId: rawDemandId || undefined,
-        gatewayPaymentId: p.gatewayPaymentId || utrRef || `VERIFIED_TREASURY_${Date.now()}`,
-      }).unwrap();
-      setToast('Transaction verified and reconciled against Treasury.');
+      const out = await reverifyPayment(p._id || p.id).unwrap();
+      if (out?.verifyUnavailable || out?.result === 'VERIFY_UNAVAILABLE') {
+        setNotice({ tone: 'bad', text: 'Gateway status query is unavailable right now. Payment was not marked settled.' });
+      } else {
+        setNotice({ tone: 'ok', text: `Gateway verification completed (${out?.status || 'UPDATED'}).` });
+      }
       refetch();
     } catch (err) {
-      alert(err?.data?.message || err.message || 'Failed to verify transaction');
+      setNotice({ tone: 'bad', text: getErrorMessage(err, 'Failed to verify gateway transaction.') });
+    }
+  };
+
+  const handleCompleteRefund = async (refundId, status) => {
+    const ref = (refundRefs[refundId] || '').trim();
+    if (status === 'SUCCESS' && ref.length < 3) {
+      setNotice({ tone: 'bad', text: 'Enter the external gateway/bank refund reference before marking refund complete.' });
+      return;
+    }
+    try {
+      await completeRefund({ refundId, status, ...(ref ? { gatewayRefundId: ref } : {}) }).unwrap();
+      setNotice({ tone: 'ok', text: status === 'SUCCESS' ? 'Refund marked as completed.' : 'Refund marked as failed.' });
+      refetch();
+    } catch (err) {
+      setNotice({ tone: 'bad', text: getErrorMessage(err, 'Could not update refund status.') });
     }
   };
 
@@ -535,7 +554,7 @@ export function CsdPaymentDetail() {
       backLabel="Back to Payments"
       status={<Badge variant={done ? 'success' : p.status === 'FAILED' ? 'danger' : 'warning'}>{p.status || '—'}</Badge>}
       actions={
-        !done && (
+        !done && isRedirectGateway && (
           <Button variant="primary" icon={RotateCcw} loading={isVerifying} onClick={handleVerify}>
             Reconcile Now
           </Button>
@@ -551,7 +570,7 @@ export function CsdPaymentDetail() {
         { label: 'Reconciliation', value: done ? 'Fully Reconciled' : 'Pending Clearance', tone: done ? 'ok' : 'warn' },
       ]}
     >
-      {toast && <DetailNote tone="ok">{toast}</DetailNote>}
+      {notice.text && <DetailNote tone={notice.tone}>{notice.text}</DetailNote>}
       <DetailColumns
         main={
           <>
@@ -640,11 +659,34 @@ export function CsdPaymentDetail() {
               <DetailSection title={`Refunds (${refunds.length})`} icon={RotateCcw}>
                 <div className="dp-doc-list">
                   {refunds.map((r, idx) => (
-                    <div key={r._id || idx} className="dp-doc" style={{ justifyContent: 'space-between' }}>
+                    <div key={r._id || idx} className="dp-doc" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                       <span>
                         <strong>{r.refundNo || 'Refund'}</strong> · {formatCurrency(r.amount, 2)} · {r.reason || ''}
+                        {r.gatewayRefundId ? ` · Ref: ${r.gatewayRefundId}` : ''}
                       </span>
-                      <Badge variant={r.status === 'SUCCESS' ? 'success' : 'warning'}>{r.status}</Badge>
+                      <div className="row gap-1 align-center">
+                        <Badge variant={r.status === 'SUCCESS' ? 'success' : r.status === 'FAILED' ? 'danger' : 'warning'}>{r.status}</Badge>
+                        {r.status === 'REQUESTED' && (
+                          <>
+                            <input
+                              type="text"
+                              className="form-control"
+                              style={{ maxWidth: 180, padding: '2px 8px', fontSize: 12 }}
+                              placeholder="Gateway Refund Ref"
+                              value={refundRefs[r._id] || ''}
+                              onChange={(e) => setRefundRefs((prev) => ({ ...prev, [r._id]: e.target.value }))}
+                            />
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              loading={isCompletingRefund}
+                              onClick={() => handleCompleteRefund(r._id, 'SUCCESS')}
+                            >
+                              Confirm Refund
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -907,7 +949,7 @@ export function CsdTicketDetail() {
         { label: 'Logged On', value: formatDate(t.createdAt) },
       ]}
     >
-      {toast && <DetailNote tone="ok">{toast}</DetailNote>}
+      {notice.text && <DetailNote tone={notice.tone}>{notice.text}</DetailNote>}
       <DetailColumns
         main={
           <>
@@ -1034,7 +1076,7 @@ export function CsdUserDetail() {
       error={!isLoading && !u}
       onRetry={refetch}
     >
-      {toast && <DetailNote tone="ok">{toast}</DetailNote>}
+      {notice.text && <DetailNote tone={notice.tone}>{notice.text}</DetailNote>}
       {u && (
         <DetailColumns
           main={

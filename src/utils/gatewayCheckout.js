@@ -1,12 +1,28 @@
-// SBIePay / NDML are redirect gateways: POST /payments/initiate returns
+// SBIePay / NSDL SurePay (NDML) are hosted redirect gateways: POST /payments/initiate returns
 //   checkout: { type: 'FORM_POST', action, fields }
-// and the browser must POST those fields to the gateway page. The result comes back to
-// /payments/result?paymentNo=..&status=.. (see PaymentResult.jsx) - that status is only a hint,
-// the server confirms the real outcome with the gateway.
+// and the browser submits a POST form with those exact signed/encrypted fields.
+// The return redirects to /payments/result?paymentId=..&status=.. where the status query param
+// is only informational; the UI fetches the verified status from GET /payments/:id/status.
 
 const PENDING_KEY = 'csd_pending_gateway_payment';
 
-export const isFormPostCheckout = (checkout) => checkout?.type === 'FORM_POST' && !!checkout.action;
+export function isValidGatewayActionUrl(action) {
+  if (!action || typeof action !== 'string') return false;
+  try {
+    const parsed = new URL(action);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+export const isFormPostCheckout = (checkout) =>
+  checkout?.type === 'FORM_POST' &&
+  isValidGatewayActionUrl(checkout.action) &&
+  Boolean(checkout.fields) &&
+  typeof checkout.fields === 'object' &&
+  !Array.isArray(checkout.fields) &&
+  Object.keys(checkout.fields).length > 0;
 
 export function rememberPendingPayment(info) {
   try {
@@ -33,34 +49,38 @@ export function clearPendingPayment() {
 }
 
 export function submitGatewayForm(checkout) {
-  if (!isFormPostCheckout(checkout)) throw new Error('Payment gateway returned an invalid checkout. Please try again.');
+  if (!isFormPostCheckout(checkout)) {
+    throw new Error('Payment gateway returned an invalid checkout payload. Please try again.');
+  }
   const form = document.createElement('form');
   form.method = 'POST';
   form.action = checkout.action;
   form.style.display = 'none';
-  Object.entries(checkout.fields || {}).forEach(([name, value]) => {
+
+  // Preserve exact signed/encrypted fields returned by backend without mutating or appending parameters
+  Object.entries(checkout.fields).forEach(([name, value]) => {
     const input = document.createElement('input');
     input.type = 'hidden';
     input.name = name;
     input.value = value == null ? '' : String(value);
     form.appendChild(input);
   });
+
   document.body.appendChild(form);
   form.submit();
 }
 
 export const GATEWAY_LABELS = {
   SBIEPAY: 'SBIePay',
-  NDML: 'NSDL / NDML',
-  RAZORPAY: 'Razorpay',
+  NDML: 'NSDL SurePay',
   DIRECT_TRANSFER: 'Direct bank transfer',
 };
 
 export const gatewayLabel = (g) => GATEWAY_LABELS[String(g || '').toUpperCase()] || g || '—';
 
-// why a gateway cannot be chosen right now
 export function gatewayUnavailableText(reason) {
-  if (reason === 'GATEWAY_NOT_VERIFIED') return 'Temporarily unavailable (not yet approved for live use).';
-  if (reason === 'GATEWAY_NOT_CONFIGURED') return 'Temporarily unavailable.';
-  return 'Temporarily unavailable. Please use another option.';
+  if (reason === 'GATEWAY_DISABLED') return 'Currently disabled by portal administrator.';
+  if (reason === 'GATEWAY_NOT_VERIFIED') return 'Temporarily unavailable (pending live merchant kit sign-off).';
+  if (reason === 'GATEWAY_NOT_CONFIGURED') return 'Temporarily unavailable (gateway configuration incomplete).';
+  return 'Temporarily unavailable. Please choose another option.';
 }

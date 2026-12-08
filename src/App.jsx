@@ -251,6 +251,7 @@ export default function App() {
           <Route path="/beneficiary/payments" element={<RoleRoute allowedRoles={[ROLES.BENEFICIARY]}><BeneficiaryPayments /></RoleRoute>} />
           {/* SBIePay / NDML return here (backend PAYMENT_RESULT_URL = <frontend>/payments/result) */}
           <Route path="/payments/result" element={<RoleRoute allowedRoles={[ROLES.BENEFICIARY]}><PaymentResult /></RoleRoute>} />
+          <Route path="/payment/result" element={<RoleRoute allowedRoles={[ROLES.BENEFICIARY]}><PaymentResult /></RoleRoute>} />
           <Route path="/beneficiary/notifications" element={<RoleRoute allowedRoles={[ROLES.BENEFICIARY]}><BeneficiaryNotifications /></RoleRoute>} />
           <Route path="/beneficiary/documents" element={<RoleRoute allowedRoles={[ROLES.BENEFICIARY]}><BeneficiaryDocuments /></RoleRoute>} />
           <Route path="/beneficiary/support" element={<RoleRoute allowedRoles={[ROLES.BENEFICIARY]}><BeneficiaryTickets /></RoleRoute>} />

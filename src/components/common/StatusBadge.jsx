@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Clock, AlertCircle, XCircle, Truck, ShieldAlert } from 'lucide-react';
 
-export function StatusBadge({ status }) {
+export function StatusBadge({ status, label: customLabel }) {
   if (!status) return null;
 
   const normalized = status.toLowerCase().replace(/[\s_-]+/g, '_');
@@ -107,7 +107,7 @@ export function StatusBadge({ status }) {
   return (
     <span className={`status-badge status-${variant}`}>
       <Icon size={13} aria-hidden="true" />
-      <span>{label}</span>
+      <span>{customLabel || label}</span>
     </span>
   );
 }

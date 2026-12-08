@@ -1,18 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CreditCard, ShieldCheck, AlertCircle, Landmark
 } from 'lucide-react';
 import Button from './Button.jsx';
-import { useAuth } from '../../context/AuthContext.jsx';
 import {
   useGetPaymentGatewaysQuery,
   useCreatePaymentMutation,
-  useVerifyPaymentMutation,
   useMockCompletePaymentMutation,
 } from '../../redux/api/paymentApi.js';
 import { demandAmount } from '../../utils/demandStatus.js';
 import { getErrorMessage } from '../../utils/apiError.js';
-import { openRazorpayCheckout } from '../../utils/razorpay.js';
 import {
   isFormPostCheckout,
   submitGatewayForm,
@@ -22,80 +19,106 @@ import {
 } from '../../utils/gatewayCheckout.js';
 import Loader from './Loader.jsx';
 
+function makeIdempotencyKey() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
 /**
- * Pay a depot-approved demand online.
- *  - Gateways come from GET /payments/gateways (SBIePay / NDML). The beneficiary picks one, we call
- *    POST /payments/initiate {demandId, gateway} and POST the returned FORM_POST checkout to the gateway.
- *    The beneficiary comes back to /payments/result, where the server confirms the outcome with the gateway.
- *  - If no redirect gateway is enabled, the previous provider (Razorpay / mock) flow is used as before.
- * Not available when a loan is availed (Direct Bank Transfer only) - the backend enforces this too.
+ * Pay a depot-approved demand online via NSDL SurePay (NDML) / SBIePay hosted redirect gateways.
+ *  - Gateways come from GET /payments/gateways. The beneficiary selects one, POST /payments/initiate returns
+ *    { paymentId, paymentNo, checkout: { type: 'FORM_POST', action, fields } }, and the browser submits
+ *    the exact signed/encrypted form POST to the gateway.
+ *  - Dev/UAT mock mode works only when the backend is explicitly running PAYMENT_PROVIDER=mock.
+ * Not available when a loan is availed (Direct Bank Transfer only) - enforced on both client and backend.
  */
 export default function OnlinePaymentCard({ demand, onCancel, onPaid }) {
-  const { user } = useAuth();
   const demandId = demand?._id || demand?.id;
   const amount = demandAmount(demand);
   const hasLoan = Boolean(demand?.loan?.isLoan || demand?.hasLoan);
 
-  const { data: gateways = [], isLoading: loadingGateways, isError: gatewaysError } = useGetPaymentGatewaysQuery();
+  const { data: gateways = [], isLoading: loadingGateways, isError: gatewaysError, error: gatewaysErrObj } = useGetPaymentGatewaysQuery();
   const [createPayment] = useCreatePaymentMutation();
-  const [verifyPayment] = useVerifyPaymentMutation();
   const [mockComplete] = useMockCompletePaymentMutation();
 
   const [selected, setSelected] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const submittingRef = useRef(false);
+  const idemKeyRef = useRef(makeIdempotencyKey());
 
   const usable = gateways.filter((g) => g.available);
   const redirectMode = gateways.length > 0;
 
-  // preselect the only usable gateway
   useEffect(() => {
-    if (!selected && usable.length === 1) setSelected(usable[0].gateway);
+    if (!selected && usable.length === 1) {
+      setSelected(usable[0].gateway);
+    }
   }, [usable, selected]);
+
+  // Issue a fresh idempotency key if user switches demand or gateway
+  useEffect(() => {
+    idemKeyRef.current = makeIdempotencyKey();
+  }, [demandId, selected]);
 
   const money = (n) => `₹ ${Number(n || 0).toLocaleString('en-IN')}`;
 
   const pay = async () => {
+    if (submittingRef.current || busy) return;
     setError('');
-    if (redirectMode && !selected) {
-      setError('Please choose a payment gateway.');
+
+    if (!demandId) {
+      setError('Invalid demand reference.');
       return;
     }
+    if (hasLoan) {
+      setError('Online payment is unavailable when a loan is availed.');
+      return;
+    }
+    if (redirectMode && !selected) {
+      setError('Please choose an available payment gateway.');
+      return;
+    }
+
+    submittingRef.current = true;
     setBusy(true);
     try {
-      const init = await createPayment({ demandId, ...(redirectMode ? { gateway: selected } : {}) }).unwrap();
+      const init = await createPayment({
+        demandId,
+        ...(redirectMode ? { gateway: selected } : {}),
+        idempotencyKey: idemKeyRef.current,
+      }).unwrap();
 
-      // SBIePay / NDML: hand the browser over to the bank page
+      // Hosted redirect gateway (NSDL SurePay / SBIePay)
       if (isFormPostCheckout(init.checkout)) {
-        rememberPendingPayment({ paymentNo: init.paymentNo, demandId, gateway: init.gateway });
+        rememberPendingPayment({
+          paymentId: init.paymentId,
+          paymentNo: init.paymentNo,
+          demandId,
+          gateway: init.gateway,
+        });
         submitGatewayForm(init.checkout);
-        return; // page is leaving; keep the button disabled
+        return; // browser is navigating to gateway; keep lock active
       }
 
-      // dev / UAT mock provider
+      // Dev/UAT mock provider
       if (init.checkout?.provider === 'mock') {
         await mockComplete({ gatewayOrderId: init.gatewayOrderId, outcome: 'success' }).unwrap();
-        onPaid?.({ paymentNo: init.paymentNo });
+        idemKeyRef.current = makeIdempotencyKey();
+        onPaid?.({ paymentId: init.paymentId, paymentNo: init.paymentNo });
+        submittingRef.current = false;
         setBusy(false);
         return;
       }
 
-      // Razorpay (previous behaviour)
-      const resp = await openRazorpayCheckout({
-        checkout: init.checkout,
-        prefill: { name: user?.name, email: user?.email, contact: user?.mobile },
-      });
-      await verifyPayment({
-        demandId,
-        paymentNo: init.paymentNo,
-        gatewayOrderId: resp.razorpay_order_id || init.gatewayOrderId,
-        gatewayPaymentId: resp.razorpay_payment_id,
-        gatewaySignature: resp.razorpay_signature,
-      }).unwrap();
-      onPaid?.({ paymentNo: init.paymentNo });
-      setBusy(false);
+      throw new Error('Payment gateway returned an invalid checkout payload. Please try again.');
     } catch (err) {
       setError(getErrorMessage(err, err?.message || 'Could not start the payment. Please try again.'));
+      // Allow a fresh attempt on failure
+      idemKeyRef.current = makeIdempotencyKey();
+      submittingRef.current = false;
       setBusy(false);
     }
   };
@@ -147,28 +170,31 @@ export default function OnlinePaymentCard({ demand, onCancel, onPaid }) {
           <fieldset className="mb-3" style={{ border: 0, padding: 0 }} disabled={busy}>
             <legend className="small font-semibold mb-2">Choose a payment gateway</legend>
             <div className="flex-col gap-2">
-              {gateways.map((g) => (
-                <label
-                  key={g.gateway}
-                  className={`checkout-radio-card ${selected === g.gateway ? 'active' : ''}`}
-                  style={g.available ? undefined : { opacity: 0.55, cursor: 'not-allowed' }}
-                >
-                  <input
-                    type="radio"
-                    name="payment-gateway"
-                    value={g.gateway}
-                    checked={selected === g.gateway}
-                    disabled={!g.available}
-                    onChange={() => setSelected(g.gateway)}
-                  />
-                  <span className="checkout-radio-card-title row align-center gap-1">
-                    <Landmark size={16} aria-hidden /> {g.label || gatewayLabel(g.gateway)}
-                  </span>
-                  <span className="small muted">
-                    {g.available ? 'Net banking, cards and UPI on the bank’s secure page' : gatewayUnavailableText(g.reason)}
-                  </span>
-                </label>
-              ))}
+              {gateways.map((g) => {
+                const reasonText = g.enabled === false ? gatewayUnavailableText('GATEWAY_DISABLED') : gatewayUnavailableText(g.reason);
+                return (
+                  <label
+                    key={g.gateway}
+                    className={`checkout-radio-card ${selected === g.gateway ? 'active' : ''}`}
+                    style={g.available ? undefined : { opacity: 0.55, cursor: 'not-allowed' }}
+                  >
+                    <input
+                      type="radio"
+                      name="payment-gateway"
+                      value={g.gateway}
+                      checked={selected === g.gateway}
+                      disabled={!g.available}
+                      onChange={() => setSelected(g.gateway)}
+                    />
+                    <span className="checkout-radio-card-title row align-center gap-1">
+                      <Landmark size={16} aria-hidden /> {g.label || gatewayLabel(g.gateway)}
+                    </span>
+                    <span className="small muted">
+                      {g.available ? 'Net banking, cards and UPI on the gateway’s secure page' : reasonText}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
             {usable.length === 0 && (
               <p className="small text-danger mt-2">No online gateway is available right now. Please use Direct Bank Transfer.</p>
@@ -177,12 +203,14 @@ export default function OnlinePaymentCard({ demand, onCancel, onPaid }) {
         )}
 
         {!hasLoan && gatewaysError && (
-          <p className="small muted mb-3">Could not load the gateway list; the default payment provider will be used.</p>
+          <p className="small text-danger mb-3">
+            {getErrorMessage(gatewaysErrObj, 'Could not load the gateway list right now.')}
+          </p>
         )}
 
         <ul className="small muted mb-3" style={{ paddingLeft: '1.1rem' }}>
-          <li>You will be taken to the bank&rsquo;s page. Do not press Back or close the window until you return here.</li>
-          <li>Pay for a demand only once. If you are charged twice, the extra payment is refunded.</li>
+          <li>You will be redirected to the payment gateway&rsquo;s secure page. Do not press Back or close the window until you return here.</li>
+          <li>Pay for a demand only once. If a duplicate payment occurs, it is flagged for refund automatically.</li>
           <li>Never share your OTP or PIN with anyone.</li>
         </ul>
 
@@ -193,15 +221,15 @@ export default function OnlinePaymentCard({ demand, onCancel, onPaid }) {
           <Button
             variant="primary"
             loading={busy}
-            disabled={hasLoan || busy || loadingGateways || (redirectMode && usable.length === 0)}
+            disabled={hasLoan || busy || loadingGateways || (redirectMode && (usable.length === 0 || !selected))}
             onClick={pay}
           >
-            {busy ? 'Connecting to the gateway…' : `Pay ${money(amount)}`}
+            {busy ? 'Redirecting to gateway…' : `Pay ${money(amount)}`}
           </Button>
         </div>
 
         <div className="row align-center gap-1 mt-2 small muted">
-          <ShieldCheck size={14} color="#16a34a" /> <span>Payments are confirmed directly with the bank before your demand moves ahead.</span>
+          <ShieldCheck size={14} color="#16a34a" /> <span>Payments are independently verified with the gateway before your demand moves ahead.</span>
         </div>
       </div>
     </div>
