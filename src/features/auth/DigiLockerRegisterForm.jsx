@@ -15,6 +15,7 @@ import EmailOtpModal from '../../components/modals/EmailOtpModal.jsx';
 import { digilockerMessage, getDigiLockerBind } from '../../utils/digilocker.js';
 import Loader from '../../components/common/Loader.jsx';
 import { EMPLOYMENT_OPTIONS, ORGS, ENTITLEMENT, PAY_LEVELS } from '../../components/register';
+import { useTranslation } from '../../i18n/index.js';
 
 // same password rules as the normal registration form / backend
 const PW_RULES = [
@@ -85,6 +86,7 @@ const ERROR_CODE_FIELD = {
  * PENDING - the CS Director approval workflow is unchanged.
  */
 export default function DigiLockerRegisterForm({ ticket, info }) {
+  const { isHindi, locale } = useTranslation();
   const [f, setF] = useState({
     name: info?.name || '',
     dob: toDateInput(info?.dob),
@@ -192,26 +194,30 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
     return (
       <div className="panel logincard authcard reg-success-card">
         <div className="reg-success-icon-wrap"><CheckCircle2 size={40} /></div>
-        <h1 className="reg-success-title">Registration Successful!</h1>
-        <div className="reg-success-badge"><ShieldCheck size={16} /> Identity verified with DigiLocker</div>
+        <h1 className="reg-success-title">{isHindi ? 'पंजीकरण सफल रहा!' : 'Registration Successful!'}</h1>
+        <div className="reg-success-badge"><ShieldCheck size={16} /> {isHindi ? 'डिजिलॉकर द्वारा पहचान सत्यापित' : 'Identity verified with DigiLocker'}</div>
         <div className="reg-pending-alert">
           <div className="row align-center gap-1 mb-1">
             <Clock size={20} color="var(--color-warning)" />
-            <strong className="reg-pending-title">Account Status: PENDING CS DIRECTOR APPROVAL</strong>
+            <strong className="reg-pending-title">{isHindi ? 'खाता स्थिति: सीएस निदेशक अनुमोदन लंबित' : 'Account Status: PENDING CS DIRECTOR APPROVAL'}</strong>
           </div>
           <p className="reg-pending-desc">
-            Your account is active and you can browse products. <strong>Demand generation</strong> opens after the CS
-            Director approves your registration. DigiLocker verification does not replace this approval.
+            {isHindi ? (
+              <>आपका खाता सक्रिय है और आप उत्पाद देख सकते हैं। सीएस निदेशक द्वारा पंजीकरण स्वीकृत करने के बाद <strong>मांग सृजन</strong> प्रारंभ होगा। डिजिलॉकर सत्यापन इस अनुमोदन का स्थान नहीं लेता।</>
+            ) : (
+              <>Your account is active and you can browse products. <strong>Demand generation</strong> opens after the CS Director approves your registration. DigiLocker verification does not replace this approval.</>
+            )}
           </p>
           {done.identityReviewRequired && (
             <p className="reg-pending-desc">
-              The name / date of birth you entered differs from your DigiLocker record, so the approving officer will
-              review it manually.
+              {isHindi
+                ? 'आपके द्वारा दर्ज नाम / जन्म तिथि डिजिलॉकर रिकॉर्ड से भिन्न है, इसलिए स्वीकृतकर्ता अधिकारी इसकी मैन्युअल समीक्षा करेंगे।'
+                : 'The name / date of birth you entered differs from your DigiLocker record, so the approving officer will review it manually.'}
             </p>
           )}
         </div>
         <button type="button" className="btn big wide" onClick={() => navigate(getRoleNavigatePath(done.role), { replace: true })}>
-          Go to my dashboard
+          {isHindi ? 'मेरे डैशबोर्ड पर जाएं' : 'Go to my dashboard'}
         </button>
       </div>
     );
@@ -220,21 +226,22 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
   return (
     <form className="panel logincard authcard" onSubmit={submit} noValidate aria-labelledby="dlrh">
       <div className="between">
-        <Link to="/register" className="vli">Use the standard registration instead</Link>
+        <Link to="/register" className="vli">{isHindi ? 'इसके बजाय सामान्य पंजीकरण उपयोग करें' : 'Use the standard registration instead'}</Link>
       </div>
-      <h1 id="dlrh">Register with DigiLocker</h1>
+      <h1 id="dlrh">{isHindi ? 'डिजिलॉकर से पंजीकरण करें' : 'Register with DigiLocker'}</h1>
 
       <div className="alert-banner success small mb-3 row align-center gap-1" role="status">
         <ShieldCheck size={18} className="flex-shrink-0" />
         <span>
-          Verified by DigiLocker{info?.name ? <>: <strong>{info.name}</strong></> : ''}
-          {info?.dob ? <> · DOB <strong>{new Date(info.dob).toLocaleDateString('en-IN')}</strong></> : ''}
-          {info?.eaadhaar ? <> · <strong>eAadhaar Linked</strong></> : ''}
+          {isHindi ? 'डिजिलॉकर द्वारा सत्यापित' : 'Verified by DigiLocker'}{info?.name ? <>: <strong>{info.name}</strong></> : ''}
+          {info?.dob ? <> · {isHindi ? 'जन्म तिथि' : 'DOB'} <strong>{new Date(info.dob).toLocaleDateString(locale)}</strong></> : ''}
+          {info?.eaadhaar ? <> · <strong>{isHindi ? 'ई-आधार लिंक' : 'eAadhaar Linked'}</strong></> : ''}
         </span>
       </div>
       <p className="reg-warn">
-        Enter your name and date of birth exactly as on your canteen card. Do not use service number / rank. If they
-        differ from your DigiLocker record, your registration is flagged for manual review.
+        {isHindi
+          ? 'अपना नाम और जन्म तिथि ठीक कैंटीन कार्ड के अनुसार दर्ज करें। सेवा संख्या / रैंक का उपयोग न करें। डिजिलॉकर रिकॉर्ड से अंतर होने पर आपका पंजीकरण मैन्युअल समीक्षा के लिए भेजा जाएगा।'
+          : 'Enter your name and date of birth exactly as on your canteen card. Do not use service number / rank. If they differ from your DigiLocker record, your registration is flagged for manual review.'}
       </p>
 
       {banner && (
@@ -245,74 +252,74 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
       )}
 
       <div className="reg-grid">
-        <Field id="dl-name" label="Beneficiary name" req err={errs.name}>
+        <Field id="dl-name" label={isHindi ? 'लाभार्थी का नाम' : 'Beneficiary name'} req err={errs.name}>
           <div className="fld"><User size={18} aria-hidden />
             <input id="dl-name" value={f.name} onChange={set('name')} autoComplete="name" />
           </div>
         </Field>
-        <Field id="dl-dob" label="Date of birth" req err={errs.dob}>
+        <Field id="dl-dob" label={isHindi ? 'जन्म तिथि' : 'Date of birth'} req err={errs.dob}>
           <input id="dl-dob" type="date" value={f.dob} onChange={set('dob')} readOnly={Boolean(info?.dob)} max={new Date().toISOString().slice(0, 10)} />
         </Field>
-        <Field id="dl-card" label="Grocery Card ID" req err={errs.cardId} hint="19 characters, starts with GA/GB/GC/GE/GM/GR.">
+        <Field id="dl-card" label={isHindi ? 'ग्रॉसरी कार्ड आईडी' : 'Grocery Card ID'} req err={errs.cardId} hint={isHindi ? '19 वर्ण, GA/GB/GC/GE/GM/GR से शुरू।' : '19 characters, starts with GA/GB/GC/GE/GM/GR.'}>
           <div className="fld has-eye"><CreditCard size={18} aria-hidden />
             <input id="dl-card" type={showSecret ? 'text' : 'password'} autoComplete="off" maxLength={19} value={f.cardId} onChange={upper('cardId')} />
-            <button type="button" className="eye" aria-label={showSecret ? 'Hide' : 'Show'} onClick={() => setShowSecret((v) => !v)}>
+            <button type="button" className="eye" aria-label={showSecret ? (isHindi ? 'छिपाएं' : 'Hide') : (isHindi ? 'दिखाएं' : 'Show')} onClick={() => setShowSecret((v) => !v)}>
               {showSecret ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
         </Field>
-        <Field id="dl-chip" label="Chip number" req err={errs.chip} hint="16 digits, on the back of the grocery card.">
+        <Field id="dl-chip" label={isHindi ? 'चिप नंबर' : 'Chip number'} req err={errs.chip} hint={isHindi ? '16 अंक, ग्रॉसरी कार्ड के पीछे।' : '16 digits, on the back of the grocery card.'}>
           <div className="fld"><IdCard size={18} aria-hidden />
             <input id="dl-chip" inputMode="numeric" autoComplete="off" maxLength={16} value={f.chip} onChange={set('chip')} />
           </div>
         </Field>
-        <Field id="dl-emp" label="Employment status" req err={errs.employment}>
+        <Field id="dl-emp" label={isHindi ? 'सेवा स्थिति' : 'Employment status'} req err={errs.employment}>
           <select id="dl-emp" value={f.employment} onChange={set('employment')}>
-            <option value="">Select</option>
+            <option value="">{isHindi ? 'चुनें' : 'Select'}</option>
             {EMPLOYMENT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </Field>
-        <Field id="dl-org" label="Organization" req err={errs.org}>
+        <Field id="dl-org" label={isHindi ? 'संगठन / बल' : 'Organization'} req err={errs.org}>
           <select id="dl-org" value={f.org} onChange={set('org')}>
-            <option value="">Select</option>
+            <option value="">{isHindi ? 'चुनें' : 'Select'}</option>
             {ORGS.map((o) => <option key={o}>{o}</option>)}
           </select>
         </Field>
-        <Field id="dl-doe" label="Date of enrollment / commissioning" req err={errs.doe}>
+        <Field id="dl-doe" label={isHindi ? 'नामांकन / कमीशनिंग तिथि' : 'Date of enrollment / commissioning'} req err={errs.doe}>
           <input id="dl-doe" type="date" value={f.doe} onChange={set('doe')} />
         </Field>
-        <Field id="dl-dor" label="Date of retirement" req={EMPLOYMENT_OPTIONS.find((o) => o.value === f.employment)?.status === 'RETIRED'} err={errs.dor}>
+        <Field id="dl-dor" label={isHindi ? 'सेवानिवृत्ति तिथि' : 'Date of retirement'} req={EMPLOYMENT_OPTIONS.find((o) => o.value === f.employment)?.status === 'RETIRED'} err={errs.dor}>
           <input id="dl-dor" type="date" value={f.dor} onChange={set('dor')} />
         </Field>
-        <Field id="dl-ent" label="Entitlement category" req err={errs.entitlement}>
+        <Field id="dl-ent" label={isHindi ? 'पात्रता श्रेणी' : 'Entitlement category'} req err={errs.entitlement}>
           <select id="dl-ent" value={f.entitlement} onChange={set('entitlement')}>
-            <option value="">Select</option>
+            <option value="">{isHindi ? 'चुनें' : 'Select'}</option>
             {ENTITLEMENT.map((o) => <option key={o}>{o}</option>)}
           </select>
         </Field>
-        <Field id="dl-pl" label="Pay level" req err={errs.payLevel}>
+        <Field id="dl-pl" label={isHindi ? 'वेतन स्तर (Pay Level)' : 'Pay level'} req err={errs.payLevel}>
           <select id="dl-pl" value={f.payLevel} onChange={set('payLevel')}>
-            <option value="">Select</option>
+            <option value="">{isHindi ? 'चुनें' : 'Select'}</option>
             {PAY_LEVELS.map((o) => <option key={o}>{o}</option>)}
           </select>
         </Field>
-        <Field id="dl-pan" label="PAN number" req err={errs.pan}>
+        <Field id="dl-pan" label={isHindi ? 'पैन नंबर (PAN)' : 'PAN number'} req err={errs.pan}>
           <input id="dl-pan" autoComplete="off" maxLength={10} value={f.pan} onChange={upper('pan')} />
         </Field>
-        <Field id="dl-ppo" label="PPO number" err={errs.ppo}>
+        <Field id="dl-ppo" label={isHindi ? 'पीपीओ संख्या' : 'PPO number'} err={errs.ppo}>
           <input id="dl-ppo" autoComplete="off" value={f.ppo} onChange={set('ppo')} />
         </Field>
-        <Field id="dl-user" label="Choose a username" req err={errs.username}>
+        <Field id="dl-user" label={isHindi ? 'यूज़रनेम चुनें' : 'Choose a username'} req err={errs.username}>
           <div className="fld"><User size={18} aria-hidden />
             <input id="dl-user" autoComplete="username" value={f.username} onChange={set('username')} />
           </div>
         </Field>
-        <Field id="dl-mobile" label="Mobile number" req err={errs.mobile}>
+        <Field id="dl-mobile" label={isHindi ? 'मोबाइल नंबर' : 'Mobile number'} req err={errs.mobile}>
           <div className="fld"><Phone size={18} aria-hidden />
             <input id="dl-mobile" inputMode="numeric" maxLength={10} autoComplete="tel" value={f.mobile} onChange={set('mobile')} />
           </div>
         </Field>
-        <Field id="dl-email" label="Email address" req err={errs.email} hint="A 6-digit verification code will be sent here.">
+        <Field id="dl-email" label={isHindi ? 'ईमेल पता' : 'Email address'} req err={errs.email} hint={isHindi ? 'यहां 6-अंकीय सत्यापन कोड भेजा जाएगा।' : 'A 6-digit verification code will be sent here.'}>
           <div className="fld"><Mail size={18} aria-hidden />
             <input id="dl-email" type="email" autoComplete="email" value={f.email} onChange={set('email')} />
           </div>
@@ -321,19 +328,19 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
 
       <label className="checkbox-label row align-center gap-1 mb-2">
         <input type="checkbox" checked={f.setPassword} onChange={set('setPassword')} />
-        <span className="small">Also set a password (optional). Without one you will always sign in with DigiLocker.</span>
+        <span className="small">{isHindi ? 'पासवर्ड भी सेट करें (वैकल्पिक)। इसके बिना आप हमेशा डिजिलॉकर से लॉगिन करेंगे।' : 'Also set a password (optional). Without one you will always sign in with DigiLocker.'}</span>
       </label>
       {f.setPassword && (
         <div className="reg-grid">
-          <Field id="dl-pw" label="Password" req err={errs.pw}>
+          <Field id="dl-pw" label={isHindi ? 'पासवर्ड' : 'Password'} req err={errs.pw}>
             <div className="fld has-eye"><Lock size={18} aria-hidden />
               <input id="dl-pw" type={showPw ? 'text' : 'password'} autoComplete="new-password" value={f.pw} onChange={set('pw')} />
-              <button type="button" className="eye" aria-label={showPw ? 'Hide password' : 'Show password'} onClick={() => setShowPw((v) => !v)}>
+              <button type="button" className="eye" aria-label={showPw ? (isHindi ? 'पासवर्ड छिपाएं' : 'Hide password') : (isHindi ? 'पासवर्ड दिखाएं' : 'Show password')} onClick={() => setShowPw((v) => !v)}>
                 {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
           </Field>
-          <Field id="dl-pwc" label="Confirm password" req err={errs.pwC}>
+          <Field id="dl-pwc" label={isHindi ? 'पासवर्ड की पुष्टि करें' : 'Confirm password'} req err={errs.pwC}>
             <div className="fld"><Lock size={18} aria-hidden />
               <input id="dl-pwc" type="password" autoComplete="new-password" value={f.pwC} onChange={set('pwC')} />
             </div>
@@ -343,13 +350,19 @@ export default function DigiLockerRegisterForm({ ticket, info }) {
 
       <label className="checkbox-label row align-center gap-1 mb-1">
         <input type="checkbox" checked={f.agree} onChange={set('agree')} />
-        <span className="small">I accept the <Link to="/info/terms">Terms of Use</Link> and <Link to="/info/privacy">Privacy Policy</Link>.</span>
+        <span className="small">
+          {isHindi ? (
+            <>मैं <Link to="/info/terms">उपयोग की शर्तों</Link> और <Link to="/info/privacy">गोपनीयता नीति</Link> को स्वीकार करता/करती हूँ।</>
+          ) : (
+            <>I accept the <Link to="/info/terms">Terms of Use</Link> and <Link to="/info/privacy">Privacy Policy</Link>.</>
+          )}
+        </span>
       </label>
       <p className="err" role={errs.agree ? 'alert' : undefined}>{errs.agree && `⚠ ${errs.agree}`}</p>
 
       <button className="btn big wide row align-center justify-center gap-1" type="submit" disabled={sending || registering} style={{ display: 'flex' }}>
         {(sending || registering) && <Loader variant="inline" size="sm" />}
-        <span>{sending ? 'Sending verification code…' : 'Verify email & complete registration'}</span>
+        <span>{sending ? (isHindi ? 'सत्यापन कोड भेजा जा रहा है…' : 'Sending verification code…') : (isHindi ? 'ईमेल सत्यापित करें और पंजीकरण पूरा करें' : 'Verify email & complete registration')}</span>
       </button>
 
       <EmailOtpModal

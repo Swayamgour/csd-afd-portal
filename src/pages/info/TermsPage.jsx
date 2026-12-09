@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom'
-import StaticPageShell from './StaticPageShell.jsx'
-import { TERMS_HI, TERMS_EN } from '../../data/staticPages.js'
+import { Link } from 'react-router-dom';
+import StaticPageShell from './StaticPageShell.jsx';
+import { TERMS_HI, TERMS_EN } from '../../data/staticPages.js';
+import { useTranslation } from '../../i18n/index.js';
 
 function TermsList({ data }) {
   return (
@@ -17,16 +18,21 @@ function TermsList({ data }) {
         ))}
       </ol>
     </>
-  )
+  );
 }
 
 export default function TermsPage() {
+  const { t, isHindi } = useTranslation();
+
   return (
-    <StaticPageShell title="Terms and Conditions">
+    <StaticPageShell title={t('public.info.termsTitle')}>
       <div className="sp-terms">
-        <div lang="hi"><TermsList data={TERMS_HI} /></div>
-        <div lang="en"><TermsList data={TERMS_EN} /></div>
+        {isHindi ? (
+          <div lang="hi"><TermsList data={TERMS_HI} /></div>
+        ) : (
+          <div lang="en"><TermsList data={TERMS_EN} /></div>
+        )}
       </div>
     </StaticPageShell>
-  )
+  );
 }

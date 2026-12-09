@@ -5,6 +5,7 @@ import { CAT_LABEL, onImgError } from "../data/utils.js";
 import { placeholder } from "../data/art.js";
 import { API_ORIGIN } from "../config/env.js";
 import PriceLock, { useCanSeePrice } from "./PriceLock.jsx";
+import { useTranslation } from "../i18n/index.js";
 
 export const Stars = ({ v, n }) => (typeof v !== "number" || !v) ? null : (
 
@@ -81,7 +82,8 @@ export const Img = ({ p, ...r }) => {
 };
 
 export default function ProductCard({ p, list }) {
-  const { wish, cmp, toggleWish, toggleCmp, addCart } = useStore(),
+  const { wish, cmp, toggleWish, toggleCmp } = useStore(),
+    { t } = useTranslation(),
     w = wish.includes(p.id),
     c = cmp.includes(p.id),
     appl = p.category === "white-goods",
@@ -176,28 +178,28 @@ export default function ProductCard({ p, list }) {
             <div className="card-price-block">
               <div className="card-price-main">
                 <span className="card-price-amount">
-                  {formattedPrice || "Price on request"}
+                  {formattedPrice || t("public.catalog.priceOnRequest")}
                 </span>
                 {p.mrp && p.mrp > (minPrice || 0) && (
                   <s className="card-mrp">₹ {Number(p.mrp).toLocaleString("en-IN")}</s>
                 )}
               </div>
               <p className="card-price-note">
-                Ex-CSD Price of item inclusive of taxes and levies, excluding charges viz RTO, Insurance Etc, if applicable
+                {t("public.catalog.exCsdNote")}
               </p>
             </div>
           ) : (
             <div className="card-price-block card-price-locked">
               <PriceLock />
               <p className="card-price-note">
-                Ex-CSD Price visible after login
+                {t("public.catalog.priceAfterLoginNote")}
               </p>
             </div>
           )}
         </div>
         <div className="row">
           <Link className="btn out" to={`/products/${p.id}`}>
-            View details
+            {t("public.catalog.viewDetails")}
           </Link>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { X, Upload, AlertCircle } from 'lucide-react';
 import { useUploadFileMutation } from '../../../redux/api/beneficiaryApi.js';
 import { useUploadSupplyOrderMutation } from '../../../redux/api/demandApi.js';
 import { getErrorMessage } from '../../../utils/apiError.js';
+import { useTranslation } from '../../../i18n/index.js';
 
 /**
  * UploadSupplyOrderModal (Fig. 6 in CSD Depot Manual)
@@ -12,6 +13,7 @@ import { getErrorMessage } from '../../../utils/apiError.js';
  * 3. Authority Letter
  */
 export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSaved }) {
+  const { isHindi } = useTranslation();
   const [files, setFiles] = useState({ officialReceipt: null, supplyOrder: null, authorityLetter: null });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -40,9 +42,9 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
   const handleUpload = async (e) => {
     e.preventDefault();
     const errs = {};
-    if (!files.officialReceipt) errs.officialReceipt = 'Official Receipt file is required';
-    if (!files.supplyOrder) errs.supplyOrder = 'Supply Order file is required';
-    if (!files.authorityLetter) errs.authorityLetter = 'Authority letter file is required';
+    if (!files.officialReceipt) errs.officialReceipt = isHindi ? 'आधिकारिक रसीद फ़ाइल आवश्यक है' : 'Official Receipt file is required';
+    if (!files.supplyOrder) errs.supplyOrder = isHindi ? 'सप्लाई ऑर्डर फ़ाइल आवश्यक है' : 'Supply Order file is required';
+    if (!files.authorityLetter) errs.authorityLetter = isHindi ? 'प्राधिकार पत्र फ़ाइल आवश्यक है' : 'Authority letter file is required';
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
       return;
@@ -57,7 +59,7 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
       if (onSaved) onSaved();
       onClose();
     } catch (err) {
-      setServerError(getErrorMessage(err, err?.message || 'Upload failed'));
+      setServerError(getErrorMessage(err, err?.message || (isHindi ? 'अपलोड विफल रहा' : 'Upload failed')));
     } finally {
       setBusy(false);
     }
@@ -69,9 +71,9 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
         <div className="csd-modal-header between">
           <div className="row align-center gap-1">
             <Upload size={18} className="text-brand" />
-            <h3 className="csd-modal-title">Upload Supply Order</h3>
+            <h3 className="csd-modal-title">{isHindi ? 'सप्लाई ऑर्डर अपलोड करें' : 'Upload Supply Order'}</h3>
           </div>
-          <button type="button" className="csd-modal-close-btn" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="csd-modal-close-btn" onClick={onClose} aria-label={isHindi ? 'मोडल बंद करें' : 'Close modal'}>
             <X size={18} />
           </button>
         </div>
@@ -82,7 +84,11 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
             <div className="depot-upload-guideline-note">
               <AlertCircle size={16} className="text-brand flex-shrink-0" />
               <span>
-                Upload documents generated from your depot's existing <strong>ICDS software</strong>. Files must be signed PDF/images.
+                {isHindi ? (
+                  <>अपने डिपो के मौजूदा <strong>ICDS सॉफ़्टवेयर</strong> से जनरेट किए गए दस्तावेज़ अपलोड करें। फ़ाइलें हस्ताक्षरित PDF/छवियां होनी चाहिए।</>
+                ) : (
+                  <>Upload documents generated from your depot&apos;s existing <strong>ICDS software</strong>. Files must be signed PDF/images.</>
+                )}
               </span>
             </div>
 
@@ -90,7 +96,7 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
               {/* Official Receipt */}
               <div className="depot-upload-item">
                 <label className="depot-upload-label">
-                  Official Receipt:<span className="text-danger">*</span>
+                  {isHindi ? 'आधिकारिक रसीद:' : 'Official Receipt:'}<span className="text-danger">*</span>
                 </label>
                 <div className="depot-file-input-wrapper">
                   <input
@@ -101,10 +107,10 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
                     onChange={(e) => handleFileChange('officialReceipt', e.target.files[0])}
                   />
                   <label htmlFor="file-official-receipt" className="btn-depot-choose-file">
-                    Choose File
+                    {isHindi ? 'फ़ाइल चुनें' : 'Choose File'}
                   </label>
                   <span className="depot-chosen-filename">
-                    {files.officialReceipt ? files.officialReceipt.name : 'no file selected'}
+                    {files.officialReceipt ? files.officialReceipt.name : (isHindi ? 'कोई फ़ाइल चयनित नहीं' : 'no file selected')}
                   </span>
                 </div>
                 {errors.officialReceipt && (
@@ -115,7 +121,7 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
               {/* Supply Order */}
               <div className="depot-upload-item">
                 <label className="depot-upload-label">
-                  Supply Order:<span className="text-danger">*</span>
+                  {isHindi ? 'सप्लाई ऑर्डर:' : 'Supply Order:'}<span className="text-danger">*</span>
                 </label>
                 <div className="depot-file-input-wrapper">
                   <input
@@ -126,10 +132,10 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
                     onChange={(e) => handleFileChange('supplyOrder', e.target.files[0])}
                   />
                   <label htmlFor="file-supply-order" className="btn-depot-choose-file">
-                    Choose File
+                    {isHindi ? 'फ़ाइल चुनें' : 'Choose File'}
                   </label>
                   <span className="depot-chosen-filename">
-                    {files.supplyOrder ? files.supplyOrder.name : 'no file selected'}
+                    {files.supplyOrder ? files.supplyOrder.name : (isHindi ? 'कोई फ़ाइल चयनित नहीं' : 'no file selected')}
                   </span>
                 </div>
                 {errors.supplyOrder && (
@@ -140,7 +146,7 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
               {/* Authority Letter */}
               <div className="depot-upload-item">
                 <label className="depot-upload-label">
-                  Authority letter:<span className="text-danger">*</span>
+                  {isHindi ? 'प्राधिकार पत्र:' : 'Authority letter:'}<span className="text-danger">*</span>
                 </label>
                 <div className="depot-file-input-wrapper">
                   <input
@@ -151,10 +157,10 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
                     onChange={(e) => handleFileChange('authorityLetter', e.target.files[0])}
                   />
                   <label htmlFor="file-authority-letter" className="btn-depot-choose-file">
-                    Choose File
+                    {isHindi ? 'फ़ाइल चुनें' : 'Choose File'}
                   </label>
                   <span className="depot-chosen-filename">
-                    {files.authorityLetter ? files.authorityLetter.name : 'no file selected'}
+                    {files.authorityLetter ? files.authorityLetter.name : (isHindi ? 'कोई फ़ाइल चयनित नहीं' : 'no file selected')}
                   </span>
                 </div>
                 {errors.authorityLetter && (
@@ -166,10 +172,10 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
 
           <div className="csd-modal-footer depot-manual-footer-center">
             <button type="button" className="btn-depot-manual-close" onClick={onClose}>
-              CLOSE
+              {isHindi ? 'बंद करें' : 'CLOSE'}
             </button>
             <button type="submit" className="btn-depot-manual-submit btn-gradient-red" disabled={busy}>
-              {busy ? "UPLOADING..." : "UPLOAD"}
+              {busy ? (isHindi ? 'अपलोड हो रहा है...' : 'UPLOADING...') : (isHindi ? 'अपलोड करें' : 'UPLOAD')}
             </button>
           </div>
         </form>

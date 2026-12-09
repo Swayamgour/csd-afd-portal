@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export function Modal({
   isOpen = true,
@@ -11,6 +12,7 @@ export function Modal({
   footer,
   maxWidth = '560px'
 }) {
+  const { isHindi } = useTranslation();
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
@@ -50,7 +52,7 @@ export function Modal({
             type="button"
             className="modal-close-btn circle"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={isHindi ? 'संवाद बंद करें' : 'Close dialog'}
           >
             <X size={18} />
           </button>

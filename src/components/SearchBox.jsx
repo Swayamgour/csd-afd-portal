@@ -6,6 +6,7 @@ import { useDebounce } from '../hooks/useDebounce.js'
 import { useCanSeePrice } from './PriceLock.jsx'
 import { CAT_LABEL, matches, priceFrom, onImgError } from '../data/utils.js'
 import Loader from './common/Loader.jsx';
+import { useTranslation } from '../i18n/index.js';
 
 const MIN = 2
 
@@ -45,7 +46,9 @@ export function buildSuggestions(q, productList = [], showPrice = false) {
   return out
 }
 
-export default function SearchBox({ variant = 'header', placeholder = 'Search cars, bikes, SKU, Mfr code…' }) {
+export default function SearchBox({ variant = 'header', placeholder }) {
+  const { t, isHindi } = useTranslation()
+  const resolvedPlaceholder = placeholder || t('public.header.searchPlaceholder')
   const loc = useLocation(), go = useNavigate()
   const fromUrl = loc.pathname === '/search' ? new URLSearchParams(loc.search).get('q') || '' : ''
   const [q, setQ] = useState(fromUrl), [open, setOpen] = useState(false), [active, setActive] = useState(-1)
@@ -92,27 +95,27 @@ export default function SearchBox({ variant = 'header', placeholder = 'Search ca
       <form role="search" onSubmit={e => { e.preventDefault(); run(q) }}>
         <Search aria-hidden size={19} className="sbox-ic" />
         <input
-          ref={input} id={`q-${variant}`} type="search" autoComplete="off" value={q} placeholder={placeholder}
+          ref={input} id={`q-${variant}`} type="search" autoComplete="off" value={q} placeholder={resolvedPlaceholder}
           role="combobox" aria-expanded={open} aria-controls={`sg-${variant}`} aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `sg-${variant}-${active}` : undefined}
-          aria-label="Search products, brands or categories"
+          aria-label={isHindi ? 'उत्पाद, ब्रांड या श्रेणियां खोजें' : 'Search products, brands or categories'}
           onChange={e => { setWantData(true); setQ(e.target.value); setOpen(true); setActive(-1) }}
           onFocus={() => { setWantData(true); setOpen(true) }} onKeyDown={onKey}
         />
-        {q && <button type="button" className="sbox-clear" aria-label="Clear search" onClick={() => { setQ(''); input.current?.focus() }}><X size={16} /></button>}
-        <button type="submit" className="sbox-go">Search</button>
+        {q && <button type="button" className="sbox-clear" aria-label={isHindi ? 'खोज साफ़ करें' : 'Clear search'} onClick={() => { setQ(''); input.current?.focus() }}><X size={16} /></button>}
+        <button type="submit" className="sbox-go">{isHindi ? 'खोजें' : 'Search'}</button>
       </form>
 
       {open && (
         <div className="sbox-pop" id={`sg-${variant}`} role="listbox">
           {!ready && (
             <div className="sbox-hint">
-              <p>{q.trim() ? `Type ${MIN - q.trim().length} more letter${MIN - q.trim().length > 1 ? 's' : ''} to see suggestions` : `Type at least ${MIN} letters to see suggestions`}</p>
+              <p>{isHindi ? `सुझाव देखने के लिए कम से कम ${MIN} अक्षर टाइप करें` : (q.trim() ? `Type ${MIN - q.trim().length} more letter${MIN - q.trim().length > 1 ? 's' : ''} to see suggestions` : `Type at least ${MIN} letters to see suggestions`)}</p>
             </div>
           )}
-          {ready && isLoading && <Loader variant="inline" size="sm" label="Loading products" />}
-          {ready && isError && <p className="sbox-empty">Search suggestions are not available right now. <button type="button" className="link" onMouseDown={e => e.preventDefault()} onClick={refetch}>Retry</button></p>}
-          {ready && !isLoading && !isError && !items.length && <p className="sbox-empty">No matches for “{q}”. Try another name or brand.</p>}
+          {ready && isLoading && <Loader variant="inline" size="sm" label={isHindi ? 'उत्पाद लोड हो रहे हैं' : 'Loading products'} />}
+          {ready && isError && <p className="sbox-empty">{isHindi ? 'खोज सुझाव अभी उपलब्ध नहीं हैं।' : 'Search suggestions are not available right now.'} <button type="button" className="link" onMouseDown={e => e.preventDefault()} onClick={refetch}>{t('common.retry')}</button></p>}
+          {ready && !isLoading && !isError && !items.length && <p className="sbox-empty">{isHindi ? `“${q}” के लिए कोई परिणाम नहीं मिला। कोई अन्य नाम या ब्रांड आज़माएं।` : `No matches for “${q}”. Try another name or brand.`}</p>}
           {items.map((it, i) => (
             <button
               type="button" role="option" key={it.key} id={`sg-${variant}-${i}`} aria-selected={active === i}
@@ -132,7 +135,7 @@ export default function SearchBox({ variant = 'header', placeholder = 'Search ca
           {ready && (
             <button type="button" role="option" id={`sg-${variant}-${items.length}`} aria-selected={active === items.length}
               className={`sbox-all ${active === items.length ? 'on' : ''}`} onMouseDown={e => e.preventDefault()} onClick={() => run(q)}>
-              <Search size={15} aria-hidden /> See all results for “{q.trim()}”
+              <Search size={15} aria-hidden /> {isHindi ? `“${q.trim()}” के सभी परिणाम देखें` : `See all results for “${q.trim()}”`}
             </button>
           )}
         </div>

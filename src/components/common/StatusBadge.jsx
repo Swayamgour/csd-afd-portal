@@ -1,10 +1,15 @@
 import React from 'react';
 import { CheckCircle2, Clock, AlertCircle, XCircle, Truck, ShieldAlert } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export function StatusBadge({ status, label: customLabel }) {
+  const { t } = useTranslation();
   if (!status) return null;
 
   const normalized = status.toLowerCase().replace(/[\s_-]+/g, '_');
+  const upperKey = normalized.toUpperCase();
+  const translated = t(`common.statuses.${upperKey}`);
+  const translatedOrNull = translated !== `common.statuses.${upperKey}` ? translated : null;
 
   let variant = 'default';
   let Icon = Clock;
@@ -107,7 +112,7 @@ export function StatusBadge({ status, label: customLabel }) {
   return (
     <span className={`status-badge status-${variant}`}>
       <Icon size={13} aria-hidden="true" />
-      <span>{customLabel || label}</span>
+      <span>{customLabel || translatedOrNull || label}</span>
     </span>
   );
 }

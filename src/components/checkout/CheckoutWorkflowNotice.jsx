@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, AlertCircle } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export function CheckoutWorkflowNotice({
   paymentMode,
@@ -19,6 +20,7 @@ export function CheckoutWorkflowNotice({
   undertakingAccepted,
   setUndertakingAccepted,
 }) {
+  const { t } = useTranslation();
   // Online-payment details are asked only when no loan is taken and Online Payment is chosen
   const showOnlineDetails = hasLoan !== 'Yes' && paymentMode === 'ONLINE_PAYMENT';
   const needsAccountDetails = showOnlineDetails && onlineChannel === 'NETBANKING_UPI_CHALLAN';
@@ -29,13 +31,13 @@ export function CheckoutWorkflowNotice({
         <div className="checkout-workflow-header">
           <h4>
             <ShieldCheck size={18} color="#1e4fd8" />
-            4. Payment Mode & Demand Workflow
+            {t('checkout.checkout.paymentSectionTitle')}
           </h4>
-          <span className="checkout-workflow-badge">Payment opens after depot approval</span>
+          <span className="checkout-workflow-badge">{t('checkout.checkout.paymentOpensBadge')}</span>
         </div>
 
         <label className="csd-form-label">
-          Preferred payment mode (used once the depot approves) <span className="doc-upload-required-star">*</span>
+          {t('checkout.checkout.preferredModeLabel')} <span className="doc-upload-required-star">*</span>
         </label>
         <div className="checkout-radio-card-group">
           <label className={`checkout-radio-card ${paymentMode === 'DIRECT_BANK_TRANSFER' ? 'active' : ''}`}>
@@ -46,7 +48,7 @@ export function CheckoutWorkflowNotice({
               checked={paymentMode === 'DIRECT_BANK_TRANSFER'}
               onChange={() => setPaymentMode('DIRECT_BANK_TRANSFER')}
             />
-            <span className="checkout-radio-card-title">Direct Bank Transfer (NEFT/RTGS)</span>
+            <span className="checkout-radio-card-title">{t('checkout.checkout.directTransferTitle')}</span>
           </label>
           <label className={`checkout-radio-card ${paymentMode === 'ONLINE_PAYMENT' ? 'active' : ''}`} style={hasLoan === 'Yes' ? { opacity: 0.5 } : undefined}>
             <input
@@ -57,11 +59,11 @@ export function CheckoutWorkflowNotice({
               checked={paymentMode === 'ONLINE_PAYMENT'}
               onChange={() => setPaymentMode('ONLINE_PAYMENT')}
             />
-            <span className="checkout-radio-card-title">Online Payment</span>
+            <span className="checkout-radio-card-title">{t('checkout.checkout.onlinePaymentTitle')}</span>
           </label>
         </div>
         {hasLoan === 'Yes' && (
-          <p className="small muted">Online payment is not available when a loan is taken; use Direct Bank Transfer.</p>
+          <p className="small muted">{t('checkout.checkout.loanOnlineDisabled')}</p>
         )}
         {formErrors?.paymentMode && (
           <span className="csd-form-error"><AlertCircle size={14} /> {formErrors.paymentMode}</span>
@@ -70,7 +72,7 @@ export function CheckoutWorkflowNotice({
         {showOnlineDetails && (
           <div className="checkout-online-details">
             <label className="csd-form-label">
-              Payment made through <span className="doc-upload-required-star">*</span>
+              {t('checkout.checkout.paymentMadeThrough')} <span className="doc-upload-required-star">*</span>
             </label>
             <div className="checkout-radio-card-group">
               <label className={`checkout-radio-card ${onlineChannel === 'NETBANKING_UPI_CHALLAN' ? 'active' : ''}`}>
@@ -81,7 +83,7 @@ export function CheckoutWorkflowNotice({
                   checked={onlineChannel === 'NETBANKING_UPI_CHALLAN'}
                   onChange={() => setOnlineChannel('NETBANKING_UPI_CHALLAN')}
                 />
-                <span className="checkout-radio-card-title">Netbanking / UPI / E-Challan</span>
+                <span className="checkout-radio-card-title">{t('checkout.checkout.netbankingUpi')}</span>
               </label>
               <label className={`checkout-radio-card ${onlineChannel === 'CARD' ? 'active' : ''}`}>
                 <input
@@ -91,7 +93,7 @@ export function CheckoutWorkflowNotice({
                   checked={onlineChannel === 'CARD'}
                   onChange={() => setOnlineChannel('CARD')}
                 />
-                <span className="checkout-radio-card-title">Credit / Debit Card</span>
+                <span className="checkout-radio-card-title">{t('checkout.checkout.creditDebitCard')}</span>
               </label>
             </div>
             {formErrors?.onlineChannel && (
@@ -102,7 +104,7 @@ export function CheckoutWorkflowNotice({
               <>
                 <div className="csd-form-group">
                   <label className="csd-form-label" htmlFor="accountHolderName">
-                    Name of the first account holder <span className="doc-upload-required-star">*</span>
+                    {t('checkout.checkout.firstAccountHolder')} <span className="doc-upload-required-star">*</span>
                   </label>
                   <input
                     id="accountHolderName"
@@ -118,7 +120,7 @@ export function CheckoutWorkflowNotice({
                 </div>
                 <div className="csd-form-group">
                   <label className="csd-form-label" htmlFor="bankAccountNumber">
-                    Bank Account Number <span className="doc-upload-required-star">*</span>
+                    {t('checkout.checkout.bankAccountNo')} <span className="doc-upload-required-star">*</span>
                   </label>
                   <input
                     id="bankAccountNumber"
@@ -144,7 +146,7 @@ export function CheckoutWorkflowNotice({
                 onChange={(e) => setOwnAccountCertified(e.target.checked)}
               />
               <span>
-                This is to certify that online payment is being made from my own account.{' '}
+                {t('checkout.checkout.ownAccountCert')}{' '}
                 <span className="doc-upload-required-star">*</span>
               </span>
             </label>
@@ -153,9 +155,9 @@ export function CheckoutWorkflowNotice({
             )}
 
             <div className="checkout-gateway-box">
-              <strong>NSDL SurePay (NDML) / SBIePay Payment Gateway</strong>
-              <div className="small muted">Pay securely online via Cards, Netbanking &amp; UPI after depot approval.</div>
-              <div className="small muted">The payment link is enabled after the depot approves your demand.</div>
+              <strong>{t('checkout.checkout.gatewayBoxTitle')}</strong>
+              <div className="small muted">{t('checkout.checkout.gatewayBoxDesc')}</div>
+              <div className="small muted">{t('checkout.checkout.gatewayBoxSub')}</div>
             </div>
           </div>
         )}
@@ -202,12 +204,12 @@ export function CheckoutWorkflowNotice({
       {/* Additional Remarks */}
       <div className="csd-form-group">
         <label className="csd-form-label">
-          Additional remarks
+          {t('checkout.checkout.additionalRemarks')}
         </label>
         <textarea
           rows={3}
           className="csd-form-textarea"
-          placeholder="Notes about your order, e.g. special notes for delivery."
+          placeholder={t('checkout.checkout.remarksPlaceholder')}
           value={remarks}
           onChange={(e) => setRemarks(e.target.value)}
         />
@@ -221,8 +223,7 @@ export function CheckoutWorkflowNotice({
             onChange={(e) => setUndertakingAccepted(e.target.checked)}
           />
           <span>
-            I accept an undertaking that in case details provided by me are found to be incorrect, I will be liable
-            for disciplinary action (serving) / CSD facility will be withdrawn (ESM).{' '}
+            {t('checkout.checkout.undertakingText')}{' '}
             <span className="doc-upload-required-star">*</span>
           </span>
         </label>

@@ -8,6 +8,7 @@ import PriceLock, { useCanSeePrice } from '../components/PriceLock.jsx';
 import { Stars, Img } from '../components/ProductCard.jsx';
 import { useStoreProducts } from '../hooks/useStoreProducts.js';
 import Loader from '../components/common/Loader.jsx';
+import { useTranslation } from '../i18n/index.js';
 
 const rows = [
   ['Transmission', 'transmission'],
@@ -22,6 +23,7 @@ export default function Compare() {
   const { cmp, toggleCmp, addCart } = useStore();
   const back = useNavigate();
   const canSeePrice = useCanSeePrice();
+  const { t } = useTranslation();
   const { products, isLoading, isError, refetch } = useStoreProducts();
 
   const items = cmp
@@ -52,9 +54,9 @@ export default function Compare() {
     return (
       <div className="wrap">
         <EmptyState
-          title="Nothing to compare yet"
-          text="Select Compare on up to 4 products."
-          action={<Link className="btn" to="/products">Browse products</Link>}
+          title={t('public.compare.emptyTitle')}
+          text={t('public.compare.emptyText')}
+          action={<Link className="btn" to="/products">{t('public.cart.browseCatalogue')}</Link>}
         />
       </div>
     );
@@ -72,10 +74,10 @@ export default function Compare() {
   return (
     <div className="wrap">
       <div className="titlebar">
-        <button className="circle" aria-label="Go back" onClick={() => back(-1)}>
+        <button className="circle" aria-label={t('common.actions.back')} onClick={() => back(-1)}>
           <ArrowLeft />
         </button>
-        <h1>Comparing {items[0]?.name}</h1>
+        <h1>{t('public.compare.title')}</h1>
       </div>
       <ul className="cmpgrid">
         {items.map((p) => {
@@ -105,7 +107,7 @@ export default function Compare() {
                   ))}
                 </dl>
                 <button className="btn wide" onClick={() => addCart(p)}>
-                  ADD TO CART <ShoppingCart size={16} aria-hidden />
+                  {t('public.catalog.addToCart')} <ShoppingCart size={16} aria-hidden />
                 </button>
               </div>
             </li>

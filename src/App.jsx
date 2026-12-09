@@ -28,6 +28,8 @@ const DigiLockerCallback = lazy(() => import('./features/auth/DigiLockerCallback
 const EntityLockerCallback = lazy(() => import('./features/auth/EntityLockerCallback.jsx'));
 const PaymentResult = lazy(() => import('./features/payment/PaymentResult.jsx'));
 
+import { useTranslation } from './i18n/index.js';
+
 // Failsafe lazy-import helper supporting default exports, named exports, and mixed bundlers
 const lazyImport = (importFn, name) =>
   lazy(() =>
@@ -193,6 +195,7 @@ const OemDealerProductFormPage = lazyImport(() => import('./features/oem/OemDeal
 const OemExcelImportPage = lazyImport(() => import('./features/oem/OemExcelImportPage.jsx'), 'default');
 
 export default function App() {
+  const { isHindi } = useTranslation();
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -200,7 +203,7 @@ export default function App() {
   }, [pathname]);
 
   return (
-    <Suspense fallback={<Loader label="Loading certified portal module..." />}>
+    <Suspense fallback={<Loader label={isHindi ? 'प्रमाणित पोर्टल मॉड्यूल लोड हो रहा है...' : 'Loading certified portal module...'} />}>
       <Routes>
         {/* PUBLIC STOREFRONT LAYER */}
         <Route element={<PublicLayout />}>

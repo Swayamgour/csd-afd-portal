@@ -18,6 +18,7 @@ import { DealerDetailsModal } from "../components/modals/DealerDetailsModal.jsx"
 import { URCDetailsModal } from "../components/modals/URCDetailsModal.jsx";
 import { EligibilityModal } from "../components/modals/EligibilityModal.jsx";
 import Loader from '../components/common/Loader.jsx';
+import { useTranslation } from '../i18n/index.js';
 
 const val = (v) =>
   Array.isArray(v) ? v.join(" / ") : v && v !== "-" ? v : null;
@@ -159,6 +160,7 @@ function Emi({ p }) {
 }
 
 export default function ProductDetails() {
+  const { t, isHindi } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { addCart, toggleCmp, toggleWish, cmp, wish } = useStore();
@@ -463,27 +465,27 @@ export default function ProductDetails() {
   if (err)
     return (
       <UnavailableState
-        title="Product not available"
-        text="We could not load this product from the server. Please try again."
+        title={isHindi ? "उत्पाद उपलब्ध नहीं है" : "Product not available"}
+        text={isHindi ? "हम सर्वर से यह उत्पाद लोड नहीं कर सके। कृपया पुनः प्रयास करें।" : "We could not load this product from the server. Please try again."}
         onRetry={load}
       />
     );
-  if (loadingProduct) return <Loader label="Loading product" onRetry={load} />;
+  if (loadingProduct) return <Loader label={isHindi ? "उत्पाद लोड हो रहा है" : "Loading product"} onRetry={load} />;
   if (!p)
     return (
       <EmptyState
-        title="Product not found"
-        text="This product is not available."
+        title={isHindi ? "उत्पाद नहीं मिला" : "Product not found"}
+        text={isHindi ? "यह उत्पाद उपलब्ध नहीं है।" : "This product is not available."}
         action={
           <Link className="btn" to="/products">
-            Browse products
+            {t('public.catalog.allProducts')}
           </Link>
         }
       />
     );
 
-  const skuNumber = p?.sku || p?.indexNo || "Not available";
-  const mfgCode = p?.mfrCode || p?.mfgCode || p?.firmCode || "Not available";
+  const skuNumber = p?.sku || p?.indexNo || (isHindi ? "उपलब्ध नहीं" : "Not available");
+  const mfgCode = p?.mfrCode || p?.mfgCode || p?.firmCode || (isHindi ? "उपलब्ध नहीं" : "Not available");
 
   const car = p.category === "car",
     bike = p.category === "bike",
@@ -495,125 +497,127 @@ export default function ProductDetails() {
   const highlights = (
     car
       ? [
-        [Cog, "Engine", val(p.engine)],
-        [Zap, "Power", val(p.power)],
-        [Gauge, "Mileage", val(p.mileage)],
-        [Fuel, "Fuel", val(p.fuel)],
-        [Package, "Boot space", val(p.boot)],
-        [ShieldCheck, "Airbags", val(p.airbags)],
-        [Cpu, "Transmission", val(p.trans)],
-        [Armchair, "Body type", val(p.type)],
+        [Cog, isHindi ? "इंजन" : "Engine", val(p.engine)],
+        [Zap, isHindi ? "पावर" : "Power", val(p.power)],
+        [Gauge, isHindi ? "माइलेज" : "Mileage", val(p.mileage)],
+        [Fuel, isHindi ? "ईंधन" : "Fuel", val(p.fuel)],
+        [Package, isHindi ? "बूट स्पेस" : "Boot space", val(p.boot)],
+        [ShieldCheck, isHindi ? "एयरबैग" : "Airbags", val(p.airbags)],
+        [Cpu, isHindi ? "ट्रांसमिशन" : "Transmission", val(p.trans)],
+        [Armchair, isHindi ? "बॉडी प्रकार" : "Body type", val(p.type)],
       ]
       : bike
         ? [
-          [Cog, "Engine", val(p.engine)],
-          [Zap, "Power", val(p.power)],
-          [Gauge, "Mileage", val(p.mileage)],
-          [Fuel, "Fuel", val(p.fuel)],
-          [Disc3, "Brakes", val(p.brakes)],
-          [Armchair, "Type", val(p.type)],
+          [Cog, isHindi ? "इंजन" : "Engine", val(p.engine)],
+          [Zap, isHindi ? "पावर" : "Power", val(p.power)],
+          [Gauge, isHindi ? "माइलेज" : "Mileage", val(p.mileage)],
+          [Fuel, isHindi ? "ईंधन" : "Fuel", val(p.fuel)],
+          [Disc3, isHindi ? "ब्रेक" : "Brakes", val(p.brakes)],
+          [Armchair, isHindi ? "प्रकार" : "Type", val(p.type)],
         ]
         : [
-          [Armchair, "Type", val(p.type)],
+          [Armchair, isHindi ? "प्रकार" : "Type", val(p.type)],
           [
             BadgePercent,
-            "Discount",
-            p.discount ? `${p.discount}% off` : null,
+            isHindi ? "छूट" : "Discount",
+            p.discount ? `${p.discount}% ${isHindi ? "छूट" : "off"}` : null,
           ],
           [CircleDollarSign, "MRP", isAuthenticated && p.mrp ? inr(p.mrp) : null],
-          [BadgeCheck, "Brand", p.brand],
+          [BadgeCheck, isHindi ? "ब्रांड" : "Brand", p.brand],
         ]
   ).filter((h) => h[2]);
 
   const specGroups = car
     ? [
       [
-        "General",
+        isHindi ? "सामान्य" : "General",
         [
-          ["CSD Index / SKU", skuNumber],
-          ["Manufacturer Code", mfgCode],
-          ["Brand", p.brand],
-          ["Body type", p.type],
-          ["Transmission", p.trans],
-          ["Fuel type", val(p.fuel)],
-          ["Colours", val(p.colors)],
+          [isHindi ? "सीएसडी इंडेक्स / SKU" : "CSD Index / SKU", skuNumber],
+          [isHindi ? "निर्माता कोड" : "Manufacturer Code", mfgCode],
+          [isHindi ? "ब्रांड" : "Brand", p.brand],
+          [isHindi ? "बॉडी प्रकार" : "Body type", p.type],
+          [isHindi ? "ट्रांसमिशन" : "Transmission", p.trans],
+          [isHindi ? "ईंधन प्रकार" : "Fuel type", val(p.fuel)],
+          [isHindi ? "रंग" : "Colours", val(p.colors)],
         ],
       ],
       [
-        "Engine & performance",
+        isHindi ? "इंजन एवं प्रदर्शन" : "Engine & performance",
         [
-          ["Engine", p.engine],
-          ["Max power", p.power],
-          ["Mileage (ARAI)", p.mileage],
+          [isHindi ? "इंजन" : "Engine", p.engine],
+          [isHindi ? "अधिकतम पावर" : "Max power", p.power],
+          [isHindi ? "माइलेज (ARAI)" : "Mileage (ARAI)", p.mileage],
         ],
       ],
       [
-        "Dimensions & safety",
+        isHindi ? "आयाम एवं सुरक्षा" : "Dimensions & safety",
         [
-          ["Boot space", p.boot],
-          ["Airbags", p.airbags],
+          [isHindi ? "बूट स्पेस" : "Boot space", p.boot],
+          [isHindi ? "एयरबैग" : "Airbags", p.airbags],
         ],
       ],
     ]
     : bike
       ? [
         [
-          "General",
+          isHindi ? "सामान्य" : "General",
           [
-            ["CSD Index / SKU", skuNumber],
-            ["Manufacturer Code", mfgCode],
-            ["Brand", p.brand],
-            ["Type", p.type],
-            ["Fuel type", val(p.fuel)],
-            ["Colours", val(p.colors)],
+            [isHindi ? "सीएसडी इंडेक्स / SKU" : "CSD Index / SKU", skuNumber],
+            [isHindi ? "निर्माता कोड" : "Manufacturer Code", mfgCode],
+            [isHindi ? "ब्रांड" : "Brand", p.brand],
+            [isHindi ? "प्रकार" : "Type", p.type],
+            [isHindi ? "ईंधन प्रकार" : "Fuel type", val(p.fuel)],
+            [isHindi ? "रंग" : "Colours", val(p.colors)],
           ],
         ],
         [
-          "Engine & performance",
+          isHindi ? "इंजन एवं प्रदर्शन" : "Engine & performance",
           [
-            ["Engine", p.engine],
-            ["Max power", p.power],
-            ["Mileage", p.mileage],
+            [isHindi ? "इंजन" : "Engine", p.engine],
+            [isHindi ? "अधिकतम पावर" : "Max power", p.power],
+            [isHindi ? "माइलेज" : "Mileage", p.mileage],
           ],
         ],
-        ["Chassis", [["Brakes (front / rear)", p.brakes]]],
+        [isHindi ? "चेसिस" : "Chassis", [[isHindi ? "ब्रेक (फ्रंट / रियर)" : "Brakes (front / rear)", p.brakes]]],
       ]
       : [
         [
-          "General",
+          isHindi ? "सामान्य" : "General",
           [
-            ["CSD Index / SKU", skuNumber],
-            ["Manufacturer Code", mfgCode],
-            ["Brand", p.brand],
-            ["Type", p.type],
+            [isHindi ? "सीएसडी इंडेक्स / SKU" : "CSD Index / SKU", skuNumber],
+            [isHindi ? "निर्माता कोड" : "Manufacturer Code", mfgCode],
+            [isHindi ? "ब्रांड" : "Brand", p.brand],
+            [isHindi ? "प्रकार" : "Type", p.type],
           ],
         ],
         [
-          "Pricing",
+          isHindi ? "मूल्य विवरण" : "Pricing",
           [
-            ["Offer price", isAuthenticated ? inr(p.lo) : "Login to view"],
-            ["MRP", isAuthenticated ? (p.mrp ? inr(p.mrp) : null) : "Login to view"],
-            ["You save", isAuthenticated && p.mrp && p.lo != null && p.mrp > p.lo ? inr(p.mrp - p.lo) : null],
+            [isHindi ? "ऑफ़र मूल्य" : "Offer price", isAuthenticated ? inr(p.lo) : (isHindi ? "देखने के लिए लॉगिन करें" : "Login to view")],
+            ["MRP", isAuthenticated ? (p.mrp ? inr(p.mrp) : null) : (isHindi ? "देखने के लिए लॉगिन करें" : "Login to view")],
+            [isHindi ? "आपकी बचत" : "You save", isAuthenticated && p.mrp && p.lo != null && p.mrp > p.lo ? inr(p.mrp - p.lo) : null],
           ],
         ],
       ];
 
   const about = [
     p.name,
-    p.brand && `from ${p.brand}`,
+    p.brand && (isHindi ? `(${p.brand})` : `from ${p.brand}`),
     !isAuthenticated
-      ? "Log in to view the concessional price."
+      ? (isHindi ? "रियायती मूल्य देखने के लिए लॉगिन करें।" : "Log in to view the concessional price.")
       : p.price != null
-        ? `Available on the CSD AFD portal at concessional price ${inr(p.price)} (ex-showroom, subject to supply order terms).`
-        : "Price is not available right now.",
+        ? (isHindi
+          ? `सीएसडी एएफडी पोर्टल पर रियायती मूल्य ${inr(p.price)} पर उपलब्ध (एक्स-शोरूम, सप्लाई ऑर्डर की शर्तों के अधीन)।`
+          : `Available on the CSD AFD portal at concessional price ${inr(p.price)} (ex-showroom, subject to supply order terms).`)
+        : (isHindi ? "अभी मूल्य उपलब्ध नहीं है।" : "Price is not available right now."),
   ]
     .filter(Boolean)
     .join(" ");
 
   const tabs = [
-    ["overview", "Overview"],
-    ["specs", "Specifications"],
-    ...(p.featureGroups?.length ? [["features", "Features"]] : []),
+    ["overview", isHindi ? "अवलोकन" : "Overview"],
+    ["specs", isHindi ? "विनिर्देश" : "Specifications"],
+    ...(p.featureGroups?.length ? [["features", isHindi ? "विशेषताएं" : "Features"]] : []),
   ];
   const copy = () => {
     navigator.clipboard?.writeText(window.location.href);
@@ -746,7 +750,7 @@ export default function ProductDetails() {
       <nav className="bc" aria-label="Breadcrumb">
         <ol>
           <li>
-            <Link to="/">Home</Link>
+            <Link to="/">{t('common.home')}</Link>
             <ChevronRight size={14} aria-hidden />
           </li>
           <li>
@@ -808,13 +812,14 @@ export default function ProductDetails() {
             <div className="pdp-spec-box-header">
               <div className="pdp-spec-header-top">
                 <span className="pdp-spec-header-title">
-                  CSD AFD DEMAND SPECIFICATIONS
+                  {isHindi ? "सीएसडी एएफडी मांग विनिर्देश" : "CSD AFD DEMAND SPECIFICATIONS"}
                 </span>
               
               </div>
               <p className="micro muted pdp-spec-desc-text">
-                Additional Description of Product: Approved defence concessional
-                allocation model.
+                {isHindi
+                  ? "उत्पाद का अतिरिक्त विवरण: स्वीकृत रक्षा रियायती आवंटन मॉडल।"
+                  : "Additional Description of Product: Approved defence concessional allocation model."}
               </p>
             </div>
 
@@ -898,9 +903,9 @@ export default function ProductDetails() {
       {similar.length > 0 && (
         <section aria-labelledby="sim">
           <div className="sec-h">
-            <h2 id="sim">Similar {CAT_PLURAL[p.category].toLowerCase()}</h2>
+            <h2 id="sim">{isHindi ? "समान उत्पाद" : `Similar ${CAT_PLURAL[p.category].toLowerCase()}`}</h2>
             <Link className="more" to={`/products?cat=${p.category}`}>
-              View all <ArrowRight size={15} aria-hidden />
+              {t('common.viewAll')} <ArrowRight size={15} aria-hidden />
             </Link>
           </div>
           <div className="pgrid">
@@ -914,8 +919,8 @@ export default function ProductDetails() {
 
       <div className="mbar">
         <div>
-          <small>{appl ? "Price" : "Starting at"}</small>
-          <strong>{isAuthenticated ? priceFrom(p) : "Login to view"}</strong>
+          <small>{appl ? (isHindi ? "मूल्य" : "Price") : (isHindi ? "शुरुआती मूल्य" : "Starting at")}</small>
+          <strong>{isAuthenticated ? priceFrom(p) : t('public.catalog.loginToSeePrice')}</strong>
         </div>
         <button
           className={`btn ${!isAuthenticated ? "btn-disabled-login" : ""}`}
@@ -929,14 +934,14 @@ export default function ProductDetails() {
             }
           }}
           disabled={!isAuthenticated}
-          title={!isAuthenticated ? "Please log in to proceed" : undefined}
+          title={!isAuthenticated ? (isHindi ? "आगे बढ़ने के लिए कृपया लॉगिन करें" : "Please log in to proceed") : undefined}
         >
           {!isAuthenticated ? (
             <Lock size={16} aria-hidden />
           ) : (
             <ShoppingCart size={16} aria-hidden />
           )}
-          {!isAuthenticated ? "Login to checkout" : "Add to cart"}
+          {!isAuthenticated ? (isHindi ? "चेकआउट के लिए लॉगिन करें" : "Login to checkout") : t('public.catalog.addToCart')}
         </button>
       </div>
     </div>

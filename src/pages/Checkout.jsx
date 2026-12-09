@@ -4,6 +4,7 @@ import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 import { useCreateDemandMutation } from '../redux/api/demandApi.js';
+import { useTranslation } from '../i18n/index.js';
 import { useGetMyProfileQuery, useUploadFileMutation } from '../redux/api/beneficiaryApi.js';
 import { useGetDepotsQuery, useGetDealersQuery, useGetUrcsQuery, useGetPriceZonesQuery, useGetAvailableStatesQuery } from '../redux/api/orgApi.js';
 import { INDIAN_STATES, PAY_LEVELS } from '../utils/locations.js';
@@ -17,6 +18,7 @@ export default function Checkout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const { data: profileData } = useGetMyProfileQuery();
   const [createDemandMutation, { isLoading: isCreatingDemand }] = useCreateDemandMutation();
@@ -125,10 +127,10 @@ export default function Checkout() {
       <div className="checkout-page-container text-center py-lg">
         <div className="checkout-card p-5 text-center">
           <AlertCircle size={40} className="text-danger mx-auto mb-2" />
-          <h2>No Product Selected for Checkout</h2>
-          <p className="muted mb-4">Please select a product and procurement specification from the catalogue before proceeding.</p>
+          <h2>{t('checkout.checkout.noProductTitle')}</h2>
+          <p className="muted mb-4">{t('checkout.checkout.noProductText')}</p>
           <Link to="/products" className="btn-primary-action inline-flex mx-auto">
-            Browse Catalogue
+            {t('checkout.checkout.browseCatalogue')}
           </Link>
         </div>
       </div>
@@ -353,10 +355,10 @@ export default function Checkout() {
 
       <div className="checkout-header-section">
         <h1 className="checkout-page-heading">
-          Checkout
+          {t('checkout.checkout.title')}
         </h1>
         <p className="checkout-page-subheading">
-          Complete your official CSD concessional demand application with statutory declarations and document attachments.
+          {t('checkout.checkout.subtitle')}
         </p>
       </div>
 

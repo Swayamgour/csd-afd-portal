@@ -22,22 +22,23 @@ import {
   findStateByCode,
   findStateByName,
 } from './stateCities.js';
+import { useTranslation } from '../../i18n/index.js';
 
 const LIST_ROUTE = '/oem/dealer-requests';
 
 const MANDATORY_DOC_DEFS = [
-  { key: 'dealerRegistrationRequest', label: '1. Dealer Registration Request (OEM Letter)', required: true },
-  { key: 'dealerAcceptanceLetter', label: '2. Dealer Acceptance Letter', required: true },
-  { key: 'gstCertificate', label: '3. GST Registration Certificate', required: true },
-  { key: 'caCertificateGst', label: '4. CA Certificate for GST Turnover/Status', required: true },
-  { key: 'panCard', label: '5. PAN Card Copy of Dealer/Firm', required: true },
-  { key: 'electricityBillAddressProof', label: '6. Showroom Electricity Bill / Address Proof', required: true },
-  { key: 'idProof', label: '7. ID Proof of Authorized Signatory', required: true },
-  { key: 'bankCancelledCheque', label: '8. Bank Cancelled Cheque / Mandate Form', required: true },
-  { key: 'authorizedDealershipCert', label: '10. Dealership Agreement / Authorization Certificate', required: true },
-  { key: 'ownersContactDetails', label: '11. Owners / Directors / Partners Contact Details', required: true },
-  { key: 'gstCompositionCert', label: '12. GST Composition / Non-Composition Declaration', required: true },
-  { key: 'indemnityBond', label: 'Indemnity Bond Document', required: false },
+  { key: 'dealerRegistrationRequest', label: '1. Dealer Registration Request (OEM Letter)', labelHi: '1. डीलर पंजीकरण अनुरोध (OEM पत्र)', required: true },
+  { key: 'dealerAcceptanceLetter', label: '2. Dealer Acceptance Letter', labelHi: '2. डीलर स्वीकृति पत्र', required: true },
+  { key: 'gstCertificate', label: '3. GST Registration Certificate', labelHi: '3. GST पंजीकरण प्रमाणपत्र', required: true },
+  { key: 'caCertificateGst', label: '4. CA Certificate for GST Turnover/Status', labelHi: '4. GST टर्नओवर/स्थिति हेतु CA प्रमाणपत्र', required: true },
+  { key: 'panCard', label: '5. PAN Card Copy of Dealer/Firm', labelHi: '5. फ़र्म/डीलर के PAN कार्ड की प्रति', required: true },
+  { key: 'electricityBillAddressProof', label: '6. Showroom Electricity Bill / Address Proof', labelHi: '6. शोरूम बिजली बिल / पता प्रमाण', required: true },
+  { key: 'idProof', label: '7. ID Proof of Authorized Signatory', labelHi: '7. अधिकृत हस्ताक्षरकर्ता का पहचान प्रमाण', required: true },
+  { key: 'bankCancelledCheque', label: '8. Bank Cancelled Cheque / Mandate Form', labelHi: '8. बैंक रद्द चेक / मैंडेट फ़ॉर्म', required: true },
+  { key: 'authorizedDealershipCert', label: '10. Dealership Agreement / Authorization Certificate', labelHi: '10. डीलरशिप समझौता / प्राधिकरण प्रमाणपत्र', required: true },
+  { key: 'ownersContactDetails', label: '11. Owners / Directors / Partners Contact Details', labelHi: '11. स्वामी / निदेशक / साझेदार संपर्क विवरण', required: true },
+  { key: 'gstCompositionCert', label: '12. GST Composition / Non-Composition Declaration', labelHi: '12. GST कंपोजिशन / नॉन-कंपोजिशन घोषणा', required: true },
+  { key: 'indemnityBond', label: 'Indemnity Bond Document', labelHi: 'क्षतिपूर्ति बांड दस्तावेज़', required: false },
 ];
 
 // Fields appear on the form in exactly this order (serial wise).
@@ -94,82 +95,82 @@ const EMPTY = {
   indemnityBondSubmitted: true,
 };
 // Returns an error message for one field ('' when OK). Used on blur and on "Next".
-function validateField(k, f) {
+function validateField(k, f, isHindi = false) {
   switch (k) {
     case 'name': {
       const v = (f.name || '').trim();
-      if (!v) return 'Proposed Dealer Name is required';
-      if (v.length < 3) return 'Dealer Name must be at least 3 characters';
+      if (!v) return isHindi ? 'प्रस्तावित डीलर नाम आवश्यक है' : 'Proposed Dealer Name is required';
+      if (v.length < 3) return isHindi ? 'डीलर नाम कम से कम 3 अक्षरों का होना चाहिए' : 'Dealer Name must be at least 3 characters';
       return '';
     }
     case 'proposedCode': {
       if (!f.proposedCode) return '';
-      return /^[A-Za-z0-9_-]{2,30}$/.test(f.proposedCode.trim()) ? '' : 'Only letters, digits, - and _ allowed (2-30 chars)';
+      return /^[A-Za-z0-9_-]{2,30}$/.test(f.proposedCode.trim()) ? '' : (isHindi ? 'केवल अक्षर, अंक, - और _ अनुमत हैं (2-30 वर्ण)' : 'Only letters, digits, - and _ allowed (2-30 chars)');
     }
     case 'dealershipType':
-      return f.dealershipType ? '' : 'Dealership Type is required';
+      return f.dealershipType ? '' : (isHindi ? 'डीलरशिप प्रकार आवश्यक है' : 'Dealership Type is required');
     case 'person': {
       const v = (f.person || '').trim();
-      if (!v) return 'Contact Person / Proprietor name is required';
-      if (v.length < 2) return 'Name must be at least 2 characters';
-      if (!/^[a-zA-Z\s.'-]+$/.test(v)) return 'Contact person name must contain letters only';
+      if (!v) return isHindi ? 'संपर्क व्यक्ति / मालिक का नाम आवश्यक है' : 'Contact Person / Proprietor name is required';
+      if (v.length < 2) return isHindi ? 'नाम कम से कम 2 अक्षरों का होना चाहिए' : 'Name must be at least 2 characters';
+      if (!/^[a-zA-Z\s.'-]+$/.test(v)) return isHindi ? 'संपर्क व्यक्ति के नाम में केवल अक्षर होने चाहिए' : 'Contact person name must contain letters only';
       return '';
     }
     case 'phone': {
       const v = (f.phone || '').trim();
-      if (!v) return '10-digit Mobile Number is required';
-      if (v.length !== 10) return 'Mobile Number must be exactly 10 digits';
-      if (!/^[6-9]\d{9}$/.test(v)) return 'Invalid mobile number. Must start with 6, 7, 8, or 9';
+      if (!v) return isHindi ? '10 अंकों का मोबाइल नंबर आवश्यक है' : '10-digit Mobile Number is required';
+      if (v.length !== 10) return isHindi ? 'मोबाइल नंबर ठीक 10 अंकों का होना चाहिए' : 'Mobile Number must be exactly 10 digits';
+      if (!/^[6-9]\d{9}$/.test(v)) return isHindi ? 'अमान्य मोबाइल नंबर। 6, 7, 8 या 9 से शुरू होना चाहिए' : 'Invalid mobile number. Must start with 6, 7, 8, or 9';
       return '';
     }
     case 'landline': {
       if (!f.landline || !f.landline.trim()) return '';
       const digits = f.landline.replace(/\D/g, '');
-      return digits.length < 6 || digits.length > 12 ? 'Landline / Alt Phone must contain 6 to 12 digits' : '';
+      return digits.length < 6 || digits.length > 12 ? (isHindi ? 'लैंडलाइन / वैकल्पिक फ़ोन में 6 से 12 अंक होने चाहिए' : 'Landline / Alt Phone must contain 6 to 12 digits') : '';
     }
     case 'email': {
       const v = (f.email || '').trim();
-      if (!v) return 'Email Address is required for official CSD notifications';
-      return EMAIL_RE.test(v) ? '' : 'Enter a valid email address (e.g. dealer@company.com)';
+      if (!v) return isHindi ? 'आधिकारिक सीएसडी सूचनाओं के लिए ईमेल पता आवश्यक है' : 'Email Address is required for official CSD notifications';
+      return EMAIL_RE.test(v) ? '' : (isHindi ? 'मान्य ईमेल पता दर्ज करें (उदा. dealer@company.com)' : 'Enter a valid email address (e.g. dealer@company.com)');
     }
     case 'gstin': {
       const v = (f.gstin || '').trim().toUpperCase();
-      if (!v) return 'GSTIN is required for dealer registration';
-      if (v.length !== 15) return 'GSTIN must be exactly 15 characters';
-      if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(v)) return 'Invalid GSTIN format (e.g. 09AAACH2234P1Z2)';
-      if (!findStateByCode(v.substring(0, 2))) return `GSTIN state code (${v.substring(0, 2)}) is not a valid GST state code`;
-      if (f.stateCode && !v.startsWith(f.stateCode)) return `GSTIN state code prefix (${v.substring(0, 2)}) does not match State Code (${f.stateCode})`;
-      if (f.panNumber && v.substring(2, 12) !== f.panNumber.trim().toUpperCase()) return 'GSTIN PAN segment does not match entered PAN Number';
+      if (!v) return isHindi ? 'डीलर पंजीकरण के लिए GSTIN आवश्यक है' : 'GSTIN is required for dealer registration';
+      if (v.length !== 15) return isHindi ? 'GSTIN ठीक 15 अक्षरों का होना चाहिए' : 'GSTIN must be exactly 15 characters';
+      if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(v)) return isHindi ? 'अमान्य GSTIN प्रारूप (उदा. 09AAACH2234P1Z2)' : 'Invalid GSTIN format (e.g. 09AAACH2234P1Z2)';
+      if (!findStateByCode(v.substring(0, 2))) return isHindi ? `GSTIN राज्य कोड (${v.substring(0, 2)}) मान्य GST राज्य कोड नहीं है` : `GSTIN state code (${v.substring(0, 2)}) is not a valid GST state code`;
+      if (f.stateCode && !v.startsWith(f.stateCode)) return isHindi ? `GSTIN राज्य कोड उपसर्ग (${v.substring(0, 2)}) राज्य कोड (${f.stateCode}) से मेल नहीं खाता` : `GSTIN state code prefix (${v.substring(0, 2)}) does not match State Code (${f.stateCode})`;
+      if (f.panNumber && v.substring(2, 12) !== f.panNumber.trim().toUpperCase()) return isHindi ? 'GSTIN का PAN भाग दर्ज PAN संख्या से मेल नहीं खाता' : 'GSTIN PAN segment does not match entered PAN Number';
       return '';
     }
     case 'panNumber': {
       const v = (f.panNumber || '').trim().toUpperCase();
-      if (!v) return 'PAN Number is required';
-      if (v.length !== 10) return 'PAN Number must be exactly 10 characters';
-      if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(v)) return 'Invalid PAN format (e.g. AAACH2234P)';
+      if (!v) return isHindi ? 'PAN संख्या आवश्यक है' : 'PAN Number is required';
+      if (v.length !== 10) return isHindi ? 'PAN संख्या ठीक 10 अक्षरों की होनी चाहिए' : 'PAN Number must be exactly 10 characters';
+      if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(v)) return isHindi ? 'अमान्य PAN प्रारूप (उदा. AAACH2234P)' : 'Invalid PAN format (e.g. AAACH2234P)';
       return '';
     }
     case 'state':
-      return f.state && f.state.trim() ? '' : 'State is required';
+      return f.state && f.state.trim() ? '' : (isHindi ? 'राज्य आवश्यक है' : 'State is required');
     case 'stateCode':
-      return f.stateCode ? '' : 'State Code is required (select a State)';
+      return f.stateCode ? '' : (isHindi ? 'राज्य कोड आवश्यक है (राज्य चुनें)' : 'State Code is required (select a State)');
     case 'city': {
       const v = (f.city || '').trim();
-      if (!v) return f.cityOther ? 'Enter the city name' : 'City is required';
-      if (v.length < 2) return 'City must be at least 2 characters';
+      if (!v) return f.cityOther ? (isHindi ? 'शहर का नाम दर्ज करें' : 'Enter the city name') : (isHindi ? 'शहर आवश्यक है' : 'City is required');
+      if (v.length < 2) return isHindi ? 'शहर कम से कम 2 अक्षरों का होना चाहिए' : 'City must be at least 2 characters';
       return '';
     }
     case 'pincode': {
       const v = (f.pincode || '').trim();
-      if (!v) return 'Pincode is required';
-      if (v.length !== 6) return 'Pincode must be exactly 6 digits';
-      if (!/^[1-9][0-9]{5}$/.test(v)) return 'Invalid 6-digit Pincode (cannot start with 0)';
+      if (!v) return isHindi ? 'पिनकोड आवश्यक है' : 'Pincode is required';
+      if (v.length !== 6) return isHindi ? 'पिनकोड ठीक 6 अंकों का होना चाहिए' : 'Pincode must be exactly 6 digits';
+      if (!/^[1-9][0-9]{5}$/.test(v)) return isHindi ? 'अमान्य 6-अंकीय पिनकोड (0 से शुरू नहीं हो सकता)' : 'Invalid 6-digit Pincode (cannot start with 0)';
       return '';
     }
     case 'address': {
       const v = (f.address || '').trim();
-      if (!v) return 'Full showroom / dealership address is required';
-      if (v.length < 5) return 'Address must be at least 5 characters';
+      if (!v) return isHindi ? 'पूर्ण शोरूम / डीलरशिप पता आवश्यक है' : 'Full showroom / dealership address is required';
+      if (v.length < 5) return isHindi ? 'पता कम से कम 5 अक्षरों का होना चाहिए' : 'Address must be at least 5 characters';
       return '';
     }
     default:
@@ -222,9 +223,10 @@ function buildDealerDetailsPayload(f) {
 }
 
 function Stepper({ step }) {
+  const { isHindi } = useTranslation();
   const items = [
-    { n: 1, label: 'Dealership Details' },
-    { n: 2, label: 'Documents & Photos' },
+    { n: 1, label: isHindi ? 'डीलरशिप विवरण' : 'Dealership Details' },
+    { n: 2, label: isHindi ? 'दस्तावेज़ व फ़ोटो' : 'Documents & Photos' },
   ];
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18, flexWrap: 'wrap' }}>
@@ -261,6 +263,7 @@ function Stepper({ step }) {
 }
 
 export default function NewDealerRequestPage() {
+  const { isHindi } = useTranslation();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [f, setF] = useState(EMPTY);
@@ -328,14 +331,14 @@ export default function NewDealerRequestPage() {
     // live re-check of a field that already shows an error
     if (errors[k]) {
       const merged = { ...f, [k]: val };
-      setError(k, validateField(k, merged));
+      setError(k, validateField(k, merged, isHindi));
     }
     // GST related errors clear once state / pan change
     if (k === 'state' && errors.gstin) setError('gstin', '');
     if (apiErr) setApiErr('');
   };
 
-  const onBlur = (k) => () => setError(k, validateField(k, f));
+  const onBlur = (k) => () => setError(k, validateField(k, f, isHindi));
 
   const stateCities = useMemo(() => citiesForState(f.state), [f.state]);
   const gstLocksState = f.gstin.length >= 2 && Boolean(findStateByCode(f.gstin.substring(0, 2)));
@@ -366,7 +369,7 @@ export default function NewDealerRequestPage() {
   const validateStep1 = () => {
     const e = {};
     FIELD_ORDER.forEach((k) => {
-      const msg = validateField(k, f);
+      const msg = validateField(k, f, isHindi);
       if (msg) e[k] = msg;
     });
     setErrors(e);
@@ -441,7 +444,7 @@ export default function NewDealerRequestPage() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-      applyApiError(err, 'Unable to verify dealership details.');
+      applyApiError(err, isHindi ? 'डीलरशिप विवरण सत्यापित करने में असमर्थ।' : 'Unable to verify dealership details.');
     }
   };
 
@@ -498,7 +501,7 @@ export default function NewDealerRequestPage() {
   const submit = async () => {
     setApiErr('');
     // safety net: re-check step 1 before sending
-    const bad = FIELD_ORDER.find((k) => validateField(k, f));
+    const bad = FIELD_ORDER.find((k) => validateField(k, f, isHindi));
     if (bad) {
       setStep(1);
       validateStep1();
@@ -524,7 +527,7 @@ export default function NewDealerRequestPage() {
       await create(payload).unwrap();
       navigate(LIST_ROUTE);
     } catch (err) {
-      applyApiError(err, 'Failed to raise dealer request.');
+      applyApiError(err, isHindi ? 'डीलर अनुरोध सबमिट करने में विफल।' : 'Failed to raise dealer request.');
     }
   };
 
@@ -534,16 +537,16 @@ export default function NewDealerRequestPage() {
   return (
     <>
       <PageHeader
-        title="New Dealer Appointment Request"
-        subtitle="CSD Letter 902 (12 Documents & Scrutiny) + Letter 201 (Depot Verification)"
+        title={isHindi ? 'नया डीलर नियुक्ति अनुरोध' : 'New Dealer Appointment Request'}
+        subtitle={isHindi ? 'सीएसडी पत्र 902 (12 दस्तावेज़ व जांच) + पत्र 201 (डिपो सत्यापन)' : 'CSD Letter 902 (12 Documents & Scrutiny) + Letter 201 (Depot Verification)'}
         breadcrumbs={[
-          { label: 'OEM Portal', href: '/oem/dashboard' },
-          { label: 'Dealer Requests', href: LIST_ROUTE },
-          { label: 'New Request' },
+          { label: isHindi ? 'OEM पोर्टल' : 'OEM Portal', href: '/oem/dashboard' },
+          { label: isHindi ? 'डीलर अनुरोध' : 'Dealer Requests', href: LIST_ROUTE },
+          { label: isHindi ? 'नया अनुरोध' : 'New Request' },
         ]}
         actions={
           <Button variant="outline" size="sm" icon={ArrowLeft} onClick={goBackToList} disabled={submitting}>
-            Back to requests
+            {isHindi ? 'अनुरोधों पर वापस जाएं' : 'Back to requests'}
           </Button>
         }
       />
@@ -570,14 +573,18 @@ export default function NewDealerRequestPage() {
             {errCount > 0 && (
               <div className="alert-banner error small mb-2 row align-center gap-1" role="alert">
                 <AlertCircle size={16} />
-                <span>Please correct the {errCount} highlighted field error(s) before continuing.</span>
+                <span>
+                  {isHindi
+                    ? `आगे बढ़ने से पहले कृपया हाइलाइट की गई ${errCount} फ़ील्ड त्रुटि(यां) सुधारें।`
+                    : `Please correct the ${errCount} highlighted field error(s) before continuing.`}
+                </span>
               </div>
             )}
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
               <Input
                 id="dr-name"
-                label="Proposed Dealer Name"
+                label={isHindi ? 'प्रस्तावित डीलर नाम' : 'Proposed Dealer Name'}
                 required
                 value={f.name}
                 onChange={set('name')}
@@ -589,36 +596,36 @@ export default function NewDealerRequestPage() {
 
               <Input
                 id="dr-proposedCode"
-                label="Proposed Dealer Code"
+                label={isHindi ? 'प्रस्तावित डीलर कोड' : 'Proposed Dealer Code'}
                 value={f.proposedCode}
                 onChange={set('proposedCode')}
                 onBlur={onBlur('proposedCode')}
                 error={errors.proposedCode}
-                helperText="Unique code (e.g. DL-ND-001)"
+                helperText={isHindi ? 'अद्वितीय कोड (उदा. DL-ND-001)' : 'Unique code (e.g. DL-ND-001)'}
                 placeholder="e.g. DL-ND-001"
                 maxLength={30}
               />
 
               <Select
                 id="dr-dealershipType"
-                label="Dealership Type"
+                label={isHindi ? 'डीलरशिप प्रकार' : 'Dealership Type'}
                 required
                 value={f.dealershipType}
                 onChange={set('dealershipType')}
                 error={errors.dealershipType}
-                placeholder={categoriesLoading ? 'Loading categories...' : 'Select Dealership Type'}
+                placeholder={categoriesLoading ? (isHindi ? 'श्रेणियां लोड हो रही हैं...' : 'Loading categories...') : (isHindi ? 'डीलरशिप प्रकार चुनें' : 'Select Dealership Type')}
                 disabled={categoriesLoading}
                 options={categoryOptions}
               />
               {categoriesError && !errors.dealershipType && (
                 <p className="err" role="alert" style={{ gridColumn: '1 / -1', margin: 0 }}>
-                  Could not load categories. Please refresh the page.
+                  {isHindi ? 'श्रेणियां लोड नहीं हो सकीं। कृपया पृष्ठ रीफ़्रेश करें।' : 'Could not load categories. Please refresh the page.'}
                 </p>
               )}
 
               <Input
                 id="dr-person"
-                label="Contact Person / Proprietor"
+                label={isHindi ? 'संपर्क व्यक्ति / मालिक' : 'Contact Person / Proprietor'}
                 required
                 value={f.person}
                 onChange={set('person')}
@@ -626,12 +633,12 @@ export default function NewDealerRequestPage() {
                 error={errors.person}
                 placeholder="e.g. Rakesh Kumar"
                 maxLength={80}
-                helperText="Letters and spaces only"
+                helperText={isHindi ? 'केवल अक्षर और रिक्त स्थान' : 'Letters and spaces only'}
               />
 
               <Input
                 id="dr-phone"
-                label="Mobile Number"
+                label={isHindi ? 'मोबाइल नंबर' : 'Mobile Number'}
                 required
                 inputMode="numeric"
                 maxLength={10}
@@ -640,12 +647,12 @@ export default function NewDealerRequestPage() {
                 onBlur={onBlur('phone')}
                 error={errors.phone}
                 placeholder="e.g. 9876543210 (10 digits)"
-                helperText="Strict 10-digit numeric mobile (6-9)"
+                helperText={isHindi ? 'सख्त 10-अंकीय मोबाइल (6-9)' : 'Strict 10-digit numeric mobile (6-9)'}
               />
 
               <Input
                 id="dr-landline"
-                label="Landline / Alt Phone"
+                label={isHindi ? 'लैंडलाइन / वैकल्पिक फ़ोन' : 'Landline / Alt Phone'}
                 value={f.landline}
                 onChange={set('landline')}
                 onBlur={onBlur('landline')}
@@ -656,7 +663,7 @@ export default function NewDealerRequestPage() {
 
               <Input
                 id="dr-email"
-                label="Email Address"
+                label={isHindi ? 'ईमेल पता' : 'Email Address'}
                 type="email"
                 required
                 value={f.email}
@@ -668,7 +675,7 @@ export default function NewDealerRequestPage() {
 
               <Input
                 id="dr-gstin"
-                label="GSTIN (15 Digits)"
+                label={isHindi ? 'GSTIN (15 अंक)' : 'GSTIN (15 Digits)'}
                 required
                 maxLength={15}
                 value={f.gstin}
@@ -678,14 +685,14 @@ export default function NewDealerRequestPage() {
                 placeholder="e.g. 06AAACH2234P1Z2"
                 helperText={
                   scrutiny.gstStateMatch && scrutiny.gstPanMatch
-                    ? '✓ PAN, State and State Code picked from GSTIN'
-                    : 'PAN, State and State Code are filled automatically'
+                    ? (isHindi ? '✓ GSTIN से PAN, राज्य और राज्य कोड स्वतः चयनित' : '✓ PAN, State and State Code picked from GSTIN')
+                    : (isHindi ? 'PAN, राज्य और राज्य कोड स्वतः भर जाएंगे' : 'PAN, State and State Code are filled automatically')
                 }
               />
 
               <Input
                 id="dr-panNumber"
-                label="PAN Number (10 Digits)"
+                label={isHindi ? 'PAN संख्या (10 अक्षर)' : 'PAN Number (10 Digits)'}
                 required
                 maxLength={10}
                 value={f.panNumber}
@@ -694,35 +701,35 @@ export default function NewDealerRequestPage() {
                 error={errors.panNumber}
                 readOnly={gstLocksPan}
                 placeholder="e.g. AAACH2234P"
-                helperText={gstLocksPan ? 'Auto-picked from GSTIN (chars 3-12)' : 'Chars 3-12 of GSTIN'}
+                helperText={gstLocksPan ? (isHindi ? 'GSTIN (अक्षर 3-12) से स्वतः प्राप्त' : 'Auto-picked from GSTIN (chars 3-12)') : (isHindi ? 'GSTIN के अक्षर 3-12' : 'Chars 3-12 of GSTIN')}
               />
 
               <Select
                 id="dr-state"
-                label="State"
+                label={isHindi ? 'राज्य' : 'State'}
                 required
                 value={f.state}
                 onChange={set('state')}
                 error={errors.state}
                 disabled={gstLocksState}
-                placeholder="Select State"
+                placeholder={isHindi ? 'राज्य चुनें' : 'Select State'}
                 options={STATE_OPTIONS}
               />
 
               <Input
                 id="dr-stateCode"
-                label="State Code (2 Digits)"
+                label={isHindi ? 'राज्य कोड (2 अंक)' : 'State Code (2 Digits)'}
                 required
                 value={f.stateCode}
                 readOnly
                 error={errors.stateCode}
-                placeholder="Auto from State"
-                helperText="Auto-filled from GSTIN / State"
+                placeholder={isHindi ? 'राज्य से स्वतः' : 'Auto from State'}
+                helperText={isHindi ? 'GSTIN / राज्य से स्वतः भरा हुआ' : 'Auto-filled from GSTIN / State'}
               />
 
               <Input
                 id="dr-district"
-                label="District"
+                label={isHindi ? 'जिला' : 'District'}
                 value={f.district}
                 onChange={set('district')}
                 error={errors.district}
@@ -732,15 +739,15 @@ export default function NewDealerRequestPage() {
               <div>
                 <Select
                   id="dr-city"
-                  label="City"
+                  label={isHindi ? 'शहर' : 'City'}
                   required
                   value={cityValue}
                   onChange={onCitySelect}
-                  onBlur={() => !f.cityOther && setError('city', validateField('city', f))}
+                  onBlur={() => !f.cityOther && setError('city', validateField('city', f, isHindi))}
                   error={!f.cityOther ? errors.city : undefined}
                   disabled={!f.state}
-                  placeholder={f.state ? 'Select City' : 'Select State first'}
-                  options={[...stateCities.map((c) => ({ value: c, label: c })), { value: OTHER_CITY, label: 'Other (type city name)' }]}
+                  placeholder={f.state ? (isHindi ? 'शहर चुनें' : 'Select City') : (isHindi ? 'पहले राज्य चुनें' : 'Select State first')}
+                  options={[...stateCities.map((c) => ({ value: c, label: c })), { value: OTHER_CITY, label: isHindi ? 'अन्य (शहर का नाम लिखें)' : 'Other (type city name)' }]}
                 />
                 {f.cityOther && (
                   <Input
@@ -750,7 +757,7 @@ export default function NewDealerRequestPage() {
                     onChange={set('city')}
                     onBlur={onBlur('city')}
                     error={errors.city}
-                    placeholder="Type city name"
+                    placeholder={isHindi ? 'शहर का नाम लिखें' : 'Type city name'}
                     maxLength={80}
                   />
                 )}
@@ -758,7 +765,7 @@ export default function NewDealerRequestPage() {
 
               <Input
                 id="dr-pincode"
-                label="Pincode"
+                label={isHindi ? 'पिनकोड' : 'Pincode'}
                 required
                 inputMode="numeric"
                 maxLength={6}
@@ -767,14 +774,14 @@ export default function NewDealerRequestPage() {
                 onBlur={onBlur('pincode')}
                 error={errors.pincode}
                 placeholder="e.g. 125001"
-                helperText="6-digit numeric PIN code"
+                helperText={isHindi ? '6 अंकों का पिन कोड' : '6-digit numeric PIN code'}
               />
             </div>
 
             <div style={{ marginTop: 14 }}>
               <Input
                 id="dr-address"
-                label="Full Dealership / Showroom Address"
+                label={isHindi ? 'पूर्ण डीलरशिप / शोरूम पता' : 'Full Dealership / Showroom Address'}
                 required
                 value={f.address}
                 onChange={set('address')}
@@ -786,7 +793,7 @@ export default function NewDealerRequestPage() {
             </div>
 
             <div className="form-field" style={{ marginTop: 14 }}>
-              <label htmlFor="dr-remarks" className="form-label">Remarks for CSD HO</label>
+              <label htmlFor="dr-remarks" className="form-label">{isHindi ? 'सीएसडी मुख्यालय के लिए टिप्पणी' : 'Remarks for CSD HO'}</label>
               <textarea
                 id="dr-remarks"
                 className="form-control"
@@ -794,7 +801,7 @@ export default function NewDealerRequestPage() {
                 maxLength={1000}
                 value={f.remarks}
                 onChange={set('remarks')}
-                placeholder="Additional information..."
+                placeholder={isHindi ? 'अतिरिक्त जानकारी...' : 'Additional information...'}
               />
             </div>
 
@@ -808,14 +815,14 @@ export default function NewDealerRequestPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, gap: 8, flexWrap: 'wrap' }}>
               <div>
                 {scrutiny.gstStateMatch && scrutiny.gstPanMatch ? (
-                  <Badge variant="success">GST Scrutiny OK</Badge>
+                  <Badge variant="success">{isHindi ? 'GST जांच ठीक है' : 'GST Scrutiny OK'}</Badge>
                 ) : f.gstin ? (
-                  <Badge variant="warning">Check GST/PAN</Badge>
+                  <Badge variant="warning">{isHindi ? 'GST/PAN जांचें' : 'Check GST/PAN'}</Badge>
                 ) : null}
               </div>
               <div className="row align-center gap-1">
-                <Button variant="outline" onClick={goBackToList} disabled={validatingDetails}>Cancel</Button>
-                <Button type="submit" iconRight={ArrowRight} loading={validatingDetails}>Next</Button>
+                <Button variant="outline" onClick={goBackToList} disabled={validatingDetails}>{isHindi ? 'रद्द करें' : 'Cancel'}</Button>
+                <Button type="submit" iconRight={ArrowRight} loading={validatingDetails}>{isHindi ? 'आगे बढ़ें' : 'Next'}</Button>
               </div>
             </div>
           </form>
@@ -828,19 +835,29 @@ export default function NewDealerRequestPage() {
               <div id="dr-docs-error" className="alert-banner error small mb-2" role="alert">
                 <div className="row align-center gap-1">
                   <AlertCircle size={16} />
-                  <b>Upload all required documents and at least 5 showroom photos before submitting.</b>
+                  <b>{isHindi ? 'सबमिट करने से पहले सभी आवश्यक दस्तावेज़ और कम से कम 5 शोरूम फ़ोटो अपलोड करें।' : 'Upload all required documents and at least 5 showroom photos before submitting.'}</b>
                 </div>
                 <ul style={{ margin: '6px 0 0 22px', padding: 0 }}>
                   {liveMissing.missingDocs.map((d) => (
-                    <li key={d.key}>{d.label} is missing</li>
+                    <li key={d.key}>{isHindi ? `${d.labelHi} अनुपस्थित है` : `${d.label} is missing`}</li>
                   ))}
-                  {liveMissing.photosShort > 0 && <li>Showroom Photographs: {liveMissing.photosShort} more photo(s) required (minimum 5)</li>}
+                  {liveMissing.photosShort > 0 && (
+                    <li>
+                      {isHindi
+                        ? `शोरूम फ़ोटोग्राफ़: ${liveMissing.photosShort} और फ़ोटो आवश्यक हैं (न्यूनतम 5)`
+                        : `Showroom Photographs: ${liveMissing.photosShort} more photo(s) required (minimum 5)`}
+                    </li>
+                  )}
                 </ul>
               </div>
             )}
 
             <p className="muted small" style={{ marginTop: 0 }}>
-              Upload the documents (PDF / JPG / PNG) and showroom photographs for <b>{f.name}</b>.
+              {isHindi ? (
+                <><b>{f.name}</b> के लिए दस्तावेज़ (PDF / JPG / PNG) और शोरूम फ़ोटोग्राफ़ अपलोड करें।</>
+              ) : (
+                <>Upload the documents (PDF / JPG / PNG) and showroom photographs for <b>{f.name}</b>.</>
+              )}
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 12 }}>
@@ -865,11 +882,11 @@ export default function NewDealerRequestPage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div>
                         <div className="small font-semibold" style={{ fontSize: 13 }}>
-                          {docDef.label} {docDef.required && <span className="text-danger">*</span>}
+                          {isHindi ? docDef.labelHi : docDef.label} {docDef.required && <span className="text-danger">*</span>}
                         </div>
                         {uploadedUrl && (
                           <a href={fileSrc(uploadedUrl)} target="_blank" rel="noreferrer" className="micro text-brand row align-center gap-0-5" style={{ marginTop: 4 }}>
-                            <FileText size={12} /> View uploaded document
+                            <FileText size={12} /> {isHindi ? 'अपलोड किया गया दस्तावेज़ देखें' : 'View uploaded document'}
                           </a>
                         )}
                       </div>
@@ -895,7 +912,7 @@ export default function NewDealerRequestPage() {
                         loading={isUploading}
                         onClick={() => document.getElementById(`file-${docDef.key}`)?.click()}
                       >
-                        {uploadedUrl ? 'Replace' : 'Upload Document'}
+                        {uploadedUrl ? (isHindi ? 'बदलें' : 'Replace') : (isHindi ? 'दस्तावेज़ अपलोड करें' : 'Upload Document')}
                       </Button>
                     </div>
                   </div>
@@ -907,10 +924,10 @@ export default function NewDealerRequestPage() {
             <div style={{ marginTop: 18, border: liveMissing && liveMissing.photosShort > 0 ? '1px solid #dc2626' : '1px solid #e2e8f0', borderRadius: 8, padding: 14, background: '#fafafa' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8, flexWrap: 'wrap' }}>
                 <div>
-                  <div className="small font-semibold">9. Showroom Photographs (Minimum 5 Photos Required)</div>
-                  <div className="micro muted">Upload front view, interior showroom, customer lounge, workshop, and board photographs.</div>
+                  <div className="small font-semibold">{isHindi ? '9. शोरूम फ़ोटोग्राफ़ (न्यूनतम 5 फ़ोटो आवश्यक)' : '9. Showroom Photographs (Minimum 5 Photos Required)'}</div>
+                  <div className="micro muted">{isHindi ? 'सामने का दृश्य, आंतरिक शोरूम, ग्राहक लाउंज, कार्यशाला और बोर्ड की फ़ोटो अपलोड करें।' : 'Upload front view, interior showroom, customer lounge, workshop, and board photographs.'}</div>
                 </div>
-                <Badge variant={showroomPhotos.length >= 5 ? 'success' : 'warning'}>{showroomPhotos.length}/5 Photos</Badge>
+                <Badge variant={showroomPhotos.length >= 5 ? 'success' : 'warning'}>{isHindi ? `${showroomPhotos.length}/5 फ़ोटो` : `${showroomPhotos.length}/5 Photos`}</Badge>
               </div>
 
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -956,7 +973,7 @@ export default function NewDealerRequestPage() {
                 loading={uploadingDocKey === 'showroomPhotos'}
                 onClick={() => document.getElementById('file-showroom-photos')?.click()}
               >
-                Add Showroom Photos
+                {isHindi ? 'शोरूम फ़ोटो जोड़ें' : 'Add Showroom Photos'}
               </Button>
             </div>
 
@@ -970,12 +987,12 @@ export default function NewDealerRequestPage() {
             {/* footer: Back + Submit (Submit appears only on this step) */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, gap: 8, flexWrap: 'wrap' }}>
               <div className="row align-center gap-2">
-                <span className="micro muted">Docs: <b>{scrutiny.docCount}/12</b></span>
-                <span className="micro muted">Photos: <b>{scrutiny.photosCount}/5</b></span>
+                <span className="micro muted">{isHindi ? 'दस्तावेज़:' : 'Docs:'} <b>{scrutiny.docCount}/12</b></span>
+                <span className="micro muted">{isHindi ? 'फ़ोटो:' : 'Photos:'} <b>{scrutiny.photosCount}/5</b></span>
               </div>
               <div className="row align-center gap-1">
-                <Button variant="outline" icon={ArrowLeft} onClick={handleBack} disabled={submitting}>Back</Button>
-                <Button onClick={submit} loading={submitting}>Submit to CSD HO</Button>
+                <Button variant="outline" icon={ArrowLeft} onClick={handleBack} disabled={submitting}>{isHindi ? 'वापस' : 'Back'}</Button>
+                <Button onClick={submit} loading={submitting}>{isHindi ? 'सीएसडी मुख्यालय को सबमिट करें' : 'Submit to CSD HO'}</Button>
               </div>
             </div>
           </div>

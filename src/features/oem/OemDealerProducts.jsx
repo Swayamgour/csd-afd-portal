@@ -8,8 +8,10 @@ import Badge from '../../components/common/Badge.jsx';
 import Button from '../../components/common/Button.jsx';
 import { formatCurrency } from '../../utils/formatters.js';
 import { useGetOemDealerProductsListQuery, useUpdateOemDealerProductMutation, useDeleteOemDealerProductMutation, useGetOemDealersQuery, useGetOemProductsQuery } from '../../redux/api/oemApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function OemDealerProducts() {
+  const { isHindi } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -63,24 +65,32 @@ export default function OemDealerProducts() {
     try {
       if (mapping.active) {
         await deleteMapping(mapping._id).unwrap();
-        setToastMessage(`Deactivated allotment for ${mapping.dealerId?.name || 'dealer'}.`);
+        setToastMessage(
+          isHindi
+            ? `${mapping.dealerId?.name || 'डीलर'} के लिए आवंटन निष्क्रिय किया गया।`
+            : `Deactivated allotment for ${mapping.dealerId?.name || 'dealer'}.`
+        );
       } else {
         await updateMapping({
           id: mapping._id,
           active: true,
           status: 'ACTIVE',
         }).unwrap();
-        setToastMessage(`Activated allotment for ${mapping.dealerId?.name || 'dealer'}.`);
+        setToastMessage(
+          isHindi
+            ? `${mapping.dealerId?.name || 'डीलर'} के लिए आवंटन सक्रिय किया गया।`
+            : `Activated allotment for ${mapping.dealerId?.name || 'dealer'}.`
+        );
       }
       setTimeout(() => setToastMessage(null), 5000);
     } catch (err) {
-      setFormError(err?.data?.message || err?.message || 'Failed to update mapping status.');
+      setFormError(err?.data?.message || err?.message || (isHindi ? 'मैपिंग स्थिति अपडेट करने में विफल।' : 'Failed to update mapping status.'));
     }
   };
 
   const columns = [
     {
-      header: 'Dealership Showroom',
+      header: isHindi ? 'डीलरशिप शोरूम' : 'Dealership Showroom',
       accessor: 'dealerId',
       render: (r) => (
         <div>
@@ -92,7 +102,7 @@ export default function OemDealerProducts() {
       ),
     },
     {
-      header: 'Allotted Vehicle Model',
+      header: isHindi ? 'आवंटित वाहन मॉडल' : 'Allotted Vehicle Model',
       accessor: 'productId',
       render: (r) => (
         <div>
@@ -102,7 +112,7 @@ export default function OemDealerProducts() {
       ),
     },
     {
-      header: 'CSD Rate',
+      header: isHindi ? 'सीएसडी दर' : 'CSD Rate',
       accessor: 'price',
       render: (r) => (
         <span className="font-mono font-medium text-brand">
@@ -111,7 +121,7 @@ export default function OemDealerProducts() {
       ),
     },
     {
-      header: 'Availability / Delivery',
+      header: isHindi ? 'उपलब्धता / डिलीवरी' : 'Availability / Delivery',
       accessor: 'availabilityStatus',
       render: (r) => (
         <div>
@@ -123,22 +133,22 @@ export default function OemDealerProducts() {
             <span className="muted small">—</span>
           )}
           {r.estimatedDeliveryDays ? (
-            <div className="muted small mt-hair">Est. {r.estimatedDeliveryDays} days</div>
+            <div className="muted small mt-hair">{isHindi ? `अनुमानित ${r.estimatedDeliveryDays} दिन` : `Est. ${r.estimatedDeliveryDays} days`}</div>
           ) : null}
         </div>
       ),
     },
     {
-      header: 'Allotment Status',
+      header: isHindi ? 'आवंटन स्थिति' : 'Allotment Status',
       accessor: 'active',
       render: (r) => (
         <Badge variant={r.active ? 'success' : 'neutral'}>
-          {r.active ? 'Authorized' : 'Deactivated'}
+          {r.active ? (isHindi ? 'अधिकृत' : 'Authorized') : (isHindi ? 'निष्क्रिय' : 'Deactivated')}
         </Badge>
       ),
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       render: (r) => (
         <Button
@@ -147,7 +157,7 @@ export default function OemDealerProducts() {
           loading={isUpdating || isDeleting}
           onClick={() => handleToggleActive(r)}
         >
-          {r.active ? 'Deactivate' : 'Activate'}
+          {r.active ? (isHindi ? 'निष्क्रिय करें' : 'Deactivate') : (isHindi ? 'सक्रिय करें' : 'Activate')}
         </Button>
       ),
     },
@@ -156,11 +166,11 @@ export default function OemDealerProducts() {
   return (
     <div className="oem-dealer-products-page space-y-6">
       <PageHeader
-        title="Dealership Product Allotments"
-        subtitle="Authorize specific showrooms to inventory and handover OEM defense rate contract models"
+        title={isHindi ? 'डीलरशिप उत्पाद आवंटन' : 'Dealership Product Allotments'}
+        subtitle={isHindi ? 'OEM रक्षा दर अनुबंध मॉडलों के स्टॉक और हैंडओवर के लिए विशिष्ट शोरूम अधिकृत करें' : 'Authorize specific showrooms to inventory and handover OEM defense rate contract models'}
         breadcrumbs={[
-          { label: 'OEM Portal', href: '/oem/dashboard' },
-          { label: 'Dealer Products' },
+          { label: isHindi ? 'OEM पोर्टल' : 'OEM Portal', href: '/oem/dashboard' },
+          { label: isHindi ? 'डीलर उत्पाद' : 'Dealer Products' },
         ]}
         actions={
           <div className="flex items-center gap-2">
@@ -171,7 +181,7 @@ export default function OemDealerProducts() {
               loading={isFetching}
               onClick={() => refetch()}
             >
-              Sync
+              {isHindi ? 'सिंक करें' : 'Sync'}
             </Button>
             <Button
               variant="primary"
@@ -179,7 +189,7 @@ export default function OemDealerProducts() {
               icon={PlusCircle}
               onClick={handleOpenCreate}
             >
-              Authorize Dealership
+              {isHindi ? 'डीलरशिप अधिकृत करें' : 'Authorize Dealership'}
             </Button>
           </div>
         }
@@ -228,7 +238,7 @@ export default function OemDealerProducts() {
                 setPage(1);
               }}
             >
-              <option value="">All Dealerships</option>
+              <option value="">{isHindi ? 'सभी डीलरशिप' : 'All Dealerships'}</option>
               {dealers.map((d) => (
                 <option key={d._id} value={d._id}>
                   {d.name} ({d.city})
@@ -244,9 +254,9 @@ export default function OemDealerProducts() {
                 setPage(1);
               }}
             >
-              <option value="">All Statuses</option>
-              <option value="ACTIVE">Active Only</option>
-              <option value="INACTIVE">Inactive Only</option>
+              <option value="">{isHindi ? 'सभी स्थितियां' : 'All Statuses'}</option>
+              <option value="ACTIVE">{isHindi ? 'केवल सक्रिय' : 'Active Only'}</option>
+              <option value="INACTIVE">{isHindi ? 'केवल निष्क्रिय' : 'Inactive Only'}</option>
             </select>
           </div>
         </div>
@@ -269,8 +279,8 @@ export default function OemDealerProducts() {
               setPage(1);
             },
           }}
-          emptyTitle="No dealership mappings found"
-          emptyText="No dealership product allotments found matching your filter."
+          emptyTitle={isHindi ? 'कोई डीलरशिप मैपिंग नहीं मिली' : 'No dealership mappings found'}
+          emptyText={isHindi ? 'आपके फ़िल्टर से मेल खाने वाला कोई डीलरशिप उत्पाद आवंटन नहीं मिला।' : 'No dealership product allotments found matching your filter.'}
         />
       </Card>
     </div>

@@ -9,14 +9,14 @@ import { useStore } from "../context/Store.jsx";
 import { useCanSeePrice } from "./PriceLock.jsx";
 import { CAT_PLURAL, matches, rupees } from "../data/utils.js";
 import Loader from './common/Loader.jsx';
+import { useTranslation } from "../i18n/index.js";
 
 const SORTS = [
-  ["rec", "Recommended"],
-  ["pa", "Price: Low to High"],
-  ["pd", "Price: High to Low"],
-  // ["rt", "Top rated"],
-  ["dc", "Biggest discount"],
-  ["az", "Name: A to Z"],
+  ["rec", "public.catalog.sortRec"],
+  ["pa", "public.catalog.sortPriceAsc"],
+  ["pd", "public.catalog.sortPriceDesc"],
+  ["dc", "public.catalog.sortDisc"],
+  ["az", "public.catalog.sortName"],
 ];
 const CATS = [
   ["all", "All", LayoutGrid],
@@ -69,6 +69,7 @@ export default function Catalog({
   allowAll = true,
 }) {
   const { wish, cmp } = useStore();
+  const { t } = useTranslation();
   const canSeePrice = useCanSeePrice(); 
   
   const { products: all, isLoading, isError, isEmpty, refetch } = useStoreProducts();
@@ -376,7 +377,7 @@ export default function Catalog({
                 className={!brands.length ? "on" : ""}
                 onClick={() => setBrands([])}
               >
-                All <em>{brandAllCount}</em>
+                {t("public.catalog.all")} <em>{brandAllCount}</em>
               </button>
               {brandTabs.map((b) => (
                 <button
@@ -398,11 +399,11 @@ export default function Catalog({
                 {title || CAT_PLURAL[cat]}
               </h2>
               <p className="muted" aria-live="polite">
-                {!isLoading && !isError && `${list.length} product${list.length === 1 ? "" : "s"}`}
+                {!isLoading && !isError && t("public.catalog.productsCount", { count: list.length })}
                 {cmp.length > 0 && (
                   <>
                     {" "}
-                    · <Link to="/compare">Compare {cmp.length} selected</Link>
+                    · <Link to="/compare">{t("public.catalog.compareSelected", { count: cmp.length })}</Link>
                   </>
                 )}
               </p>
@@ -413,15 +414,15 @@ export default function Catalog({
                 aria-expanded={drawer}
                 onClick={() => setDrawer(true)}
               >
-                <SlidersHorizontal size={16} aria-hidden /> Filters
+                <SlidersHorizontal size={16} aria-hidden /> {t("public.catalog.filters")}
                 {chips.length > 0 && <b className="cnt">{chips.length}</b>}
               </button>
               <label className="sort">
-                <span>Sort by</span>
+                <span>{t("public.catalog.sortBy")}</span>
                 <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                  {SORTS.map(([k, l]) => (
+                  {SORTS.map(([k, key]) => (
                     <option key={k} value={k}>
-                      {l}
+                      {t(key)}
                     </option>
                   ))}
                 </select>
@@ -459,33 +460,33 @@ export default function Catalog({
                 </button>
               ))}
               <button className="link" onClick={reset}>
-                Clear all
+                {t("public.catalog.clearAll")}
               </button>
             </div>
           )}
 
           {isError ? (
             <UnavailableState
-              title="Products not available"
-              text="We could not load products from the server right now. Please try again."
+              title={t("public.home.productsUnavailable")}
+              text={t("public.home.productsUnavailableText")}
               onRetry={refetch}
             />
           ) : isLoading ? (
-            <Loader label="Loading products" onRetry={refetch} />
+            <Loader label={t("public.catalog.loadingProducts")} onRetry={refetch} />
           ) : isEmpty ? (
             <UnavailableState
-              title="No products available"
-              text="No products have been published yet. Please check back later."
+              title={t("public.home.noProductsNow")}
+              text={t("public.home.productsUnavailableText")}
               onRetry={refetch}
             />
           ) : !list.length ? (
             <EmptyState
-              title="No products found"
-              text="Try changing the filters or search with different words."
+              title={t("public.catalog.noProductsTitle")}
+              text={t("public.catalog.noProductsText")}
               action={
                 chips.length > 0 ? (
                   <button className="btn" onClick={reset}>
-                    Clear filters
+                    {t("public.catalog.clearFilters")}
                   </button>
                 ) : null
               }
@@ -500,7 +501,7 @@ export default function Catalog({
 
           {related.length > 0 && (
             <div className="related">
-              <h3>You might also like</h3>
+              <h3>{t("public.catalog.youMightLike")}</h3>
               <div className="pgrid">
                 {related.map((p) => (
                   <ProductCard key={p.id} p={p} />

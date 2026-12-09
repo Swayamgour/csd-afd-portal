@@ -18,6 +18,7 @@ import {
   gatewayUnavailableText,
 } from '../../utils/gatewayCheckout.js';
 import Loader from './Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 function makeIdempotencyKey() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -35,6 +36,7 @@ function makeIdempotencyKey() {
  * Not available when a loan is availed (Direct Bank Transfer only) - enforced on both client and backend.
  */
 export default function OnlinePaymentCard({ demand, onCancel, onPaid }) {
+  const { t, locale } = useTranslation();
   const demandId = demand?._id || demand?.id;
   const amount = demandAmount(demand);
   const hasLoan = Boolean(demand?.loan?.isLoan || demand?.hasLoan);
@@ -63,7 +65,7 @@ export default function OnlinePaymentCard({ demand, onCancel, onPaid }) {
     idemKeyRef.current = makeIdempotencyKey();
   }, [demandId, selected]);
 
-  const money = (n) => `₹ ${Number(n || 0).toLocaleString('en-IN')}`;
+  const money = (n) => `₹ ${Number(n || 0).toLocaleString(locale)}`;
 
   const pay = async () => {
     if (submittingRef.current || busy) return;
@@ -129,29 +131,29 @@ export default function OnlinePaymentCard({ demand, onCancel, onPaid }) {
         <div>
           <h2 className="card-title flex items-center gap-2">
             <CreditCard size={20} className="text-brand" />
-            Pay online
+            {t('checkout.onlinePay.title')}
           </h2>
           <p className="card-subtitle">
-            Demand {demand?.demandNo || demandId} · {demand?.productSnapshot?.name || demand?.productId?.name || demand?.productName || 'AFD item'}
+            {demand?.demandNo || demandId} · {demand?.productSnapshot?.name || demand?.productId?.name || demand?.productName || 'AFD item'}
           </p>
         </div>
         {onCancel && (
           <Button type="button" variant="outline" size="sm" onClick={onCancel} disabled={busy}>
-            Close
+            {t('common.actions.close')}
           </Button>
         )}
       </div>
 
       <div className="card-body">
         <div className="panel p-3 bg-slate-50 border border-slate-200 rounded text-center mb-3">
-          <span className="small muted block">Net amount payable</span>
+          <span className="small muted block">{t('checkout.onlinePay.netAmountPayable')}</span>
           <p className="h2 text-brand font-bold my-1">{money(amount)}</p>
         </div>
 
         {hasLoan && (
           <div className="alert-banner warning mb-3 flex items-center gap-2" role="alert">
             <AlertCircle size={18} />
-            <span>Online payment can only be used when no loan is availed. Please use Direct Bank Transfer for this demand.</span>
+            <span>{t('checkout.onlinePay.loanBlocked')}</span>
           </div>
         )}
 
@@ -163,12 +165,12 @@ export default function OnlinePaymentCard({ demand, onCancel, onPaid }) {
         )}
 
         {!hasLoan && loadingGateways && (
-          <div className="mb-3"><Loader variant="inline" size="sm" label="Loading payment options…" /></div>
+          <div className="mb-3"><Loader variant="inline" size="sm" label={t('checkout.onlinePay.loadingOptions')} /></div>
         )}
 
         {!hasLoan && redirectMode && (
           <fieldset className="mb-3" style={{ border: 0, padding: 0 }} disabled={busy}>
-            <legend className="small font-semibold mb-2">Choose a payment gateway</legend>
+            <legend className="small font-semibold mb-2">{t('checkout.onlinePay.chooseGateway')}</legend>
             <div className="flex-col gap-2">
               {gateways.map((g) => {
                 const reasonText = g.enabled === false ? gatewayUnavailableText('GATEWAY_DISABLED') : gatewayUnavailableText(g.reason);
@@ -190,14 +192,14 @@ export default function OnlinePaymentCard({ demand, onCancel, onPaid }) {
                       <Landmark size={16} aria-hidden /> {g.label || gatewayLabel(g.gateway)}
                     </span>
                     <span className="small muted">
-                      {g.available ? 'Net banking, cards and UPI on the gateway’s secure page' : reasonText}
+                      {g.available ? t('checkout.onlinePay.gatewayDesc') : reasonText}
                     </span>
                   </label>
                 );
               })}
             </div>
             {usable.length === 0 && (
-              <p className="small text-danger mt-2">No online gateway is available right now. Please use Direct Bank Transfer.</p>
+              <p className="small text-danger mt-2">{t('checkout.onlinePay.noGatewayAvail')}</p>
             )}
           </fieldset>
         )}
@@ -209,14 +211,14 @@ export default function OnlinePaymentCard({ demand, onCancel, onPaid }) {
         )}
 
         <ul className="small muted mb-3" style={{ paddingLeft: '1.1rem' }}>
-          <li>You will be redirected to the payment gateway&rsquo;s secure page. Do not press Back or close the window until you return here.</li>
-          <li>Pay for a demand only once. If a duplicate payment occurs, it is flagged for refund automatically.</li>
-          <li>Never share your OTP or PIN with anyone.</li>
+          <li>{t('checkout.onlinePay.bullet1')}</li>
+          <li>{t('checkout.onlinePay.bullet2')}</li>
+          <li>{t('checkout.onlinePay.bullet3')}</li>
         </ul>
 
         <div className="flex justify-end gap-2 pt-2 border-t">
           {onCancel && (
-            <Button variant="outline" onClick={onCancel} disabled={busy}>Cancel</Button>
+            <Button variant="outline" onClick={onCancel} disabled={busy}>{t('common.actions.cancel')}</Button>
           )}
           <Button
             variant="primary"
@@ -224,12 +226,12 @@ export default function OnlinePaymentCard({ demand, onCancel, onPaid }) {
             disabled={hasLoan || busy || loadingGateways || (redirectMode && (usable.length === 0 || !selected))}
             onClick={pay}
           >
-            {busy ? 'Redirecting to gateway…' : `Pay ${money(amount)}`}
+            {busy ? t('checkout.onlinePay.redirecting') : t('checkout.onlinePay.payNow', { amount: money(amount) })}
           </Button>
         </div>
 
         <div className="row align-center gap-1 mt-2 small muted">
-          <ShieldCheck size={14} color="#16a34a" /> <span>Payments are independently verified with the gateway before your demand moves ahead.</span>
+          <ShieldCheck size={14} color="#16a34a" /> <span>{t('checkout.onlinePay.footerShield')}</span>
         </div>
       </div>
     </div>

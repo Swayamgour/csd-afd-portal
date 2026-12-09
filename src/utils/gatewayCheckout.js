@@ -4,6 +4,8 @@
 // The return redirects to /payments/result?paymentId=..&status=.. where the status query param
 // is only informational; the UI fetches the verified status from GET /payments/:id/status.
 
+import { tStatic } from '../i18n/index.js';
+
 const PENDING_KEY = 'csd_pending_gateway_payment';
 
 export function isValidGatewayActionUrl(action) {
@@ -76,11 +78,16 @@ export const GATEWAY_LABELS = {
   DIRECT_TRANSFER: 'Direct bank transfer',
 };
 
-export const gatewayLabel = (g) => GATEWAY_LABELS[String(g || '').toUpperCase()] || g || '—';
+export const gatewayLabel = (g) => {
+  const code = String(g || '').toUpperCase();
+  if (!code) return '—';
+  const translated = tStatic(`common.gateways.${code}`);
+  return translated !== `common.gateways.${code}` ? translated : (GATEWAY_LABELS[code] || g || '—');
+};
 
 export function gatewayUnavailableText(reason) {
-  if (reason === 'GATEWAY_DISABLED') return 'Currently disabled by portal administrator.';
-  if (reason === 'GATEWAY_NOT_VERIFIED') return 'Temporarily unavailable (pending live merchant kit sign-off).';
-  if (reason === 'GATEWAY_NOT_CONFIGURED') return 'Temporarily unavailable (gateway configuration incomplete).';
-  return 'Temporarily unavailable. Please choose another option.';
+  if (reason === 'GATEWAY_DISABLED') return tStatic('common.gateways.DISABLED');
+  if (reason === 'GATEWAY_NOT_VERIFIED') return tStatic('common.gateways.NOT_VERIFIED');
+  if (reason === 'GATEWAY_NOT_CONFIGURED') return tStatic('common.gateways.NOT_CONFIGURED');
+  return tStatic('common.gateways.UNAVAILABLE');
 }

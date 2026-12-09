@@ -10,6 +10,7 @@ import { makeCaptcha } from '../../utils/captcha.js';
 import DigiLockerButton from '../../components/common/DigiLockerButton.jsx';
 import EntityLockerButton from '../../components/common/EntityLockerButton.jsx';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 // Test / demo accounts are visible in development mode only.
 const SHOW_DEMO_ACCOUNTS = Boolean(import.meta.env.DEV);
@@ -80,6 +81,7 @@ export default function LoginForm({ onNeedOtp }) {
   const [activeAccount, setActiveAccount] = useState(null);
 
   const { login } = useAuth();
+  const { t } = useTranslation();
   const [verifyCredentials] = useVerifyCredentialsMutation();
   const navigate = useNavigate();
 
@@ -168,40 +170,39 @@ export default function LoginForm({ onNeedOtp }) {
     >
       <div className="between">
         <Link to="/register" className="vli">
-          New User Registrations
+          {t('auth.login.newUserReg')}
         </Link>
         <button
           type="button"
           className="circle"
-          aria-label="Go back"
+          aria-label={t('common.actions.back')}
           onClick={() => navigate(-1)}
         >
           <ArrowLeft />
         </button>
       </div>
 
-      <h1 id="lh">Sign in</h1>
+      <h1 id="lh">{t('auth.login.title')}</h1>
       <p className="reg-note">
-        Use the User ID and password of your CSD AFD account. For most accounts, a 6-digit code
-        will be sent to your registered email to finish signing in.
+        {t('auth.login.subtitle')}
       </p>
 
       {reason === 'session-expired' && (
         <div className="alert-banner warning small mb-3 row align-center gap-1" role="alert">
           <AlertCircle size={18} className="flex-shrink-0" />
-          <span>Your session expired due to inactivity. Please sign in again.</span>
+          <span>{t('auth.login.sessionExpiredMsg')}</span>
         </div>
       )}
       {reason === 'auth-required' && (
         <div className="alert-banner warning small mb-3 row align-center gap-1" role="alert">
           <AlertCircle size={18} className="flex-shrink-0" />
-          <span><strong>Sign in required.</strong> Please sign in to open that page.</span>
+          <span><strong>{t('auth.login.authRequiredTitle')}</strong> {t('auth.login.authRequiredMsg')}</span>
         </div>
       )}
       {reason === 'role-unauthorized' && (
         <div className="alert-banner danger small mb-3 row align-center gap-1" role="alert">
           <AlertCircle size={18} className="flex-shrink-0" />
-          <span><strong>Access denied.</strong> Please sign in with an account that has permission for that page.</span>
+          <span><strong>{t('auth.login.roleUnauthTitle')}</strong> {t('auth.login.roleUnauthMsg')}</span>
         </div>
       )}
       {errors.form && (
@@ -217,18 +218,18 @@ export default function LoginForm({ onNeedOtp }) {
             <ActiveIcon size={16} />
           </span>
           <span>
-            Signing in as <strong>{active.label}</strong>
+            {t('auth.login.signingInAs')} <strong>{active.label}</strong>
           </span>
         </div>
       )}
 
-      <Field id="username" label="User ID" req err={errors.username}>
+      <Field id="username" label={t('auth.login.userIdLabel')} req err={errors.username}>
         <div className="fld">
           <User size={18} aria-hidden />
           <input
             id="username"
             autoComplete="username"
-            placeholder="User ID"
+            placeholder={t('auth.login.userIdPlaceholder')}
             value={username}
             onChange={(e) => {
               setUsername(e.target.value);
@@ -240,18 +241,18 @@ export default function LoginForm({ onNeedOtp }) {
           />
         </div>
         <p className="small hint flex justify-end">
-          <Link to="/forgot-username">Forgot User ID?</Link>
+          <Link to="/forgot-username">{t('auth.login.forgotUsername')}</Link>
         </p>
       </Field>
 
-      <Field id="passwordInput" label="Password" req err={errors.password}>
+      <Field id="passwordInput" label={t('auth.login.passwordLabel')} req err={errors.password}>
         <div className="fld has-eye">
           <Lock size={18} aria-hidden />
           <input
             id="passwordInput"
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
-            placeholder="Enter your password"
+            placeholder={t('auth.login.passwordPlaceholder')}
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
@@ -263,7 +264,7 @@ export default function LoginForm({ onNeedOtp }) {
           <button
             type="button"
             className="eye"
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
             onClick={() => setShowPassword((v) => !v)}
             disabled={loading}
           >
@@ -271,12 +272,12 @@ export default function LoginForm({ onNeedOtp }) {
           </button>
         </div>
         <p className="small hint flex justify-end">
-          <Link to="/forgot-password">Forgot password?</Link>
+          <Link to="/forgot-password">{t('auth.login.forgotPassword')}</Link>
         </p>
       </Field>
 
       <label htmlFor="cap">
-        Captcha <span aria-hidden>*</span>
+        {t('auth.login.captchaLabel')} <span aria-hidden>*</span>
       </label>
       <div className="captcha-row">
         <span className="captcha-img" aria-label={`Captcha ${cap.split('').join(' ')}`}>
@@ -285,7 +286,7 @@ export default function LoginForm({ onNeedOtp }) {
         <button
           type="button"
           className="icon sm"
-          aria-label="Refresh captcha"
+          aria-label={t('auth.login.refreshCaptcha')}
           onClick={refreshCaptcha}
           disabled={loading}
         >
@@ -298,7 +299,7 @@ export default function LoginForm({ onNeedOtp }) {
           id="cap"
           autoComplete="off"
           maxLength={5}
-          placeholder="Type the captcha text displayed above"
+          placeholder={t('auth.login.captchaPlaceholder')}
           value={capIn}
           onChange={(e) => {
             setCapIn(e.target.value);
@@ -326,30 +327,30 @@ export default function LoginForm({ onNeedOtp }) {
         style={{ display: 'flex' }}
       >
         {loading && <Loader variant="inline" size="sm" />}
-        <span>{loading ? 'Checking your details…' : 'Sign in'}</span>
+        <span>{loading ? t('auth.login.checkingDetails') : t('auth.login.signInBtn')}</span>
       </button>
 
       <div className="row align-center gap-1 my-sm" aria-hidden>
         <hr style={{ flex: 1, border: 0, borderTop: '1px solid var(--color-border, #d1d5db)' }} />
-        <span className="small muted">or</span>
+        <span className="small muted">{t('auth.login.orDivider')}</span>
         <hr style={{ flex: 1, border: 0, borderTop: '1px solid var(--color-border, #d1d5db)' }} />
       </div>
       <DigiLockerButton mode="LOGIN" disabled={loading} />
       <p className="small hint" style={{ marginTop: '.4rem' }}>
-        DigiLocker sign-in is for beneficiaries. No password or OTP needed.
+        {t('auth.login.digiLockerHint')}
       </p>
       <EntityLockerButton disabled={loading} />
       <p className="small hint" style={{ marginTop: '.4rem' }}>
-        Entity Locker sign-in is for OEM and Dealer accounts that are already linked.
+        {t('auth.login.entityLockerHint')}
       </p>
 
       {/* {SHOW_DEMO_ACCOUNTS && ( */}
       <details className="av2-demo">
         <summary>
-          <span>Demo accounts for testing</span>
+          <span>{t('auth.login.demoSummary')}</span>
           <ChevronDown size={18} aria-hidden="true" />
         </summary>
-        <p className="av2-demo-note">Tap a role to fill its User ID and password.</p>
+        <p className="av2-demo-note">{t('auth.login.demoNote')}</p>
         <div className="av2-demo-grid">
           {TEST_ACCOUNTS.map((account) => {
             const Icon = account.icon;

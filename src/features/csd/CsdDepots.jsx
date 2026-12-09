@@ -8,8 +8,10 @@ import DataTable from '../../components/common/DataTable.jsx';
 import Button from '../../components/common/Button.jsx';
 import { useGetDepotsQuery, useGetPriceZonesQuery, useUpdateDepotMutation } from '../../redux/api/orgApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function CsdDepots() {
+  const { isHindi } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -39,9 +41,13 @@ export default function CsdDepots() {
         id: depot._id || depot.id,
         active: nextActive,
       }).unwrap();
-      showToast(`Depot "${depot.name}" is now ${nextActive ? 'ACTIVE' : 'INACTIVE'}.`);
+      showToast(
+        isHindi
+          ? `डिपो "${depot.name}" अब ${nextActive ? 'सक्रिय' : 'निष्क्रिय'} है।`
+          : `Depot "${depot.name}" is now ${nextActive ? 'ACTIVE' : 'INACTIVE'}.`
+      );
     } catch (err) {
-      showToast('⚠️ ' + (err?.data?.message || err.message || 'Failed to toggle status'));
+      showToast('⚠️ ' + (err?.data?.message || err.message || (isHindi ? 'स्थिति बदलने में विफल' : 'Failed to toggle status')));
     }
   };
 
@@ -63,7 +69,7 @@ export default function CsdDepots() {
 
   const columns = [
     {
-      header: 'Depot Name',
+      header: isHindi ? 'डिपो नाम' : 'Depot Name',
       accessor: 'name',
       render: (row) => (
         <div>
@@ -73,7 +79,7 @@ export default function CsdDepots() {
       ),
     },
     {
-      header: 'Depot Code',
+      header: isHindi ? 'डिपो कोड' : 'Depot Code',
       accessor: 'code',
       render: (row) => (
         <span className="csd-code-badge">
@@ -82,7 +88,7 @@ export default function CsdDepots() {
       ),
     },
     {
-      header: 'Price Zone',
+      header: isHindi ? 'मूल्य क्षेत्र' : 'Price Zone',
       accessor: 'priceZoneId',
       render: (row) => {
         const zone = row.priceZoneId && typeof row.priceZoneId === 'object' ? row.priceZoneId : priceZones.find((z) => (z._id || z.id) === row.priceZoneId);
@@ -95,7 +101,7 @@ export default function CsdDepots() {
       },
     },
     {
-      header: 'Location / State',
+      header: isHindi ? 'स्थान / राज्य' : 'Location / State',
       accessor: 'city',
       render: (row) => {
         const stateText = row.state || (Array.isArray(row.states) ? row.states.join(', ') : '');
@@ -108,15 +114,15 @@ export default function CsdDepots() {
       },
     },
     {
-      header: 'URCs',
+      header: isHindi ? 'URC संख्या' : 'URCs',
       accessor: 'urcIds',
       render: (row) => {
         const count = Array.isArray(row.urcIds) ? row.urcIds.length : 0;
-        return <span className="font-mono text-xs">{count} URC{count === 1 ? '' : 's'}</span>;
+        return <span className="font-mono text-xs">{count} URC{isHindi ? '' : count === 1 ? '' : 's'}</span>;
       },
     },
     {
-      header: 'Commanding Officer / Nodal',
+      header: isHindi ? 'कमांडिंग अधिकारी / नोडल' : 'Commanding Officer / Nodal',
       accessor: 'person',
       render: (row) => {
         const contactName = row.person || row.userId?.name || '—';
@@ -130,16 +136,16 @@ export default function CsdDepots() {
       },
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'active',
       render: (row) => (
         <span className={row.active ? 'csd-badge-active' : 'csd-badge-inactive'}>
-          {row.active ? 'ACTIVE' : 'INACTIVE'}
+          {row.active ? (isHindi ? 'सक्रिय' : 'ACTIVE') : (isHindi ? 'निष्क्रिय' : 'INACTIVE')}
         </span>
       ),
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       render: (row) => (
         <div className="csd-action-row">
@@ -147,24 +153,24 @@ export default function CsdDepots() {
             type="button"
             onClick={() => navigate(`/csd/depots/${row._id || row.id}`)}
             className="csd-btn-action-view"
-            title="Inspect Depot"
+            title={isHindi ? 'डिपो देखें' : 'Inspect Depot'}
           >
-            <Eye size={13} /> View
+            <Eye size={13} /> {isHindi ? 'देखें' : 'View'}
           </button>
           <button
             type="button"
             onClick={() => navigate(`/csd/depots/${row._id || row.id}/edit`)}
             className="csd-btn-action-edit"
-            title="Edit Details"
+            title={isHindi ? 'विवरण संपादित करें' : 'Edit Details'}
           >
-            <Edit2 size={13} /> Edit
+            <Edit2 size={13} /> {isHindi ? 'संपादित करें' : 'Edit'}
           </button>
           <button
             type="button"
             onClick={() => handleToggleStatus(row)}
             className={row.active ? 'csd-btn-action-delete' : 'csd-btn-action-view'}
           >
-            {row.active ? 'Deactivate' : 'Activate'}
+            {row.active ? (isHindi ? 'निष्क्रिय करें' : 'Deactivate') : (isHindi ? 'सक्रिय करें' : 'Activate')}
           </button>
         </div>
       ),
@@ -181,31 +187,31 @@ export default function CsdDepots() {
       )}
 
       <PageHeader
-        title="Regional CSD Depots Directorate"
-        subtitle="Operational oversight of Area Depots managing regional AFD sanction queues and supply orders"
-        breadcrumbs={[{ label: 'Catalog Master', href: '/csd/products' }, { label: 'Depots' }]}
+        title={isHindi ? 'क्षेत्रीय सीएसडी डिपो निदेशालय' : 'Regional CSD Depots Directorate'}
+        subtitle={isHindi ? 'क्षेत्रीय AFD स्वीकृति कतारों और सप्लाई ऑर्डर का प्रबंधन करने वाले एरिया डिपो की परिचालन निगरानी' : 'Operational oversight of Area Depots managing regional AFD sanction queues and supply orders'}
+        breadcrumbs={[{ label: isHindi ? 'कैटलॉग मास्टर' : 'Catalog Master', href: '/csd/products' }, { label: isHindi ? 'डिपो' : 'Depots' }]}
         actions={
           <div className="csd-toolbar-actions">
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={refreshing}>
               {refreshing ? <Loader variant="inline" size="sm" className="mr-xs" /> : <RefreshCw size={14} className="mr-xs" />}
-              {refreshing ? 'Syncing...' : 'Sync Depots'}
+              {refreshing ? (isHindi ? 'सिंक हो रहा है...' : 'Syncing...') : (isHindi ? 'डिपो सिंक करें' : 'Sync Depots')}
             </Button>
             <Button variant="primary" size="sm" onClick={() => navigate('/csd/depots/new')}>
-              <Plus size={14} className="mr-xs" /> Add New Depot
+              <Plus size={14} className="mr-xs" /> {isHindi ? 'नया डिपो जोड़ें' : 'Add New Depot'}
             </Button>
           </div>
         }
       />
 
       <Card
-        title="Regional Depot Roster"
-        subtitle="Jurisdictional hubs executing demand sanctioning, payment verification, and Supply Order issuance"
+        title={isHindi ? 'क्षेत्रीय डिपो रोस्टर' : 'Regional Depot Roster'}
+        subtitle={isHindi ? 'मांग स्वीकृति, भुगतान सत्यापन और सप्लाई ऑर्डर जारी करने वाले क्षेत्राधिकार केंद्र' : 'Jurisdictional hubs executing demand sanctioning, payment verification, and Supply Order issuance'}
         actions={
           <div className="csd-search-wrap">
             <Search size={14} className="csd-search-icon-pos" />
             <input
               type="text"
-              placeholder="Search depot name, code, state..."
+              placeholder={isHindi ? 'डिपो नाम, कोड, राज्य खोजें...' : 'Search depot name, code, state...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="form-control"
@@ -217,7 +223,7 @@ export default function CsdDepots() {
           columns={columns}
           data={filteredDepots}
           loading={loading}
-          emptyText="No depots found. Click 'Add New Depot' to create one."
+          emptyText={isHindi ? "कोई डिपो नहीं मिला। नया बनाने के लिए 'नया डिपो जोड़ें' पर क्लिक करें।" : "No depots found. Click 'Add New Depot' to create one."}
         />
       </Card>
 

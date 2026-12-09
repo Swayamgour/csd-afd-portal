@@ -1,5 +1,6 @@
 import React from 'react';
 import { Palette, Check } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export function ProductTabs({
   tab,
@@ -12,8 +13,10 @@ export function ProductTabs({
   specGroups,
   val,
 }) {
+  const { isHindi } = useTranslation();
+
   return (
-    <section className="pdp-tabs" aria-label="Product information">
+    <section className="pdp-tabs" aria-label={isHindi ? "उत्पाद जानकारी" : "Product information"}>
       <div className="tabbar" role="tablist">
         {tabs.map(([k, l]) => (
           <button
@@ -37,9 +40,9 @@ export function ProductTabs({
           aria-labelledby="t-overview"
           className="tabpanel"
         >
-          <h2>About {p?.name}</h2>
+          <h2>{isHindi ? `${p?.name} के बारे में` : `About ${p?.name}`}</h2>
           <p className="about">{about}</p>
-          <h3>Key highlights</h3>
+          <h3>{isHindi ? "मुख्य विशेषताएं" : "Key highlights"}</h3>
           <ul className="hl wide">
             {highlights.map(([Ic, l, v]) => (
               <li key={l}>
@@ -56,7 +59,7 @@ export function ProductTabs({
           {p?.colors?.length > 0 && (
             <>
               <h3>
-                <Palette size={16} aria-hidden /> Available colours
+                <Palette size={16} aria-hidden /> {isHindi ? "उपलब्ध रंग" : "Available colours"}
               </h3>
               <ul className="colors">
                 {p.colors.map((c2) => (
@@ -92,8 +95,9 @@ export function ProductTabs({
             </div>
           ))}
           <p className="muted small">
-            Specifications are indicative and may vary by variant. Confirm
-            with the supply order.
+            {isHindi
+              ? "विनिर्देश सांकेतिक हैं और वेरिएंट के अनुसार भिन्न हो सकते हैं। कृपया सप्लाई ऑर्डर से पुष्टि करें।"
+              : "Specifications are indicative and may vary by variant. Confirm with the supply order."}
           </p>
         </div>
       )}

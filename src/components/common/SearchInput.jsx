@@ -1,15 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export function SearchInput({
   value = '',
   onChange,
-  placeholder = 'Search by keyword, ID, or name...',
+  placeholder,
   onClear,
   className = '',
   size = 'md',
   debounceMs = 0
 }) {
+  const { isHindi } = useTranslation();
+  const resolvedPlaceholder = placeholder ?? (isHindi ? 'कीवर्ड, आईडी या नाम से खोजें...' : 'Search by keyword, ID, or name...');
   // some pages keep the whole change event in state: always work with the text
   const valueText = typeof value === 'string' ? value : value?.target?.value ?? '';
   const [innerVal, setInnerVal] = useState(valueText);
@@ -54,16 +57,16 @@ export function SearchInput({
         type="search"
         value={innerVal}
         onChange={handleChange}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         className="form-control"
-        aria-label={placeholder}
+        aria-label={resolvedPlaceholder}
       />
       {innerVal && (
         <button
           type="button"
           onClick={handleClear}
           className="search-clear-btn"
-          aria-label="Clear search"
+          aria-label={isHindi ? 'खोज साफ़ करें' : 'Clear search'}
         >
           <X size={14} />
         </button>

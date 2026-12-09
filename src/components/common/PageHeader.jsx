@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from '../../i18n/index.js';
 
 export function PageHeader({
   title,
@@ -9,12 +10,14 @@ export function PageHeader({
   breadcrumbs,
   className = ''
 }) {
+  const { isHindi } = useTranslation();
+
   return (
     <div className={`page-header-box mb-2 ${className}`}>
       {breadcrumbs && (
         <div className="page-header-breadcrumbs mb-1">
           {Array.isArray(breadcrumbs) ? (
-            <nav className="bc" aria-label="Breadcrumb">
+            <nav className="bc" aria-label={isHindi ? 'ब्रेडक्रंब' : 'Breadcrumb'}>
               <ol className="page-header-bc-list">
                 {breadcrumbs.map((b, idx) => {
                   const label = typeof b === 'object' ? b.label : b;

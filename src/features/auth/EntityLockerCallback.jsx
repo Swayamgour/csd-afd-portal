@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
 import AuthArt from '../../pages/AuthArt.jsx';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getRoleNavigatePath } from '../../permissions/roles.js';
 import { setCredentials } from '../../redux/slices/authSlice.js';
@@ -13,6 +14,7 @@ import { entityLockerMessage, getEntityLockerBind, startEntityLockerLogin } from
 const jobs = new Map(); // each single-use ticket is processed once, even under StrictMode
 
 export default function EntityLockerCallback() {
+  const { isHindi } = useTranslation();
   const [params] = useSearchParams();
   const initial = useRef(null);
   if (!initial.current) {
@@ -61,12 +63,12 @@ export default function EntityLockerCallback() {
 
   return (
     <div className="wrap auth">
-      <AuthArt title="Entity Locker verification" text="We are verifying your organisation securely with Entity Locker." />
+      <AuthArt title={isHindi ? 'एंटिटी लॉकर सत्यापन' : 'Entity Locker verification'} text={isHindi ? 'हम एंटिटी लॉकर के साथ आपके संगठन का सुरक्षित सत्यापन कर रहे हैं।' : 'We are verifying your organisation securely with Entity Locker.'} />
       <div className="panel logincard authcard" role="status" aria-live="polite">
         {!error ? (
           <div className="row align-center justify-center gap-1" style={{ padding: '2rem 0' }}>
             <Loader variant="inline" size="md" />
-            <span>{mode === 'LINK' ? 'Linking Entity Locker…' : 'Signing you in…'}</span>
+            <span>{mode === 'LINK' ? (isHindi ? 'एंटिटी लॉकर लिंक किया जा रहा है…' : 'Linking Entity Locker…') : (isHindi ? 'लॉगिन किया जा रहा है…' : 'Signing you in…')}</span>
           </div>
         ) : (
           <>
@@ -76,11 +78,11 @@ export default function EntityLockerCallback() {
             </div>
             <div className="row gap-1 flex-wrap">
               {mode === 'LINK' ? (
-                <Link to={profilePath} className="btn"><ArrowLeft size={16} /> <span>Back to Profile</span></Link>
+                <Link to={profilePath} className="btn"><ArrowLeft size={16} /> <span>{isHindi ? 'प्रोफ़ाइल पर वापस जाएं' : 'Back to Profile'}</span></Link>
               ) : (
                 <>
-                  <button type="button" className="btn out" onClick={startEntityLockerLogin}>Try Entity Locker again</button>
-                  <Link to="/login" className="btn"><ArrowLeft size={16} /> <span>Back to sign in</span></Link>
+                  <button type="button" className="btn out" onClick={startEntityLockerLogin}>{isHindi ? 'एंटिटी लॉकर पुनः प्रयास करें' : 'Try Entity Locker again'}</button>
+                  <Link to="/login" className="btn"><ArrowLeft size={16} /> <span>{isHindi ? 'लॉगिन पर वापस जाएं' : 'Back to sign in'}</span></Link>
                 </>
               )}
             </div>

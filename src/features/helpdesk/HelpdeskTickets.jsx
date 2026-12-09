@@ -8,8 +8,10 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { FilterBar } from '../../components/common/FilterBar';
 import { Button } from '../../components/common/Button';
 import { useGetTicketsQuery } from '../../redux/api/ticketApi';
+import { useTranslation } from '../../i18n/index.js';
 
 export const HelpdeskTickets = ({ filterPreset = 'all' }) => {
+  const { isHindi } = useTranslation();
   const queryParams = {};
   if (filterPreset === 'escalated') queryParams.status = 'ESCALATED';
 
@@ -41,7 +43,7 @@ export const HelpdeskTickets = ({ filterPreset = 'all' }) => {
 
   const columns = [
     {
-      header: 'Ticket ID',
+      header: isHindi ? 'टिकट आईडी' : 'Ticket ID',
       accessor: 'ticketNo',
       render: (t) => (
         <Link to={`/helpdesk/tickets/${t._id || t.id}`} className="helpdesk-ticket-link">
@@ -50,17 +52,17 @@ export const HelpdeskTickets = ({ filterPreset = 'all' }) => {
       ),
     },
     {
-      header: 'Beneficiary',
+      header: isHindi ? 'लाभार्थी' : 'Beneficiary',
       accessor: 'requester',
       render: (t) => (
         <div>
-          <div className="helpdesk-user-name">{t.requester?.name || t.userName || 'Beneficiary'}</div>
-          <div className="helpdesk-user-subtext">{t.requester?.mobile || t.serviceNumber || 'Applicant'}</div>
+          <div className="helpdesk-user-name">{t.requester?.name || t.userName || (isHindi ? 'लाभार्थी' : 'Beneficiary')}</div>
+          <div className="helpdesk-user-subtext">{t.requester?.mobile || t.serviceNumber || (isHindi ? 'आवेदक' : 'Applicant')}</div>
         </div>
       ),
     },
     {
-      header: 'Subject & Category',
+      header: isHindi ? 'विषय एवं श्रेणी' : 'Subject & Category',
       accessor: 'subject',
       render: (t) => (
         <div>
@@ -72,7 +74,7 @@ export const HelpdeskTickets = ({ filterPreset = 'all' }) => {
       ),
     },
     {
-      header: 'Severity',
+      header: isHindi ? 'गंभीरता' : 'Severity',
       accessor: 'severity',
       render: (t) => (
         <span className={`badge-pill ${t.severity === 'HIGH' || t.severity === 'CRITICAL' ? 'badge-danger' : 'badge-primary'} badge-sm`}>
@@ -81,16 +83,16 @@ export const HelpdeskTickets = ({ filterPreset = 'all' }) => {
       ),
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (t) => <StatusBadge status={t.status} />,
     },
     {
-      header: 'Action',
+      header: isHindi ? 'कार्रवाई' : 'Action',
       accessor: '_id',
       render: (t) => (
         <Link to={`/helpdesk/tickets/${t._id || t.id}`}>
-          <Button variant="outline" size="sm">Triage</Button>
+          <Button variant="outline" size="sm">{isHindi ? 'जांच करें' : 'Triage'}</Button>
         </Link>
       ),
     },
@@ -98,21 +100,21 @@ export const HelpdeskTickets = ({ filterPreset = 'all' }) => {
 
   const pageTitle =
     filterPreset === 'my'
-      ? 'My Assigned Incidents'
+      ? (isHindi ? 'मेरी आवंटित शिकायतें' : 'My Assigned Incidents')
       : filterPreset === 'unassigned'
-      ? 'Unassigned Ticket Intake'
+      ? (isHindi ? 'अनावंटित टिकट प्राप्त' : 'Unassigned Ticket Intake')
       : filterPreset === 'escalated'
-      ? 'Escalated Incidents (L2-L4)'
-      : 'Helpdesk Master Incident Queue';
+      ? (isHindi ? 'एस्केलेटेड शिकायतें (L2-L4)' : 'Escalated Incidents (L2-L4)')
+      : (isHindi ? 'हेल्पडेस्क मास्टर शिकायत कतार' : 'Helpdesk Master Incident Queue');
 
   return (
     <div className="helpdesk-tickets-page">
       <PageHeader
         title={pageTitle}
-        subtitle="Citizen grievance redressal, SLA tracking, and escalation management"
+        subtitle={isHindi ? 'नागरिक शिकायत निवारण, SLA ट्रैकिंग और एस्केलेशन प्रबंधन' : 'Citizen grievance redressal, SLA tracking, and escalation management'}
         breadcrumbs={[
-          { label: 'Helpdesk', href: '/helpdesk/dashboard' },
-          { label: 'Tickets' },
+          { label: isHindi ? 'हेल्पडेस्क' : 'Helpdesk', href: '/helpdesk/dashboard' },
+          { label: isHindi ? 'टिकट' : 'Tickets' },
         ]}
         actions={
           <div className="portal-flex-gap-sm">
@@ -123,10 +125,10 @@ export const HelpdeskTickets = ({ filterPreset = 'all' }) => {
               loading={isFetching}
               onClick={() => refetch()}
             >
-              Refresh
+              {isHindi ? 'रीफ्रेश' : 'Refresh'}
             </Button>
             <Link to="/helpdesk/knowledge-base">
-              <Button variant="secondary" size="sm">Knowledge Base</Button>
+              <Button variant="secondary" size="sm">{isHindi ? 'ज्ञान आधार (KB)' : 'Knowledge Base'}</Button>
             </Link>
           </div>
         }
@@ -136,33 +138,33 @@ export const HelpdeskTickets = ({ filterPreset = 'all' }) => {
         <FilterBar
           searchValue={search}
           onSearchChange={setSearch}
-          searchPlaceholder="Search by Ticket ID, citizen, subject..."
+          searchPlaceholder={isHindi ? 'टिकट आईडी, नागरिक, विषय से खोजें...' : 'Search by Ticket ID, citizen, subject...'}
           filters={[
             {
               name: 'status',
-              label: 'Status',
+              label: isHindi ? 'स्थिति' : 'Status',
               value: statusFilter,
               onChange: (e) => setStatusFilter(e.target.value),
               options: [
-                { value: 'ALL', label: 'All Statuses' },
-                { value: 'OPEN', label: 'Open' },
-                { value: 'IN_PROGRESS', label: 'In Progress' },
-                { value: 'ESCALATED', label: 'Escalated' },
-                { value: 'RESOLVED', label: 'Resolved' },
-                { value: 'CLOSED', label: 'Closed' },
+                { value: 'ALL', label: isHindi ? 'सभी स्थितियां' : 'All Statuses' },
+                { value: 'OPEN', label: isHindi ? 'खुला (Open)' : 'Open' },
+                { value: 'IN_PROGRESS', label: isHindi ? 'प्रगति पर (In Progress)' : 'In Progress' },
+                { value: 'ESCALATED', label: isHindi ? 'एस्केलेटेड (Escalated)' : 'Escalated' },
+                { value: 'RESOLVED', label: isHindi ? 'सुलझाया गया (Resolved)' : 'Resolved' },
+                { value: 'CLOSED', label: isHindi ? 'बंद (Closed)' : 'Closed' },
               ],
             },
             {
               name: 'priority',
-              label: 'Priority',
+              label: isHindi ? 'प्राथमिकता' : 'Priority',
               value: priorityFilter,
               onChange: (e) => setPriorityFilter(e.target.value),
               options: [
-                { value: 'ALL', label: 'All Priorities' },
-                { value: 'CRITICAL', label: 'Critical' },
-                { value: 'HIGH', label: 'High' },
-                { value: 'MEDIUM', label: 'Medium' },
-                { value: 'LOW', label: 'Low' },
+                { value: 'ALL', label: isHindi ? 'सभी प्राथमिकताएं' : 'All Priorities' },
+                { value: 'CRITICAL', label: isHindi ? 'गंभीर (Critical)' : 'Critical' },
+                { value: 'HIGH', label: isHindi ? 'उच्च (High)' : 'High' },
+                { value: 'MEDIUM', label: isHindi ? 'मध्यम (Medium)' : 'Medium' },
+                { value: 'LOW', label: isHindi ? 'कम (Low)' : 'Low' },
               ],
             },
           ]}
@@ -172,7 +174,7 @@ export const HelpdeskTickets = ({ filterPreset = 'all' }) => {
           columns={columns}
           data={filteredTickets}
           loading={loading}
-          emptyMessage="No incident tickets matching the selected criteria."
+          emptyMessage={isHindi ? 'चयनित मानदंडों से मेल खाने वाला कोई शिकायत टिकट नहीं मिला।' : 'No incident tickets matching the selected criteria.'}
         />
       </Card>
     </div>

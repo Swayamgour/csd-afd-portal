@@ -1,4 +1,5 @@
 import React, { useId, useMemo, useState } from 'react';
+import { useTranslation } from '../../i18n/index.js';
 
 /**
  * Lightweight, dependency-free chart kit (pure SVG + CSS).
@@ -64,13 +65,15 @@ function niceScale(maxValue, tickCount = 4) {
   return { top, ticks };
 }
 
-export function ChartEmpty({ message = 'No data available yet', height = 200 }) {
+export function ChartEmpty({ message, height = 200 }) {
+  const { isHindi } = useTranslation();
+  const emptyText = message ?? (isHindi ? 'अभी कोई डेटा उपलब्ध नहीं है' : 'No data available yet');
   return (
     <div className="ch-empty" style={{ minHeight: height }}>
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="#94a3b8" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
-      <span>{message}</span>
+      <span>{emptyText}</span>
     </div>
   );
 }
@@ -80,12 +83,15 @@ export function ChartEmpty({ message = 'No data available yet', height = 200 }) 
 /* ------------------------------------------------------------------ */
 export function DonutChart({
   data = [], // [{ label, value, color }]
-  centerLabel = 'Total',
+  centerLabel,
   centerValue, // defaults to sum
   valueFormat = fmtNum,
-  emptyMessage = 'No data available yet',
+  emptyMessage,
   onSliceClick,
 }) {
+  const { isHindi } = useTranslation();
+  const resolvedCenterLabel = centerLabel ?? (isHindi ? 'कुल' : 'Total');
+  const resolvedEmptyMessage = emptyMessage ?? (isHindi ? 'अभी कोई डेटा उपलब्ध नहीं है' : 'No data available yet');
   const [active, setActive] = useState(null);
 
   const items = useMemo(
@@ -99,7 +105,7 @@ export function DonutChart({
   );
   const total = items.reduce((a, b) => a + b.value, 0);
 
-  if (total === 0) return <ChartEmpty message={emptyMessage} />;
+  if (total === 0) return <ChartEmpty message={resolvedEmptyMessage} />;
 
   const R = 68;
   const C = 2 * Math.PI * R;
@@ -119,7 +125,7 @@ export function DonutChart({
   return (
     <div className="ch-donut">
       <div className="ch-donut-svg-wrap">
-        <svg viewBox="0 0 200 200" className="ch-donut-svg" role="img" aria-label={`${centerLabel} breakdown`}>
+        <svg viewBox="0 0 200 200" className="ch-donut-svg" role="img" aria-label={isHindi ? `${resolvedCenterLabel} विवरण` : `${resolvedCenterLabel} breakdown`}>
           <circle cx="100" cy="100" r={R} fill="none" stroke="#eef2f9" strokeWidth="26" />
           <g transform="rotate(-90 100 100)">
             {segments.map((s) =>
@@ -183,8 +189,10 @@ export function ColumnChart({
   series = [], // [{ name, values: [], color }]
   valueFormat = fmtNum,
   height = 260,
-  emptyMessage = 'No data available yet',
+  emptyMessage,
 }) {
+  const { isHindi } = useTranslation();
+  const resolvedEmptyMessage = emptyMessage ?? (isHindi ? 'अभी कोई डेटा उपलब्ध नहीं है' : 'No data available yet');
   const [hover, setHover] = useState(null);
 
   const W = 640;
@@ -195,7 +203,7 @@ export function ColumnChart({
 
   const all = series.flatMap((s) => s.values.map((v) => Number(v) || 0));
   const hasData = labels.length > 0 && all.some((v) => v > 0);
-  if (!hasData) return <ChartEmpty message={emptyMessage} height={height} />;
+  if (!hasData) return <ChartEmpty message={resolvedEmptyMessage} height={height} />;
 
   const { top, ticks } = niceScale(Math.max(...all));
   const groupW = innerW / labels.length;
@@ -207,7 +215,7 @@ export function ColumnChart({
 
   return (
     <div className="ch-wrap">
-      <svg viewBox={`0 0 ${W} ${H}`} className="ch-svg" role="img" aria-label="Column chart" preserveAspectRatio="xMidYMid meet">
+      <svg viewBox={`0 0 ${W} ${H}`} className="ch-svg" role="img" aria-label={isHindi ? 'कॉलम चार्ट' : 'Column chart'} preserveAspectRatio="xMidYMid meet">
         {ticks.map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} className="ch-grid" />
@@ -300,8 +308,10 @@ export function TrendChart({
   valueFormat = fmtNum,
   height = 260,
   area = true,
-  emptyMessage = 'No data available yet',
+  emptyMessage,
 }) {
+  const { isHindi } = useTranslation();
+  const resolvedEmptyMessage = emptyMessage ?? (isHindi ? 'अभी कोई डेटा उपलब्ध नहीं है' : 'No data available yet');
   const uid = useId().replace(/:/g, '');
   const [hoverIdx, setHoverIdx] = useState(null);
 
@@ -313,7 +323,7 @@ export function TrendChart({
 
   const all = series.flatMap((s) => s.values.map((v) => Number(v) || 0));
   const hasData = labels.length > 0 && all.some((v) => v > 0);
-  if (!hasData) return <ChartEmpty message={emptyMessage} height={height} />;
+  if (!hasData) return <ChartEmpty message={resolvedEmptyMessage} height={height} />;
 
   const { top, ticks } = niceScale(Math.max(...all));
   const stepX = labels.length > 1 ? innerW / (labels.length - 1) : 0;
@@ -322,7 +332,7 @@ export function TrendChart({
 
   return (
     <div className="ch-wrap">
-      <svg viewBox={`0 0 ${W} ${H}`} className="ch-svg" role="img" aria-label="Trend chart" preserveAspectRatio="xMidYMid meet">
+      <svg viewBox={`0 0 ${W} ${H}`} className="ch-svg" role="img" aria-label={isHindi ? 'ट्रेंड चार्ट' : 'Trend chart'} preserveAspectRatio="xMidYMid meet">
         <defs>
           {series.map((s, si) => {
             const color = s.color || CHART_COLORS[si % CHART_COLORS.length];
@@ -418,11 +428,13 @@ export function RankedBars({
   data = [], // [{ label, value, sub, color }]
   valueFormat = fmtNum,
   max,
-  emptyMessage = 'No data available yet',
+  emptyMessage,
 }) {
+  const { isHindi } = useTranslation();
+  const resolvedEmptyMessage = emptyMessage ?? (isHindi ? 'अभी कोई डेटा उपलब्ध नहीं है' : 'No data available yet');
   const rows = data.filter((d) => d != null);
   const peak = max || Math.max(...rows.map((d) => Number(d.value) || 0), 0);
-  if (rows.length === 0 || peak === 0) return <ChartEmpty message={emptyMessage} height={160} />;
+  if (rows.length === 0 || peak === 0) return <ChartEmpty message={resolvedEmptyMessage} height={160} />;
 
   return (
     <ul className="ch-ranked">
@@ -477,13 +489,13 @@ export function groupTotals(items = [], getKey, getValue = () => 1) {
 }
 
 /** Last N calendar months as [{ key: '2026-12', label: 'Dec 26' }] ending with the current month. */
-export function lastMonths(n = 6, now = new Date()) {
+export function lastMonths(n = 6, now = new Date(), locale = 'en-IN') {
   const out = [];
   for (let i = n - 1; i >= 0; i -= 1) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     out.push({
       key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
-      label: `${d.toLocaleString('en-IN', { month: 'short' })} ${String(d.getFullYear()).slice(2)}`,
+      label: `${d.toLocaleString(locale, { month: 'short' })} ${String(d.getFullYear()).slice(2)}`,
     });
   }
   return out;

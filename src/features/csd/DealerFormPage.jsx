@@ -22,9 +22,11 @@ import OrgLinkFields, {
 } from '../org/OrgLinkFields.jsx';
 import Loader from '../../components/common/Loader.jsx';
 import { idOf } from '../../utils/ids.js';
+import { useTranslation } from '../../i18n/index.js';
 
 const ROLE = 'DEALER';
 export default function DealerFormPage() {
+  const { isHindi } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const isEdit = Boolean(id);
@@ -55,9 +57,9 @@ export default function DealerFormPage() {
     e.preventDefault();
     setErrorMsg('');
 
-    if (!formData.name.trim()) return setErrorMsg('Dealership Name is required.');
-    if (!formData.code.trim()) return setErrorMsg('Dealer Code is required.');
-    const linkErr = validateOrgLink(ROLE, link);
+    if (!formData.name.trim()) return setErrorMsg(isHindi ? 'डीलरशिप का नाम आवश्यक है।' : 'Dealership Name is required.');
+    if (!formData.code.trim()) return setErrorMsg(isHindi ? 'डीलर कोड आवश्यक है।' : 'Dealer Code is required.');
+    const linkErr = validateOrgLink(ROLE, link, isHindi);
     if (linkErr) return setErrorMsg(linkErr);
 
     const base = { name: formData.name.trim(), code: formData.code.trim().toUpperCase() };
@@ -65,11 +67,11 @@ export default function DealerFormPage() {
     try {
       if (isEdit) {
         await updateDealerAccount({ id, ...base, ...orgLinkPayload(ROLE, link) }).unwrap();
-        navigate('/csd/dealers', { state: { toast: `✓ Dealership "${base.name}" updated successfully.` } });
+        navigate('/csd/dealers', { state: { toast: isHindi ? `✓ डीलरशिप "${base.name}" सफलतापूर्वक अपडेट की गई।` : `✓ Dealership "${base.name}" updated successfully.` } });
         return;
       }
 
-      const loginErr = validateLogin(login);
+      const loginErr = validateLogin(login, isHindi);
       if (loginErr) return setErrorMsg(loginErr);
 
       await createOrgAccount({
@@ -79,29 +81,29 @@ export default function DealerFormPage() {
         password: login.password,
         ...orgLinkPayload(ROLE, link),
       }).unwrap();
-      navigate('/csd/dealers', { state: { toast: `✓ Dealership "${base.name}" registered with login "${login.username.trim()}".` } });
+      navigate('/csd/dealers', { state: { toast: isHindi ? `✓ डीलरशिप "${base.name}" लॉगिन "${login.username.trim()}" के साथ पंजीकृत हुई।` : `✓ Dealership "${base.name}" registered with login "${login.username.trim()}".` } });
     } catch (err) {
-      setErrorMsg(orgErrorMessage(err, 'Failed to save Dealership record.'));
+      setErrorMsg(orgErrorMessage(err, isHindi ? 'डीलरशिप रिकॉर्ड सहेजने में विफल।' : 'Failed to save Dealership record.'));
     }
   };
 
-  if (isEdit && isLoadingDealer) return <Loader label="Loading Dealership profile details..." />;
+  if (isEdit && isLoadingDealer) return <Loader label={isHindi ? 'डीलरशिप प्रोफ़ाइल विवरण लोड हो रहा है...' : 'Loading Dealership profile details...'} />;
 
   const saving = isCreating || isUpdating;
 
   return (
     <div className="csd-module-page">
       <PageHeader
-        title={isEdit ? `Edit Dealership: ${formData.name || dealer?.name || 'Loading...'}` : 'Register Authorized Dealership'}
-        subtitle="Dealer kis OEM ka hai aur kis depot ke andar aata hai"
+        title={isEdit ? (isHindi ? `डीलरशिप संपादित करें: ${formData.name || dealer?.name || 'लोड हो रहा है...'}` : `Edit Dealership: ${formData.name || dealer?.name || 'Loading...'}`) : (isHindi ? 'अधिकृत डीलरशिप पंजीकृत करें' : 'Register Authorized Dealership')}
+        subtitle={isHindi ? 'डीलर को उसके OEM और क्षेत्रीय डिपो से मैप करें' : 'Map the dealer to its authorized OEM and regional depot'}
         breadcrumbs={[
-          { label: 'Catalog Master', href: '/csd/products' },
-          { label: 'Dealer Network', href: '/csd/dealers' },
-          { label: isEdit ? 'Edit Dealer' : 'Add New Dealer' },
+          { label: isHindi ? 'कैटलॉग मास्टर' : 'Catalog Master', href: '/csd/products' },
+          { label: isHindi ? 'डीलर नेटवर्क' : 'Dealer Network', href: '/csd/dealers' },
+          { label: isEdit ? (isHindi ? 'डीलर संपादित करें' : 'Edit Dealer') : (isHindi ? 'नया डीलर जोड़ें' : 'Add New Dealer') },
         ]}
         actions={
           <Button variant="outline" size="sm" onClick={() => navigate('/csd/dealers')}>
-            <ArrowLeft size={14} className="mr-xs" /> Back to Dealers
+            <ArrowLeft size={14} className="mr-xs" /> {isHindi ? 'डीलरों पर वापस जाएं' : 'Back to Dealers'}
           </Button>
         }
       />
@@ -117,16 +119,16 @@ export default function DealerFormPage() {
         <Card className="mb-3">
           <div className="card-header border-bottom pb-2 mb-3">
             <h3 className="card-title flex items-center gap-2">
-              <Store size={18} className="text-brand" /> Dealer Details
+              <Store size={18} className="text-brand" /> {isHindi ? 'डीलर विवरण' : 'Dealer Details'}
             </h3>
           </div>
           <div className="grid-2-col gap-3 mb-3">
             <div>
-              <label className="form-label required">Dealership Name</label>
+              <label className="form-label required">{isHindi ? 'डीलरशिप का नाम' : 'Dealership Name'}</label>
               <input className="form-control" required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
             </div>
             <div>
-              <label className="form-label required">Dealer Code</label>
+              <label className="form-label required">{isHindi ? 'डीलर कोड' : 'Dealer Code'}</label>
               <input
                 className="form-control font-mono font-bold"
                 required
@@ -143,9 +145,9 @@ export default function DealerFormPage() {
           <Card className="mb-3">
             <div className="card-header border-bottom pb-2 mb-3">
               <h3 className="card-title flex items-center gap-2">
-                <Lock size={18} className="text-brand" /> Dealer Login Credentials
+                <Lock size={18} className="text-brand" /> {isHindi ? 'डीलर लॉगिन क्रेडेंशियल' : 'Dealer Login Credentials'}
               </h3>
-              <p className="micro muted">Is username/password se dealer login karega (role: Dealer)</p>
+              <p className="micro muted">{isHindi ? 'डीलर इस उपयोगकर्ता नाम/पासवर्ड का उपयोग करके लॉगिन करेगा (भूमिका: डीलर)' : 'The dealer will log in using this username and password (Role: Dealer)'}</p>
             </div>
             <LoginFields value={login} onChange={setLogin} />
           </Card>
@@ -153,11 +155,11 @@ export default function DealerFormPage() {
 
         <div className="flex justify-between items-center mt-4 mb-4">
           <Button type="button" variant="outline" onClick={() => navigate('/csd/dealers')}>
-            Cancel
+            {isHindi ? 'रद्द करें' : 'Cancel'}
           </Button>
           <Button type="submit" variant="primary" disabled={saving} className="flex items-center gap-2 px-4">
             <Save size={16} />
-            {saving ? 'Saving...' : isEdit ? 'Update Dealer' : 'Register Dealer'}
+            {saving ? (isHindi ? 'सहेजा जा रहा है...' : 'Saving...') : isEdit ? (isHindi ? 'डीलर अपडेट करें' : 'Update Dealer') : (isHindi ? 'डीलर पंजीकृत करें' : 'Register Dealer')}
           </Button>
         </div>
       </form>

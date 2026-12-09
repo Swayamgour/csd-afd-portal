@@ -11,8 +11,10 @@ import { formatCurrency } from '../../utils/formatters.js';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useGetOrdersQuery } from '../../redux/api/demandApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function CsdOrders() {
+  const { isHindi } = useTranslation();
   const [statusFilter, setStatusFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 400);
@@ -45,21 +47,21 @@ export default function CsdOrders() {
     const transit = orders.filter((o) => o.status === 'IN_TRANSIT' || o.status === 'READY_FOR_DELIVERY').length;
 
     return [
-      { title: 'Total Supply Orders', value: total, subtitle: 'National Issued Volume' },
-      { title: 'Handed Over / Delivered', value: delivered, subtitle: `${total > 0 ? Math.round((delivered / total) * 100) : 0}% Fulfillment Rate` },
-      { title: 'Active In-Transit', value: transit, subtitle: 'Logistics Pipeline' },
-      { title: 'Awaiting Dealer Action', value: placed, subtitle: 'Stockyard Allocation' },
+      { title: isHindi ? 'कुल सप्लाई ऑर्डर' : 'Total Supply Orders', value: total, subtitle: isHindi ? 'राष्ट्रीय जारी मात्रा' : 'National Issued Volume' },
+      { title: isHindi ? 'सौंपे गए / डिलीवर' : 'Handed Over / Delivered', value: delivered, subtitle: isHindi ? `${total > 0 ? Math.round((delivered / total) * 100) : 0}% पूर्ति दर` : `${total > 0 ? Math.round((delivered / total) * 100) : 0}% Fulfillment Rate` },
+      { title: isHindi ? 'मार्ग में सक्रिय' : 'Active In-Transit', value: transit, subtitle: isHindi ? 'लॉजिस्टिक्स पाइपलाइन' : 'Logistics Pipeline' },
+      { title: isHindi ? 'डीलर कार्रवाई प्रतीक्षित' : 'Awaiting Dealer Action', value: placed, subtitle: isHindi ? 'स्टॉकयार्ड आवंटन' : 'Stockyard Allocation' },
     ];
-  }, [orders]);
+  }, [orders, isHindi]);
 
   const columns = [
     {
-      header: 'Supply Order No.',
+      header: isHindi ? 'सप्लाई ऑर्डर सं.' : 'Supply Order No.',
       accessor: 'orderNo',
       render: (row) => <span className="font-mono font-bold text-brand">{row.orderNo || row.id}</span>,
     },
     {
-      header: 'Demand Reference',
+      header: isHindi ? 'मांग संदर्भ' : 'Demand Reference',
       accessor: 'demandId',
       render: (row) => (
         <span className="font-mono text-xs font-semibold text-slate-700">
@@ -68,12 +70,12 @@ export default function CsdOrders() {
       ),
     },
     {
-      header: 'Beneficiary',
+      header: isHindi ? 'लाभार्थी' : 'Beneficiary',
       accessor: 'beneficiaryId',
       render: (row) => (
         <div>
           <span className="font-semibold text-xs block text-ink">
-            {row.beneficiaryId?.name || row.beneficiaryId?.fullName || row.userId?.name || row.beneficiaryName || 'Applicant'}
+            {row.beneficiaryId?.name || row.beneficiaryId?.fullName || row.userId?.name || row.beneficiaryName || (isHindi ? 'आवेदक' : 'Applicant')}
           </span>
           <span className="text-tiny text-muted font-mono">
             {row.beneficiaryId?.cardId || row.beneficiaryId?.serviceNumber || row.serviceNumber || ''}
@@ -82,12 +84,12 @@ export default function CsdOrders() {
       ),
     },
     {
-      header: 'AFD Item & Index',
+      header: isHindi ? 'AFD आइटम व इंडेक्स' : 'AFD Item & Index',
       accessor: 'items',
       render: (row) => (
         <div>
           <span className="font-medium text-xs block text-ink">
-            {row.items?.[0]?.name || row.productName || 'AFD Item'}
+            {row.items?.[0]?.name || row.productName || (isHindi ? 'AFD आइटम' : 'AFD Item')}
           </span>
           <span className="text-tiny text-muted font-mono">
             SKU: {row.items?.[0]?.sku || row.sku || 'AFD-SKU'}
@@ -96,16 +98,16 @@ export default function CsdOrders() {
       ),
     },
     {
-      header: 'Commercial Dealership',
+      header: isHindi ? 'वाणिज्यिक डीलरशिप' : 'Commercial Dealership',
       accessor: 'dealerId',
       render: (row) => (
         <span className="text-xs font-medium text-slate-800">
-          {row.dealerId?.name || row.dealer || 'Authorized Dealership'}
+          {row.dealerId?.name || row.dealer || (isHindi ? 'अधिकृत डीलरशिप' : 'Authorized Dealership')}
         </span>
       ),
     },
     {
-      header: 'Sanction Value',
+      header: isHindi ? 'स्वीकृत मूल्य' : 'Sanction Value',
       accessor: 'amount',
       render: (row) => (
         <span className="font-bold font-mono text-xs text-ink">
@@ -114,7 +116,7 @@ export default function CsdOrders() {
       ),
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (row) => (
         <Badge
@@ -131,7 +133,7 @@ export default function CsdOrders() {
       ),
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       render: (row) => (
         <div className="csd-action-row">
@@ -139,9 +141,9 @@ export default function CsdOrders() {
             type="button"
             onClick={() => navigate(`/csd/orders/${row._id || row.id}`)}
             className="csd-btn-action-view"
-            title="Inspect Order Dossier"
+            title={isHindi ? 'ऑर्डर डोज़ियर देखें' : 'Inspect Order Dossier'}
           >
-            <Eye size={13} /> View
+            <Eye size={13} /> {isHindi ? 'देखें' : 'View'}
           </button>
         </div>
       ),
@@ -151,11 +153,11 @@ export default function CsdOrders() {
   return (
     <div className="csd-orders-page space-y-6">
       <PageHeader
-        title="National Supply Orders Directory"
-        subtitle="Oversight of digital supply orders issued to OEMs, regional depots, and commercial dealerships."
+        title={isHindi ? 'राष्ट्रीय सप्लाई ऑर्डर निर्देशिका' : 'National Supply Orders Directory'}
+        subtitle={isHindi ? 'OEM, क्षेत्रीय डिपो और वाणिज्यिक डीलरशिप को जारी डिजिटल सप्लाई ऑर्डर की निगरानी।' : 'Oversight of digital supply orders issued to OEMs, regional depots, and commercial dealerships.'}
         breadcrumbs={[
-          { label: 'Portal Administration', href: '/admin/dashboard' },
-          { label: 'Supply Orders' },
+          { label: isHindi ? 'पोर्टल प्रशासन' : 'Portal Administration', href: '/admin/dashboard' },
+          { label: isHindi ? 'सप्लाई ऑर्डर' : 'Supply Orders' },
         ]}
         actions={
           <Button
@@ -163,10 +165,10 @@ export default function CsdOrders() {
             size="sm"
             onClick={() => refetch()}
             disabled={isFetching}
-            title="Refresh Orders"
+            title={isHindi ? 'ऑर्डर ताज़ा करें' : 'Refresh Orders'}
           >
             {isFetching ? <Loader variant="inline" size="sm" className="mr-xs" /> : <RefreshCw size={14} className="mr-xs" />}
-            {isFetching ? 'Syncing...' : 'Sync Orders'}
+            {isFetching ? (isHindi ? 'सिंक हो रहा है...' : 'Syncing...') : (isHindi ? 'ऑर्डर सिंक करें' : 'Sync Orders')}
           </Button>
         }
       />
@@ -190,7 +192,7 @@ export default function CsdOrders() {
             <Search className="absolute left-3 icon-center-y h-4 w-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by SO number, Chassis, or Dealer..."
+              placeholder={isHindi ? 'SO संख्या, चेसिस या डीलर से खोजें...' : 'Search by SO number, Chassis, or Dealer...'}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="form-control pl-9"
@@ -203,12 +205,12 @@ export default function CsdOrders() {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="form-control"
             >
-              <option value="">All Order Statuses</option>
-              <option value="PLACED">Placed / Issued</option>
-              <option value="IN_TRANSIT">In Transit</option>
-              <option value="READY_FOR_DELIVERY">Ready For Delivery</option>
-              <option value="DELIVERED">Delivered</option>
-              <option value="COMPLETED">Completed</option>
+              <option value="">{isHindi ? 'सभी ऑर्डर स्थितियां' : 'All Order Statuses'}</option>
+              <option value="PLACED">{isHindi ? 'दर्ज / जारी' : 'Placed / Issued'}</option>
+              <option value="IN_TRANSIT">{isHindi ? 'मार्ग में' : 'In Transit'}</option>
+              <option value="READY_FOR_DELIVERY">{isHindi ? 'डिलीवरी के लिए तैयार' : 'Ready For Delivery'}</option>
+              <option value="DELIVERED">{isHindi ? 'डिलीवर किया गया' : 'Delivered'}</option>
+              <option value="COMPLETED">{isHindi ? 'पूर्ण' : 'Completed'}</option>
             </select>
 
             {(statusFilter || searchTerm) && (
@@ -219,7 +221,7 @@ export default function CsdOrders() {
                 }}
                 className="text-xs text-rose-600 hover-text-bad font-medium px-2 py-1 rounded"
               >
-                Reset Filters
+                {isHindi ? 'फ़िल्टर रीसेट करें' : 'Reset Filters'}
               </button>
             )}
           </div>
@@ -227,14 +229,14 @@ export default function CsdOrders() {
       </Card>
 
       {/* Orders Table */}
-      <Card title="Official Supply Orders" subtitle={`Showing ${orders.length} orders registered in database`}>
+      <Card title={isHindi ? 'आधिकारिक सप्लाई ऑर्डर' : 'Official Supply Orders'} subtitle={isHindi ? `डेटाबेस में पंजीकृत ${orders.length} ऑर्डर प्रदर्शित` : `Showing ${orders.length} orders registered in database`}>
         {isLoading ? (
-          <Loader label="Loading supply orders from server" />
+          <Loader label={isHindi ? 'सर्वर से सप्लाई ऑर्डर लोड हो रहे हैं' : 'Loading supply orders from server'} />
         ) : orders.length === 0 ? (
           <div className="p-12 text-center text-slate-400">
             <Truck className="w-12 h-12 mx-auto mb-2 text-slate-300" />
-            <p className="font-semibold text-sm text-slate-600">No supply orders match criteria</p>
-            <p className="text-xs text-slate-400 mt-1">Try adjusting your filters</p>
+            <p className="font-semibold text-sm text-slate-600">{isHindi ? 'मानदंड से कोई सप्लाई ऑर्डर मेल नहीं खाता' : 'No supply orders match criteria'}</p>
+            <p className="text-xs text-slate-400 mt-1">{isHindi ? 'कृपया अपने फ़िल्टर बदलकर देखें' : 'Try adjusting your filters'}</p>
           </div>
         ) : (
           <DataTable

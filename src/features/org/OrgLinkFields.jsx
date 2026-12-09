@@ -3,6 +3,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useGetOrgMetaQuery } from '../../redux/api/orgApi.js';
 import Loader from '../../components/common/Loader.jsx';
 import { idOf } from '../../utils/ids.js';
+import { useTranslation } from '../../i18n/index.js';
 
 /**
  * Shared dropdown block for creating / editing OEM, Depot, URC and Dealer.
@@ -11,7 +12,7 @@ import { idOf } from '../../utils/ids.js';
  * role  : 'OEM' | 'DEPOT_OFFICIAL' | 'URC' | 'DEALER'
  * value : { state, priceZoneId, depotId, oemId, categoryId }   (see emptyOrgLink)
  *
- * DEALER: OEM (ek) -> State -> Depot (ek).  Category OEM se aur state depot se automatic aate hain.
+ * DEALER: OEM -> State -> Depot. Category is inherited from OEM and state from depot automatically.
  */
 
 export const ORG_ROLE_BY_WP = { oem: 'OEM', depot: 'DEPOT_OFFICIAL', urc: 'URC', dealer: 'DEALER' };
@@ -28,13 +29,13 @@ export const emptyOrgLink = () => ({
 });
 
 /** Returns an error message, or '' when the selection is valid. */
-export function validateOrgLink(role, v) {
-  if (role === 'OEM') return v.categoryId ? '' : 'Please select the Category Type.';
-  if (role === 'DEPOT_OFFICIAL') return v.state ? '' : 'Please select a State for this depot.';
-  if (role === 'URC') return v.depotId ? '' : 'Please select the parent Depot.';
+export function validateOrgLink(role, v, isHindi = false) {
+  if (role === 'OEM') return v.categoryId ? '' : (isHindi ? 'कृपया श्रेणी प्रकार चुनें।' : 'Please select the Category Type.');
+  if (role === 'DEPOT_OFFICIAL') return v.state ? '' : (isHindi ? 'कृपया इस डिपो के लिए एक राज्य चुनें।' : 'Please select a State for this depot.');
+  if (role === 'URC') return v.depotId ? '' : (isHindi ? 'कृपया मूल डिपो चुनें।' : 'Please select the parent Depot.');
   if (role === 'DEALER') {
-    if (!v.oemId) return 'Please select the OEM of this dealer.';
-    if (!v.depotId) return 'Please select the Depot of this dealer.';
+    if (!v.oemId) return isHindi ? 'कृपया इस डीलर का OEM चुनें।' : 'Please select the OEM of this dealer.';
+    if (!v.depotId) return isHindi ? 'कृपया इस डीलर का डिपो चुनें।' : 'Please select the Depot of this dealer.';
   }
   return '';
 }
@@ -50,6 +51,7 @@ export function orgLinkPayload(role, v) {
 }
 
 export default function OrgLinkFields({ role, value, onChange, disabled = false }) {
+  const { isHindi } = useTranslation();
   const { data: meta, isLoading, isError, refetch } = useGetOrgMetaQuery();
   const set = (patch) => onChange({ ...value, ...patch });
 
@@ -90,7 +92,7 @@ export default function OrgLinkFields({ role, value, onChange, disabled = false 
   const multiPick = ({ label, key, items, emptyText }) => (
     <div style={{ gridColumn: '1 / -1' }}>
       <label className="form-label required">
-        {label} <span className="micro muted">({(value[key] || []).length} selected)</span>
+        {label} <span className="micro muted">({(value[key] || []).length} {isHindi ? 'चयनित' : 'selected'})</span>
       </label>
       <div className="flex flex-wrap gap-2 p-2 border rounded" style={{ maxHeight: 180, overflowY: 'auto' }}>
         {items.map((it) => {
@@ -117,13 +119,13 @@ export default function OrgLinkFields({ role, value, onChange, disabled = false 
   const catName = (id) => categories.find((c) => idOf(c) === String(id))?.name;
   const oemCategoryText = (o) => (o.categoryIds || []).map((c) => catName(idOf(c))).filter(Boolean).join(', ');
 
-  if (isLoading) return <Loader variant="inline" size="sm" label="Loading dropdown data" />;
+  if (isLoading) return <Loader variant="inline" size="sm" label={isHindi ? 'ड्रॉपडाउन डेटा लोड हो रहा है' : 'Loading dropdown data'} />;
   if (isError) {
     return (
       <div className="alert alert-danger">
-        Dropdown data load nahi hua.{' '}
+        {isHindi ? 'ड्रॉपडाउन डेटा लोड नहीं हो सका।' : 'Failed to load dropdown data.'}{' '}
         <button type="button" className="btn out" onClick={refetch}>
-          Retry
+          {isHindi ? 'पुनः प्रयास करें' : 'Retry'}
         </button>
       </div>
     );
@@ -138,7 +140,7 @@ export default function OrgLinkFields({ role, value, onChange, disabled = false 
         value={curState}
         onChange={(e) => set({ state: e.target.value, priceZoneId: '', depotId: '', urcIds: [] })}
       >
-        <option value="">{required ? '-- Select State --' : '-- All States --'}</option>
+        <option value="">{required ? (isHindi ? '-- राज्य चुनें --' : '-- Select State --') : (isHindi ? '-- सभी राज्य --' : '-- All States --')}</option>
         {stateList.map((st) => (
           <option key={st} value={st}>
             {st}
@@ -157,14 +159,14 @@ export default function OrgLinkFields({ role, value, onChange, disabled = false 
         value={value.depotId}
         onChange={(e) => set({ depotId: e.target.value })}
       >
-        <option value="">-- Select Depot --</option>
+        <option value="">{isHindi ? '-- डिपो चुनें --' : '-- Select Depot --'}</option>
         {depots.map((d) => (
           <option key={idOf(d)} value={idOf(d)}>
             {d.name} ({d.code}){d.city ? ` - ${d.city}` : ''}
           </option>
         ))}
       </select>
-      {!depots.length && <p className="micro muted mt-xs">Is state me koi active depot nahi hai.</p>}
+      {!depots.length && <p className="micro muted mt-xs">{isHindi ? 'इस राज्य में कोई सक्रिय डिपो नहीं है।' : 'No active depot in this state.'}</p>}
     </div>
   );
 
@@ -172,14 +174,14 @@ export default function OrgLinkFields({ role, value, onChange, disabled = false 
   if (role === 'OEM') {
     return (
       <div>
-        <label className="form-label required">Category Type</label>
+        <label className="form-label required">{isHindi ? 'श्रेणी प्रकार' : 'Category Type'}</label>
         <select
           className="form-control"
           disabled={disabled}
           value={value.categoryId}
           onChange={(e) => set({ categoryId: e.target.value })}
         >
-          <option value="">-- Select Category --</option>
+          <option value="">{isHindi ? '-- श्रेणी चुनें --' : '-- Select Category --'}</option>
           {categories.map((c) => (
             <option key={idOf(c)} value={idOf(c)}>
               {c.name}
@@ -194,17 +196,17 @@ export default function OrgLinkFields({ role, value, onChange, disabled = false 
   if (role === 'DEPOT_OFFICIAL') {
     return (
       <div className="grid-3-col gap-3">
-        {stateSelect('State', true)}
+        {stateSelect(isHindi ? 'राज्य' : 'State', true)}
         {zones.length > 1 && (
           <div>
-            <label className="form-label required">Price Zone</label>
+            <label className="form-label required">{isHindi ? 'मूल्य क्षेत्र (Price Zone)' : 'Price Zone'}</label>
             <select
               className="form-control"
               disabled={disabled}
               value={value.priceZoneId}
               onChange={(e) => set({ priceZoneId: e.target.value })}
             >
-              <option value="">-- Select Price Zone --</option>
+              <option value="">{isHindi ? '-- मूल्य क्षेत्र चुनें --' : '-- Select Price Zone --'}</option>
               {zones.map((z) => (
                 <option key={idOf(z)} value={idOf(z)}>
                   {z.name} {z.code ? `(${z.code})` : ''}
@@ -215,21 +217,23 @@ export default function OrgLinkFields({ role, value, onChange, disabled = false 
         )}
         {curState && zones.length === 1 && (
           <div>
-            <label className="form-label">Price Zone</label>
-            <input className="form-control" disabled value={`${zones[0].name} (auto)`} readOnly />
+            <label className="form-label">{isHindi ? 'मूल्य क्षेत्र (Price Zone)' : 'Price Zone'}</label>
+            <input className="form-control" disabled value={`${zones[0].name} (${isHindi ? 'स्वचालित' : 'auto'})`} readOnly />
           </div>
         )}
         {curState && zones.length === 0 && (
           <p className="micro" style={{ color: '#b42318', alignSelf: 'end' }}>
-            Is state ka koi active Price Zone nahi hai. Depot banane se pehle price zone banao.
+            {isHindi
+              ? 'इस राज्य के लिए कोई सक्रिय मूल्य क्षेत्र नहीं है। डिपो बनाने से पहले एक मूल्य क्षेत्र बनाएं।'
+              : 'No active Price Zone found for this state. Create a price zone before adding a depot.'}
           </p>
         )}
         {curState &&
           multiPick({
-            label: 'URCs of this depot',
+            label: isHindi ? 'इस डिपो के अंतर्गत यूआरसी' : 'URCs of this depot',
             key: 'urcIds',
             items: urcs,
-            emptyText: 'Is state me abhi koi active URC nahi hai.',
+            emptyText: isHindi ? 'इस राज्य में अभी कोई सक्रिय यूआरसी नहीं है।' : 'No active URC available in this state.',
           })}
       </div>
     );
@@ -239,8 +243,8 @@ export default function OrgLinkFields({ role, value, onChange, disabled = false 
   if (role === 'URC') {
     return (
       <div className="grid-3-col gap-3">
-        {stateSelect('State (filter)', false)}
-        {depotSelect('Parent Depot')}
+        {stateSelect(isHindi ? 'राज्य (फ़िल्टर)' : 'State (filter)', false)}
+        {depotSelect(isHindi ? 'मूल डिपो' : 'Parent Depot')}
       </div>
     );
   }
@@ -254,7 +258,7 @@ export default function OrgLinkFields({ role, value, onChange, disabled = false 
         <div>
           <label className="form-label required">OEM</label>
           <select className="form-control" disabled={disabled} value={value.oemId} onChange={(e) => set({ oemId: e.target.value })}>
-            <option value="">-- Select OEM --</option>
+            <option value="">{isHindi ? '-- OEM चुनें --' : '-- Select OEM --'}</option>
             {oems.map((o) => (
               <option key={idOf(o)} value={idOf(o)}>
                 {o.name} {o.code ? `(${o.code})` : ''}
@@ -263,12 +267,13 @@ export default function OrgLinkFields({ role, value, onChange, disabled = false 
             ))}
           </select>
         </div>
-        {stateSelect('State', false)}
-        {depotSelect('Depot')}
+        {stateSelect(isHindi ? 'राज्य' : 'State', false)}
+        {depotSelect(isHindi ? 'डिपो' : 'Depot')}
       </div>
       {selectedOem && (
         <p className="micro muted mt-xs">
-          Category (OEM se automatic): <strong>{autoCategory || 'is OEM me category set nahi hai'}</strong>
+          {isHindi ? 'श्रेणी (OEM से स्वचालित):' : 'Category (inherited from OEM):'}{' '}
+          <strong>{autoCategory || (isHindi ? 'इस OEM में कोई श्रेणी निर्धारित नहीं है' : 'No category assigned to this OEM')}</strong>
         </p>
       )}
     </div>
@@ -282,15 +287,15 @@ export default function OrgLinkFields({ role, value, onChange, disabled = false 
 
 export const emptyLogin = () => ({ username: '', password: '', confirmPassword: '' });
 
-export function validateLogin(v) {
+export function validateLogin(v, isHindi = false) {
   const u = v.username.trim();
-  if (u.length < 3) return 'Username must be at least 3 characters.';
-  if (!/^[A-Za-z0-9._-]+$/.test(u)) return 'Username me sirf letters, digits, . _ - allowed hain.';
-  if (v.password.length < 8) return 'Password must be at least 8 characters.';
+  if (u.length < 3) return isHindi ? 'उपयोगकर्ता नाम कम से कम 3 अक्षरों का होना चाहिए।' : 'Username must be at least 3 characters.';
+  if (!/^[A-Za-z0-9._-]+$/.test(u)) return isHindi ? 'उपयोगकर्ता नाम में केवल अक्षर, अंक और . _ - ही अनुमत हैं।' : 'Username may only contain letters, digits, and . _ - characters.';
+  if (v.password.length < 8) return isHindi ? 'पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।' : 'Password must be at least 8 characters.';
   if (!/[A-Z]/.test(v.password) || !/[a-z]/.test(v.password) || !/\d/.test(v.password)) {
-    return 'Password me capital letter, small letter aur digit hona chahiye.';
+    return isHindi ? 'पासवर्ड में बड़ा अक्षर, छोटा अक्षर और एक अंक होना अनिवार्य है।' : 'Password must include uppercase, lowercase letters, and a digit.';
   }
-  if (v.password !== v.confirmPassword) return 'Passwords do not match.';
+  if (v.password !== v.confirmPassword) return isHindi ? 'पासवर्ड मेल नहीं खाते।' : 'Passwords do not match.';
   return '';
 }
 
@@ -300,17 +305,24 @@ export const orgErrorMessage = (err, fallback = 'Request failed') => {
 };
 
 export function LoginFields({ value, onChange, disabled = false }) {
+  const { isHindi } = useTranslation();
   const [show, setShow] = useState(false);
   const set = (patch) => onChange({ ...value, ...patch });
   const eye = (
-    <button type="button" className="btn ghost" onClick={() => setShow(!show)} tabIndex={-1} aria-label="Show or hide password">
+    <button
+      type="button"
+      className="btn ghost"
+      onClick={() => setShow(!show)}
+      tabIndex={-1}
+      aria-label={isHindi ? 'पासवर्ड दिखाएं या छिपाएं' : 'Show or hide password'}
+    >
       {show ? <EyeOff size={16} /> : <Eye size={16} />}
     </button>
   );
   return (
     <div className="grid-3-col gap-3">
       <div>
-        <label className="form-label required">Login Username</label>
+        <label className="form-label required">{isHindi ? 'लॉगिन उपयोगकर्ता नाम' : 'Login Username'}</label>
         <input
           className="form-control"
           disabled={disabled}
@@ -321,7 +333,7 @@ export function LoginFields({ value, onChange, disabled = false }) {
         />
       </div>
       <div>
-        <label className="form-label required">Password</label>
+        <label className="form-label required">{isHindi ? 'पासवर्ड' : 'Password'}</label>
         <div className="flex gap-1">
           <input
             className="form-control"
@@ -333,10 +345,10 @@ export function LoginFields({ value, onChange, disabled = false }) {
           />
           {eye}
         </div>
-        <p className="micro muted mt-xs">Min 8 chars, capital + small + digit.</p>
+        <p className="micro muted mt-xs">{isHindi ? 'न्यूनतम 8 अक्षर, बड़ा + छोटा अक्षर + अंक।' : 'Min 8 chars, capital + small + digit.'}</p>
       </div>
       <div>
-        <label className="form-label required">Confirm Password</label>
+        <label className="form-label required">{isHindi ? 'पासवर्ड की पुष्टि करें' : 'Confirm Password'}</label>
         <input
           className="form-control"
           type={show ? 'text' : 'password'}

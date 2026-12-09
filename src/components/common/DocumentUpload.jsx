@@ -1,11 +1,12 @@
 import React, { useState, useRef } from 'react';
 import { Upload, FileText, CheckCircle2, AlertCircle, X, RefreshCw } from 'lucide-react';
 import { UPLOAD_CONFIG, validateFile, formatFileSize } from '../../config/uploadConfig.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export function DocumentUpload({
   label,
   required = false,
-  helperText = 'Allowed: PDF, JPG, PNG (Max 5MB)',
+  helperText,
   accept = UPLOAD_CONFIG.acceptString,
   file,
   onFileSelect,
@@ -14,6 +15,8 @@ export function DocumentUpload({
   disabled = false,
   id
 }) {
+  const { isHindi } = useTranslation();
+  const resolvedHelperText = helperText ?? (isHindi ? 'अनुमत: PDF, JPG, PNG (अधिकतम 5MB)' : 'Allowed: PDF, JPG, PNG (Max 5MB)');
   const [isDragging, setIsDragging] = useState(false);
   const [internalError, setInternalError] = useState('');
   const inputRef = useRef(null);
@@ -110,10 +113,10 @@ export function DocumentUpload({
             </div>
             <div className="doc-upload-text-content">
               <div className="doc-upload-primary-text">
-                <span className="doc-upload-highlight">Choose File</span> or drag & drop here
+                <span className="doc-upload-highlight">{isHindi ? 'फ़ाइल चुनें' : 'Choose File'}</span> {isHindi ? 'या यहाँ खींचकर छोड़ें' : 'or drag & drop here'}
               </div>
               <div className="doc-upload-helper-text">
-                {helperText}
+                {resolvedHelperText}
               </div>
             </div>
           </div>
@@ -122,7 +125,7 @@ export function DocumentUpload({
             type="button"
             className="doc-upload-browse-btn"
           >
-            Browse
+            {isHindi ? 'ब्राउज़ करें' : 'Browse'}
           </button>
         </div>
       ) : (
@@ -139,7 +142,7 @@ export function DocumentUpload({
               <div className="doc-upload-meta-status">
                 <CheckCircle2 size={12} />
                 <span className="doc-upload-meta-text">
-                  {formatFileSize(file.size)} · Ready for demand attachment
+                  {formatFileSize(file.size)} · {isHindi ? 'मांग संलग्नक के लिए तैयार' : 'Ready for demand attachment'}
                 </span>
               </div>
             </div>
@@ -149,16 +152,16 @@ export function DocumentUpload({
             <button
               type="button"
               onClick={handleBrowseClick}
-              title="Replace file"
+              title={isHindi ? 'फ़ाइल बदलें' : 'Replace file'}
               className="doc-upload-btn-replace"
             >
               <RefreshCw size={12} />
-              <span>Replace</span>
+              <span>{isHindi ? 'बदलें' : 'Replace'}</span>
             </button>
             <button
               type="button"
               onClick={handleRemove}
-              title="Remove file"
+              title={isHindi ? 'फ़ाइल हटाएं' : 'Remove file'}
               className="doc-upload-btn-remove"
             >
               <X size={16} />

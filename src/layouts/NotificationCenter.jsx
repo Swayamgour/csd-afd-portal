@@ -4,9 +4,11 @@ import { Bell, CheckCheck } from 'lucide-react';
 import Drawer from '../components/common/Drawer.jsx';
 import Button from '../components/common/Button.jsx';
 import { useGetNotificationsQuery, useMarkAllNotificationsReadMutation, useMarkNotificationReadMutation } from '../redux/api/notificationApi.js';
+import { useTranslation } from '../i18n/index.js';
 
 export default function NotificationCenter() {
   const [open, setOpen] = useState(false);
+  const { t, locale } = useTranslation();
   const { data: notifData } = useGetNotificationsQuery();
   const [markAllAsRead] = useMarkAllNotificationsReadMutation();
   const [markNotificationRead] = useMarkNotificationReadMutation();
@@ -53,8 +55,8 @@ export default function NotificationCenter() {
       <Drawer
         isOpen={open}
         onClose={() => setOpen(false)}
-        title="Notification Center"
-        subtitle={`${unreadCount} unread alerts`}
+        title={t('common.header.notifications')}
+        subtitle={t('common.header.unreadAlerts', { count: unreadCount })}
         width="400px"
         footer={
           unreadCount > 0 && (
@@ -65,14 +67,14 @@ export default function NotificationCenter() {
               onClick={markAllRead}
               className="wide"
             >
-              Mark all as read
+              {t('common.header.markAllRead')}
             </Button>
           )
         }
       >
         <div className="notification-list">
           {notifications.length === 0 ? (
-            <div className="p-3 text-center muted small">No notifications right now.</div>
+            <div className="p-3 text-center muted small">{t('common.header.noNotifications')}</div>
           ) : (
             notifications.map((item) => {
               const isRead = Boolean(item.readAt || item.status === 'READ');
@@ -87,7 +89,7 @@ export default function NotificationCenter() {
                       {item.event || 'NOTIFICATION'}
                     </span>
                     <span className="notif-time muted small">
-                      {item.createdAt ? new Date(item.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : ''}
+                      {item.createdAt ? new Date(item.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : ''}
                     </span>
                   </div>
                   <p className="notif-desc small mb-1">{item.body || item.message}</p>

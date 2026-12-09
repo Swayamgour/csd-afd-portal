@@ -2,6 +2,7 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useTranslation } from "../i18n/index.js";
 
 /** true only for a logged-in user - prices are never shown to visitors. */
 export const useCanSeePrice = () => Boolean(useAuth().isAuthenticated);
@@ -13,6 +14,7 @@ export const useCanSeePrice = () => Boolean(useAuth().isAuthenticated);
  */
 export default function PriceLock({ block = false, className = "" }) {
   const { pathname, search } = useLocation();
+  const { t } = useTranslation();
   const to = `/login?redirect=${encodeURIComponent(pathname + search)}&reason=auth-required`;
 
   if (block) {
@@ -22,18 +24,18 @@ export default function PriceLock({ block = false, className = "" }) {
           <Lock size={20} aria-hidden />
         </span>
         <div className="price-lock-text">
-          <strong>Prices are visible after login</strong>
-          <span>Log in with your CSD account to see the state-wise concessional price.</span>
+          <strong>{t("public.catalog.priceLockTitle")}</strong>
+          <span>{t("public.catalog.priceLockDesc")}</span>
         </div>
         <Link to={to} className="btn price-lock-btn">
-          Login to view price
+          {t("public.catalog.priceLockBtn")}
         </Link>
       </div>
     );
   }
   return (
     <Link to={to} className={`price-lock-inline ${className}`}>
-      <Lock size={13} aria-hidden /> Login to view price
+      <Lock size={13} aria-hidden /> {t("public.catalog.priceLockBtn")}
     </Link>
   );
 }

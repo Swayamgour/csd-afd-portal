@@ -12,8 +12,10 @@ import { ROLES } from '../../permissions/roles.js';
 import { useGetBeneficiariesQuery } from '../../redux/api/adminApi.js';
 import { formatDate } from '../../utils/formatters.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function CsdBeneficiaries() {
+  const { isHindi } = useTranslation();
   const { user } = useAuth();
   const isDirector = user?.role === ROLES.CS_DIRECTOR;
   const [searchTerm, setSearchTerm] = useState('');
@@ -46,59 +48,59 @@ export default function CsdBeneficiaries() {
     ).length;
 
     return [
-      { title: 'Total Beneficiaries', value: total, subtitle: 'National Defense Registry' },
-      { title: 'Verified Profiles', value: approved, subtitle: 'Authorized for Procurement' },
-      { title: 'Pending Approval', value: pending, subtitle: 'Awaiting CS Director Verification' },
-      { title: 'Authority Mode', value: isDirector ? 'Approval Authority' : 'View-Only Directorate', subtitle: isDirector ? 'CS Director Executive' : 'Strict View Only' },
+      { title: isHindi ? 'कुल लाभार्थी' : 'Total Beneficiaries', value: total, subtitle: isHindi ? 'राष्ट्रीय रक्षा रजिस्ट्री' : 'National Defense Registry' },
+      { title: isHindi ? 'सत्यापित प्रोफ़ाइल' : 'Verified Profiles', value: approved, subtitle: isHindi ? 'खरीद के लिए अधिकृत' : 'Authorized for Procurement' },
+      { title: isHindi ? 'अनुमोदन लंबित' : 'Pending Approval', value: pending, subtitle: isHindi ? 'सीएस निदेशक सत्यापन प्रतीक्षित' : 'Awaiting CS Director Verification' },
+      { title: isHindi ? 'अधिकार मोड' : 'Authority Mode', value: isDirector ? (isHindi ? 'अनुमोदन अधिकार' : 'Approval Authority') : (isHindi ? 'केवल-दृष्टि निदेशालय' : 'View-Only Directorate'), subtitle: isDirector ? (isHindi ? 'सीएस निदेशक कार्यकारी' : 'CS Director Executive') : (isHindi ? 'केवल देखने का अधिकार' : 'Strict View Only') },
     ];
-  }, [beneficiaries, isDirector]);
+  }, [beneficiaries, isDirector, isHindi]);
 
   const columns = [
     {
-      header: 'Service / Card No.',
+      header: isHindi ? 'सेवा / कार्ड सं.' : 'Service / Card No.',
       accessor: 'serviceNumber',
       render: (row) => (
         <div>
           <span className="font-mono font-bold text-brand">{row.serviceNumber || row.cardId || 'DEF-SVC'}</span>
-          {row.cardId && <div className="text-tiny text-muted font-mono">Card: {row.cardId}</div>}
+          {row.cardId && <div className="text-tiny text-muted font-mono">{isHindi ? 'कार्ड:' : 'Card:'} {row.cardId}</div>}
         </div>
       ),
     },
     {
-      header: 'Beneficiary Name & Rank',
+      header: isHindi ? 'लाभार्थी नाम व रैंक' : 'Beneficiary Name & Rank',
       accessor: 'name',
       render: (row) => (
         <div>
           <span className="font-semibold text-xs block text-ink">{row.name}</span>
-          <span className="text-tiny text-muted">{row.rank || 'Armed Forces Member'} ({row.category || 'DEFENCE'})</span>
+          <span className="text-tiny text-muted">{row.rank || (isHindi ? 'सशस्त्र बल सदस्य' : 'Armed Forces Member')} ({row.category || 'DEFENCE'})</span>
         </div>
       ),
     },
     {
-      header: 'Pay Level',
+      header: isHindi ? 'वेतन स्तर' : 'Pay Level',
       accessor: 'payLevel',
-      render: (row) => <span className="font-mono font-semibold text-xs">Level {row.payLevel || '1'}</span>,
+      render: (row) => <span className="font-mono font-semibold text-xs">{isHindi ? `स्तर ${row.payLevel || '1'}` : `Level ${row.payLevel || '1'}`}</span>,
     },
     {
-      header: 'Verification Status',
+      header: isHindi ? 'सत्यापन स्थिति' : 'Verification Status',
       accessor: 'verificationStatus',
       render: (row) => {
         const isApproved = row.verificationStatus === 'APPROVED' || row.verificationStatus === 'VERIFIED';
         const isRejected = row.verificationStatus === 'REJECTED';
         return (
           <Badge variant={isApproved ? 'success' : isRejected ? 'danger' : 'warning'}>
-            {isApproved ? 'VERIFIED' : isRejected ? 'REJECTED' : 'PENDING'}
+            {isApproved ? (isHindi ? 'सत्यापित' : 'VERIFIED') : isRejected ? (isHindi ? 'अस्वीकृत' : 'REJECTED') : (isHindi ? 'लंबित' : 'PENDING')}
           </Badge>
         );
       },
     },
     {
-      header: 'Registered Date',
+      header: isHindi ? 'पंजीकरण दिनांक' : 'Registered Date',
       accessor: 'createdAt',
       render: (row) => <span className="text-xs text-muted font-mono">{formatDate(row.createdAt)}</span>,
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       render: (row) => (
         <div className="csd-action-row">
@@ -106,13 +108,13 @@ export default function CsdBeneficiaries() {
             type="button"
             className="csd-btn-action-view"
             onClick={() => navigate(`/csd/beneficiaries/${row._id || row.id}`, { state: { row } })}
-            title="Inspect Beneficiary Dossier"
+            title={isHindi ? 'लाभार्थी डोज़ियर देखें' : 'Inspect Beneficiary Dossier'}
           >
-            <Eye size={13} /> View
+            <Eye size={13} /> {isHindi ? 'देखें' : 'View'}
           </button>
           {!isDirector && (row.verificationStatus === 'PENDING' || !row.verificationStatus) && (
             <span className="text-tiny text-amber-700 bg-amber-50 px-2 py-hair rounded border border-amber-200">
-              Pending CS Director Approval
+              {isHindi ? 'सीएस निदेशक अनुमोदन लंबित' : 'Pending CS Director Approval'}
             </span>
           )}
         </div>
@@ -123,11 +125,11 @@ export default function CsdBeneficiaries() {
   return (
     <div className="csd-beneficiaries-page space-y-6">
       <PageHeader
-        title="Armed Forces Beneficiary Registry"
-        subtitle="National database of active service personnel, defense pensioners, and authorized family members."
+        title={isHindi ? 'सशस्त्र बल लाभार्थी रजिस्ट्री' : 'Armed Forces Beneficiary Registry'}
+        subtitle={isHindi ? 'सक्रिय सेवा कर्मियों, रक्षा पेंशनभोगियों और अधिकृत परिवार के सदस्यों का राष्ट्रीय डेटाबेस।' : 'National database of active service personnel, defense pensioners, and authorized family members.'}
         breadcrumbs={[
-          { label: 'Portal Administration', href: '/admin/dashboard' },
-          { label: 'Beneficiary Registry' },
+          { label: isHindi ? 'पोर्टल प्रशासन' : 'Portal Administration', href: '/admin/dashboard' },
+          { label: isHindi ? 'लाभार्थी रजिस्ट्री' : 'Beneficiary Registry' },
         ]}
         actions={
           <Button
@@ -135,10 +137,10 @@ export default function CsdBeneficiaries() {
             size="sm"
             onClick={() => refetch()}
             disabled={isFetching}
-            title="Refresh Beneficiaries"
+            title={isHindi ? 'लाभार्थी ताज़ा करें' : 'Refresh Beneficiaries'}
           >
             {isFetching ? <Loader variant="inline" size="sm" className="mr-xs" /> : <RefreshCw size={14} className="mr-xs" />}
-            {isFetching ? 'Syncing...' : 'Sync Beneficiaries'}
+            {isFetching ? (isHindi ? 'सिंक हो रहा है...' : 'Syncing...') : (isHindi ? 'लाभार्थी सिंक करें' : 'Sync Beneficiaries')}
           </Button>
         }
       />
@@ -162,7 +164,7 @@ export default function CsdBeneficiaries() {
             <Search className="absolute left-3 icon-center-y h-4 w-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by Service No, PAN, or Name..."
+              placeholder={isHindi ? 'सेवा सं., PAN या नाम से खोजें...' : 'Search by Service No, PAN, or Name...'}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="form-control pl-9"
@@ -175,10 +177,10 @@ export default function CsdBeneficiaries() {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="form-control"
             >
-              <option value="">All Verification Statuses</option>
-              <option value="APPROVED">Verified / Approved</option>
-              <option value="PENDING">Pending CS Director Verification</option>
-              <option value="REJECTED">Rejected</option>
+              <option value="">{isHindi ? 'सभी सत्यापन स्थितियां' : 'All Verification Statuses'}</option>
+              <option value="APPROVED">{isHindi ? 'सत्यापित / स्वीकृत' : 'Verified / Approved'}</option>
+              <option value="PENDING">{isHindi ? 'सीएस निदेशक सत्यापन लंबित' : 'Pending CS Director Verification'}</option>
+              <option value="REJECTED">{isHindi ? 'अस्वीकृत' : 'Rejected'}</option>
             </select>
 
             {(statusFilter || searchTerm) && (
@@ -189,7 +191,7 @@ export default function CsdBeneficiaries() {
                 }}
                 className="text-xs text-rose-600 hover-text-bad font-medium px-2 py-1 rounded"
               >
-                Reset Filters
+                {isHindi ? 'फ़िल्टर रीसेट करें' : 'Reset Filters'}
               </button>
             )}
           </div>
@@ -197,14 +199,17 @@ export default function CsdBeneficiaries() {
       </Card>
 
       {/* Main Table */}
-      <Card title="Entitled Beneficiaries" subtitle={`Showing ${beneficiaries.length} records retrieved from server`}>
+      <Card
+        title={isHindi ? 'पात्र लाभार्थी' : 'Entitled Beneficiaries'}
+        subtitle={isHindi ? `सर्वर से प्राप्त ${beneficiaries.length} रिकॉर्ड प्रदर्शित` : `Showing ${beneficiaries.length} records retrieved from server`}
+      >
         {isLoading ? (
-          <Loader label="Loading beneficiaries from registry" />
+          <Loader label={isHindi ? 'रजिस्ट्री से लाभार्थी लोड हो रहे हैं' : 'Loading beneficiaries from registry'} />
         ) : beneficiaries.length === 0 ? (
           <div className="p-12 text-center text-slate-400">
             <Users className="w-12 h-12 mx-auto mb-2 text-slate-300" />
-            <p className="font-semibold text-sm text-slate-600">No beneficiaries located</p>
-            <p className="text-xs text-slate-400 mt-1">Try searching by service number</p>
+            <p className="font-semibold text-sm text-slate-600">{isHindi ? 'कोई लाभार्थी नहीं मिला' : 'No beneficiaries located'}</p>
+            <p className="text-xs text-slate-400 mt-1">{isHindi ? 'सेवा संख्या से खोजने का प्रयास करें' : 'Try searching by service number'}</p>
           </div>
         ) : (
           <DataTable columns={columns} data={beneficiaries} />

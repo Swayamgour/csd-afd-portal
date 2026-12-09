@@ -7,6 +7,7 @@ import AuthArt from '../../pages/AuthArt.jsx';
 import { useForgotPasswordMutation, useResetPasswordMutation } from '../../redux/api/authApi.js';
 import { makeCaptcha } from '../../utils/captcha.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 function getPasswordStrength(pw) {
   if (!pw) return null;
@@ -39,6 +40,7 @@ function Field({ id, label, req, hint, err, children }) {
 }
 
 export default function PasswordReset() {
+  const { t, isHindi } = useTranslation();
   const [forgotPassword] = useForgotPasswordMutation();
   const [resetPassword] = useResetPasswordMutation();
   const navigate = useNavigate();
@@ -262,9 +264,9 @@ export default function PasswordReset() {
             </button>
           </div>
 
-          <h1 id="rh">Forgot Password</h1>
+          <h1 id="rh">{t('auth.recovery.forgotPasswordTitle')}</h1>
           <p className="reg-note">
-            Enter your registered email address or mobile number to receive a 6-digit OTP verification code.
+            {isHindi ? '6-अंकीय OTP सत्यापन कोड प्राप्त करने के लिए अपना पंजीकृत ईमेल पता या मोबाइल नंबर दर्ज करें।' : 'Enter your registered email address or mobile number to receive a 6-digit OTP verification code.'}
           </p>
 
           {errors.form && (
@@ -275,13 +277,13 @@ export default function PasswordReset() {
           )}
 
           {/* IDENTIFIER FIELD */}
-          <Field id="identifier" label="Registered Email / Mobile / User ID" req err={errors.identifier}>
+          <Field id="identifier" label={isHindi ? 'पंजीकृत ईमेल / मोबाइल / यूज़र आईडी' : 'Registered Email / Mobile / User ID'} req err={errors.identifier}>
             <div className="fld">
               <Mail size={18} aria-hidden />
               <input
                 id="identifier"
                 autoComplete="username"
-                placeholder="e.g. officer@gov.in or 9876543210"
+                placeholder={isHindi ? 'जैसे officer@gov.in या 9876543210' : 'e.g. officer@gov.in or 9876543210'}
                 value={identifier}
                 onChange={(e) => {
                   setIdentifier(e.target.value);
@@ -294,7 +296,7 @@ export default function PasswordReset() {
           </Field>
 
           {/* CAPTCHA FIELD */}
-          <Field id="cap" label="Captcha" req err={errors.cap}>
+          <Field id="cap" label={t('auth.login.captchaLabel')} req err={errors.cap}>
             <div className="captcha-row">
               <span
                 className="captcha-img"
@@ -305,7 +307,7 @@ export default function PasswordReset() {
               <button
                 type="button"
                 className="icon sm"
-                aria-label="Refresh captcha"
+                aria-label={t('auth.login.refreshCaptcha')}
                 onClick={refreshCaptcha}
                 disabled={loading}
               >
@@ -318,7 +320,7 @@ export default function PasswordReset() {
                 id="cap"
                 autoComplete="off"
                 maxLength={5}
-                placeholder="Type the captcha text displayed above"
+                placeholder={t('auth.login.captchaPlaceholder')}
                 value={capIn}
                 onChange={(e) => {
                   setCapIn(e.target.value);
@@ -344,7 +346,7 @@ export default function PasswordReset() {
             disabled={isRequestDisabled}
           >
             {loading && <Loader variant="inline" size="sm" />}
-            <span>{loading ? 'Transmitting OTP...' : 'Send Verification OTP'}</span>
+            <span>{loading ? (isHindi ? 'OTP भेजा जा रहा है...' : 'Transmitting OTP...') : (isHindi ? 'सत्यापन OTP भेजें' : 'Send Verification OTP')}</span>
           </button>
         </form>
       )}
@@ -362,12 +364,12 @@ export default function PasswordReset() {
                 setSuccessMsg('');
               }}
             >
-              ← Change Email / Mobile
+              {isHindi ? '← ईमेल / मोबाइल बदलें' : '← Change Email / Mobile'}
             </button>
             <button
               type="button"
               className="circle"
-              aria-label="Go back"
+              aria-label={t('common.back')}
               onClick={() => setStep('request')}
             >
               <ArrowLeft />
@@ -378,9 +380,9 @@ export default function PasswordReset() {
             <div className="shield-icon-circle text-brand">
               <ShieldCheck size={36} />
             </div>
-            <h1 id="vh">Verify OTP & Set Password</h1>
+            <h1 id="vh">{isHindi ? 'OTP सत्यापित करें और पासवर्ड सेट करें' : 'Verify OTP & Set Password'}</h1>
             <p className="otp-subtext small">
-              Please enter the 6-digit OTP sent to:
+              {isHindi ? 'कृपया भेजे गए 6-अंकीय OTP को दर्ज करें:' : 'Please enter the 6-digit OTP sent to:'}
               <br />
               <b className="text-brand otp-email-text">
                 <Mail size={15} className="inline mr-1" />
@@ -391,7 +393,7 @@ export default function PasswordReset() {
 
           {devOtp && (
             <div className="dev-otp">
-              <span><b>Development OTP:</b> <span className="font-mono ls-wide text-sm font-bold">{devOtp}</span></span>
+              <span><b>{isHindi ? 'डेवलपमेंट OTP:' : 'Development OTP:'}</b> <span className="font-mono ls-wide text-sm font-bold">{devOtp}</span></span>
               <button
                 type="button"
                 className="otp-link-btn"
@@ -400,7 +402,7 @@ export default function PasswordReset() {
                   setErrors({});
                 }}
               >
-                Auto Fill
+                {isHindi ? 'स्वतः भरें' : 'Auto Fill'}
               </button>
             </div>
           )}
@@ -422,7 +424,7 @@ export default function PasswordReset() {
           {/* 6-DIGIT OTP FIELD */}
           <div className="fgrp">
             <label>
-              6-Digit Security OTP <span aria-hidden>*</span>
+              {isHindi ? '6-अंकीय सुरक्षा OTP' : '6-Digit Security OTP'} <span aria-hidden>*</span>
             </label>
             <div className="otp-inputs-row" onPaste={handleOtpPaste}>
               {otp.map((digit, idx) => (
@@ -449,10 +451,10 @@ export default function PasswordReset() {
                 {cooldown > 0 ? (
                   <>
                     <Clock size={12} className="inline mr-1" />
-                    Resend in {cooldown}s
+                    {isHindi ? `${cooldown}s में पुनः भेजें` : `Resend in ${cooldown}s`}
                   </>
                 ) : (
-                  'Did not receive OTP?'
+                  (isHindi ? 'OTP प्राप्त नहीं हुआ?' : 'Did not receive OTP?')
                 )}
               </span>
               <button
@@ -461,20 +463,20 @@ export default function PasswordReset() {
                 onClick={handleResendOtp}
                 disabled={cooldown > 0 || resending}
               >
-                {resending ? 'Sending...' : 'Resend OTP'}
+                {resending ? (isHindi ? 'भेजा जा रहा है...' : 'Sending...') : t('auth.recovery.resendOtp')}
               </button>
             </div>
           </div>
 
           {/* NEW PASSWORD FIELD */}
-          <Field id="newPassword" label="New Password" req err={errors.newPassword}>
+          <Field id="newPassword" label={isHindi ? 'नया पासवर्ड' : 'New Password'} req err={errors.newPassword}>
             <div className="fld has-eye">
               <Lock size={18} aria-hidden />
               <input
                 id="newPassword"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                placeholder="At least 8 characters with Aa & 123"
+                placeholder={isHindi ? 'Aa और 123 सहित कम से कम 8 वर्ण' : 'At least 8 characters with Aa & 123'}
                 value={newPassword}
                 onChange={(e) => {
                   setNewPassword(e.target.value);
@@ -486,7 +488,7 @@ export default function PasswordReset() {
               <button
                 type="button"
                 className="eye"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
                 onClick={() => setShowPassword(!showPassword)}
                 disabled={loading}
               >
@@ -495,20 +497,20 @@ export default function PasswordReset() {
             </div>
             {pwStrength && (
               <div className={`pw-strength-badge ${pwStrength.className} mt-1`}>
-                {pwStrength.label}
+                {isHindi ? (pwStrength.label === 'Strong' ? 'मजबूत' : pwStrength.label === 'Medium' ? 'मध्यम' : 'कमज़ोर') : pwStrength.label}
               </div>
             )}
           </Field>
 
           {/* CONFIRM NEW PASSWORD FIELD */}
-          <Field id="confirmPassword" label="Confirm New Password" req err={errors.confirmPassword}>
+          <Field id="confirmPassword" label={isHindi ? 'नए पासवर्ड की पुष्टि करें' : 'Confirm New Password'} req err={errors.confirmPassword}>
             <div className="fld has-eye">
               <Lock size={18} aria-hidden />
               <input
                 id="confirmPassword"
                 type={showConfirmPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                placeholder="Re-type your new password"
+                placeholder={isHindi ? 'अपना नया पासवर्ड पुनः लिखें' : 'Re-type your new password'}
                 value={confirmPassword}
                 onChange={(e) => {
                   setConfirmPassword(e.target.value);
@@ -520,7 +522,7 @@ export default function PasswordReset() {
               <button
                 type="button"
                 className="eye"
-                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                aria-label={showConfirmPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 disabled={loading}
               >
@@ -536,7 +538,7 @@ export default function PasswordReset() {
             disabled={isResetDisabled}
           >
             {loading && <Loader variant="inline" size="sm" />}
-            <span>{loading ? 'Updating Password...' : 'Verify OTP & Set New Password'}</span>
+            <span>{loading ? (isHindi ? 'पासवर्ड अपडेट हो रहा है...' : 'Updating Password...') : (isHindi ? 'OTP सत्यापित करें और नया पासवर्ड सेट करें' : 'Verify OTP & Set New Password')}</span>
           </button>
         </form>
       )}
@@ -546,12 +548,12 @@ export default function PasswordReset() {
           <div className="mb-3">
             <CheckCircle2 size={54} className="text-ok mx-auto" />
           </div>
-          <h1>Password Reset Complete</h1>
+          <h1>{isHindi ? 'पासवर्ड रीसेट पूर्ण हुआ' : 'Password Reset Complete'}</h1>
           <p className="text-muted small mb-4">
-            Your CSD AFD portal account password has been updated successfully. You can now securely log in with your new password.
+            {isHindi ? 'आपके सीएसडी एएफडी पोर्टल खाते का पासवर्ड सफलतापूर्वक अपडेट हो गया है। अब आप अपने नए पासवर्ड से सुरक्षित रूप से लॉगिन कर सकते हैं।' : 'Your CSD AFD portal account password has been updated successfully. You can now securely log in with your new password.'}
           </p>
           <Link to="/login" className="btn big wide primary row align-center justify-center">
-            Proceed to Sign In
+            {isHindi ? 'लॉगिन पर जाएं' : 'Proceed to Sign In'}
           </Link>
         </div>
       )}

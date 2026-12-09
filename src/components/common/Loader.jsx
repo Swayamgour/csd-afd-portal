@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from '../../i18n/index.js';
 
 /**
  * THE one loader for the whole app. Never build another spinner - use this.
@@ -28,6 +29,7 @@ export default function Loader({
   onRetry,
   className = '',
 }) {
+  const { t, isHindi } = useTranslation();
   const [slow, setSlow] = useState(false);
   const isInline = variant === 'inline';
 
@@ -39,7 +41,7 @@ export default function Loader({
 
   const resolved = label ?? text ?? message;
   const px = typeof size === 'number' ? size : SIZES[size || (isInline ? 'sm' : 'md')] || SIZES.md;
-  const shown = resolved === undefined ? (isInline ? null : 'Loading') : resolved;
+  const shown = resolved === undefined ? (isInline ? null : t('common.loading')) : resolved;
 
   const ring = (
     <span
@@ -64,8 +66,8 @@ export default function Loader({
       {shown ? <p className="app-loader__label">{cleanLabel(shown)}…</p> : null}
       {slow && (
         <>
-          <p className="app-loader__hint">This is taking longer than usual. Please wait a moment.</p>
-          <button type="button" className="btn out" onClick={onRetry}>Retry</button>
+          <p className="app-loader__hint">{isHindi ? 'यह सामान्य से अधिक समय ले रहा है। कृपया प्रतीक्षा करें।' : 'This is taking longer than usual. Please wait a moment.'}</p>
+          <button type="button" className="btn out" onClick={onRetry}>{t('common.retry')}</button>
         </>
       )}
     </div>

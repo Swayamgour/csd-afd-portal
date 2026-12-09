@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, FileText, CheckCircle, RefreshCw, ExternalLink } from 'lucide-react';
+import { useTranslation } from '../../../i18n/index.js';
 
 /**
  * AddPaymentDetailsModal (Fig. 5 in CSD Depot Manual)
@@ -8,6 +9,7 @@ import { X, FileText, CheckCircle, RefreshCw, ExternalLink } from 'lucide-react'
  * CSD Bank Ref, Beneficiary Account payment, PO Number, PO Date
  */
 export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave, saving = false, serverError = '' }) {
+  const { isHindi } = useTranslation();
   const getAutoValues = (d) => {
     if (!d) return {};
 
@@ -140,14 +142,14 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
     e.preventDefault();
     const f = formData;
     const errs = {};
-    if (!f.orNumber.trim()) errs.orNumber = 'OR Number is required';
-    if (!(Number(f.totalAmountReceived) > 0)) errs.totalAmountReceived = 'Total Amount Received is required';
-    if (!f.orDate) errs.orDate = 'OR Date is required';
-    if (!f.csdBankRef.trim()) errs.csdBankRef = 'CSD Bank Reference No is required';
-    if (!(Number(f.amountFromBeneficiary) > 0)) errs.amountFromBeneficiary = 'Amount Received from Beneficiary is required';
-    if (!f.datePaymentReceived) errs.datePaymentReceived = 'Date of Payment Received is required';
-    if (!f.poNumber.trim()) errs.poNumber = 'PO Number is required';
-    if (!f.poDate) errs.poDate = 'PO Date is required';
+    if (!f.orNumber.trim()) errs.orNumber = isHindi ? 'OR संख्या आवश्यक है' : 'OR Number is required';
+    if (!(Number(f.totalAmountReceived) > 0)) errs.totalAmountReceived = isHindi ? 'प्राप्त कुल राशि आवश्यक है' : 'Total Amount Received is required';
+    if (!f.orDate) errs.orDate = isHindi ? 'OR दिनांक आवश्यक है' : 'OR Date is required';
+    if (!f.csdBankRef.trim()) errs.csdBankRef = isHindi ? 'सीएसडी बैंक संदर्भ संख्या आवश्यक है' : 'CSD Bank Reference No is required';
+    if (!(Number(f.amountFromBeneficiary) > 0)) errs.amountFromBeneficiary = isHindi ? 'लाभार्थी से प्राप्त राशि आवश्यक है' : 'Amount Received from Beneficiary is required';
+    if (!f.datePaymentReceived) errs.datePaymentReceived = isHindi ? 'भुगतान प्राप्ति दिनांक आवश्यक है' : 'Date of Payment Received is required';
+    if (!f.poNumber.trim()) errs.poNumber = isHindi ? 'PO संख्या आवश्यक है' : 'PO Number is required';
+    if (!f.poDate) errs.poDate = isHindi ? 'PO दिनांक आवश्यक है' : 'PO Date is required';
 
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
@@ -183,9 +185,9 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
         <div className="csd-modal-header between" style={{ flexShrink: 0, padding: '1rem 1.5rem', borderBottom: '1px solid #e2e8f0' }}>
           <div className="row align-center gap-1">
             <FileText size={18} className="text-brand" />
-            <h3 className="csd-modal-title">Add payment Details</h3>
+            <h3 className="csd-modal-title">{isHindi ? 'भुगतान विवरण जोड़ें' : 'Add payment Details'}</h3>
           </div>
-          <button type="button" className="csd-modal-close-btn" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="csd-modal-close-btn" onClick={onClose} aria-label={isHindi ? 'मोडल बंद करें' : 'Close modal'}>
             <X size={18} />
           </button>
         </div>
@@ -221,7 +223,10 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <CheckCircle size={15} style={{ color: '#0284c7' }} />
                 <span>
-                  <strong>Auto-fetched:</strong> Values pre-populated from Demand &amp; Beneficiary transfer submission.
+                  <strong>{isHindi ? 'स्वतः-भरा गया:' : 'Auto-fetched:'}</strong>{' '}
+                  {isHindi
+                    ? 'मांग और लाभार्थी अंतरण विवरण से मान पूर्व-भरे गए हैं।'
+                    : 'Values pre-populated from Demand & Beneficiary transfer submission.'}
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -239,7 +244,7 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
                       textDecoration: 'underline',
                     }}
                   >
-                    View Receipt <ExternalLink size={12} />
+                    {isHindi ? 'रसीद देखें' : 'View Receipt'} <ExternalLink size={12} />
                   </a>
                 )}
                 <button
@@ -258,9 +263,9 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
                     cursor: 'pointer',
                     fontWeight: 600,
                   }}
-                  title="Re-populate all details from demand"
+                  title={isHindi ? 'मांग से सभी विवरण पुनः भरें' : 'Re-populate all details from demand'}
                 >
-                  <RefreshCw size={11} /> Re-fill
+                  <RefreshCw size={11} /> {isHindi ? 'पुनः भरें' : 'Re-fill'}
                 </button>
               </div>
             </div>
@@ -269,14 +274,14 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
               {/* OR Number */}
               <div className="form-field">
                 <label className="form-label">
-                  OR number:<span className="text-danger">*</span>
+                  {isHindi ? 'OR संख्या:' : 'OR number:'}<span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
                   className={`form-control ${errors.orNumber ? 'has-error' : ''}`}
                   value={formData.orNumber}
                   onChange={(e) => handleChange('orNumber', e.target.value)}
-                  placeholder="Enter Official Receipt Number"
+                  placeholder={isHindi ? 'आधिकारिक रसीद संख्या दर्ज करें' : 'Enter Official Receipt Number'}
                   autoFocus
                 />
                 {errors.orNumber && <span className="depot-error-msg">{errors.orNumber}</span>}
@@ -285,7 +290,7 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
               {/* Total Amount Received */}
               <div className="form-field">
                 <label className="form-label">
-                  Total Amount Received:<span className="text-danger">*</span>
+                  {isHindi ? 'प्राप्त कुल राशि:' : 'Total Amount Received:'}<span className="text-danger">*</span>
                 </label>
                 <input
                   type="number"
@@ -293,7 +298,7 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
                   className={`form-control ${errors.totalAmountReceived ? 'has-error' : ''}`}
                   value={formData.totalAmountReceived}
                   onChange={(e) => handleChange('totalAmountReceived', e.target.value)}
-                  placeholder="Total Amount in INR"
+                  placeholder={isHindi ? 'रुपये (INR) में कुल राशि' : 'Total Amount in INR'}
                 />
                 {errors.totalAmountReceived && <span className="depot-error-msg">{errors.totalAmountReceived}</span>}
               </div>
@@ -301,7 +306,7 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
               {/* Excess Payment collected */}
               <div className="form-field">
                 <label className="form-label">
-                  Excess Payment collected (optional):
+                  {isHindi ? 'अतिरिक्त भुगतान संग्रह (वैकल्पिक):' : 'Excess Payment collected (optional):'}
                 </label>
                 <input
                   type="number"
@@ -309,14 +314,14 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
                   className="form-control"
                   value={formData.excessPayment}
                   onChange={(e) => handleChange('excessPayment', e.target.value)}
-                  placeholder="Excess Amount (if any)"
+                  placeholder={isHindi ? 'अतिरिक्त राशि (यदि कोई हो)' : 'Excess Amount (if any)'}
                 />
               </div>
 
               {/* TCS collected */}
               <div className="form-field">
                 <label className="form-label">
-                  TCS collected (optional):
+                  {isHindi ? 'संग्रहीत TCS (वैकल्पिक):' : 'TCS collected (optional):'}
                 </label>
                 <input
                   type="number"
@@ -324,14 +329,14 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
                   className="form-control"
                   value={formData.tcsCollected}
                   onChange={(e) => handleChange('tcsCollected', e.target.value)}
-                  placeholder="Tax Collected at Source"
+                  placeholder={isHindi ? 'स्रोत पर संग्रहीत कर' : 'Tax Collected at Source'}
                 />
               </div>
 
               {/* OR Date */}
               <div className="form-field">
                 <label className="form-label">
-                  OR Date:<span className="text-danger">*</span>
+                  {isHindi ? 'OR दिनांक:' : 'OR Date:'}<span className="text-danger">*</span>
                 </label>
                 <input
                   type="date"
@@ -345,14 +350,14 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
               {/* CSD Bank Reference No */}
               <div className="form-field">
                 <label className="form-label">
-                  CSD Bank Reference No:<span className="text-danger">*</span>
+                  {isHindi ? 'सीएसडी बैंक संदर्भ संख्या:' : 'CSD Bank Reference No:'}<span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
                   className={`form-control ${errors.csdBankRef ? 'has-error' : ''}`}
                   value={formData.csdBankRef}
                   onChange={(e) => handleChange('csdBankRef', e.target.value.toUpperCase())}
-                  placeholder="CSD Treasury Ref / UTR"
+                  placeholder={isHindi ? 'सीएसडी कोषागार संदर्भ / UTR' : 'CSD Treasury Ref / UTR'}
                 />
                 {errors.csdBankRef && <span className="depot-error-msg">{errors.csdBankRef}</span>}
               </div>
@@ -360,7 +365,7 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
               {/* Amount Received from Beneficiary Account */}
               <div className="form-field">
                 <label className="form-label">
-                  Amount Received (from Beneficiary Account):<span className="text-danger">*</span>
+                  {isHindi ? 'प्राप्त राशि (लाभार्थी खाते से):' : 'Amount Received (from Beneficiary Account):'}<span className="text-danger">*</span>
                 </label>
                 <input
                   type="number"
@@ -368,7 +373,7 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
                   className={`form-control ${errors.amountFromBeneficiary ? 'has-error' : ''}`}
                   value={formData.amountFromBeneficiary}
                   onChange={(e) => handleChange('amountFromBeneficiary', e.target.value)}
-                  placeholder="Amount from beneficiary account"
+                  placeholder={isHindi ? 'लाभार्थी खाते से राशि' : 'Amount from beneficiary account'}
                 />
                 {errors.amountFromBeneficiary && <span className="depot-error-msg">{errors.amountFromBeneficiary}</span>}
               </div>
@@ -376,7 +381,7 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
               {/* Date of Payment Received */}
               <div className="form-field">
                 <label className="form-label">
-                  Date of Payment Received:<span className="text-danger">*</span>
+                  {isHindi ? 'भुगतान प्राप्ति दिनांक:' : 'Date of Payment Received:'}<span className="text-danger">*</span>
                 </label>
                 <input
                   type="date"
@@ -390,21 +395,21 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
               {/* CSD Bank Reference No (Loan) optional */}
               <div className="form-field">
                 <label className="form-label">
-                  CSD Bank Reference No (Loan) optional:
+                  {isHindi ? 'सीएसडी बैंक संदर्भ संख्या (ऋण) वैकल्पिक:' : 'CSD Bank Reference No (Loan) optional:'}
                 </label>
                 <input
                   type="text"
                   className="form-control"
                   value={formData.csdBankRefLoan}
                   onChange={(e) => handleChange('csdBankRefLoan', e.target.value.toUpperCase())}
-                  placeholder="Loan Disbursement Bank Ref"
+                  placeholder={isHindi ? 'ऋण संवितरण बैंक संदर्भ' : 'Loan Disbursement Bank Ref'}
                 />
               </div>
 
               {/* Amount Received (Loan) optional */}
               <div className="form-field">
                 <label className="form-label">
-                  Amount Received (Loan) optional:
+                  {isHindi ? 'प्राप्त राशि (ऋण) वैकल्पिक:' : 'Amount Received (Loan) optional:'}
                 </label>
                 <input
                   type="number"
@@ -412,14 +417,14 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
                   className="form-control"
                   value={formData.amountReceivedLoan}
                   onChange={(e) => handleChange('amountReceivedLoan', e.target.value)}
-                  placeholder="Loan Amount (if applicable)"
+                  placeholder={isHindi ? 'ऋण राशि (यदि लागू हो)' : 'Loan Amount (if applicable)'}
                 />
               </div>
 
               {/* Date of Payment Received (Loan) optional */}
               <div className="form-field">
                 <label className="form-label">
-                  Date of Payment Received (Loan) optional:
+                  {isHindi ? 'भुगतान प्राप्ति दिनांक (ऋण) वैकल्पिक:' : 'Date of Payment Received (Loan) optional:'}
                 </label>
                 <input
                   type="date"
@@ -432,14 +437,14 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
               {/* PO Number */}
               <div className="form-field">
                 <label className="form-label">
-                  PO Number:<span className="text-danger">*</span>
+                  {isHindi ? 'PO संख्या:' : 'PO Number:'}<span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
                   className={`form-control ${errors.poNumber ? 'has-error' : ''}`}
                   value={formData.poNumber}
                   onChange={(e) => handleChange('poNumber', e.target.value)}
-                  placeholder="Purchase Order Number"
+                  placeholder={isHindi ? 'क्रय आदेश संख्या' : 'Purchase Order Number'}
                 />
                 {errors.poNumber && <span className="depot-error-msg">{errors.poNumber}</span>}
               </div>
@@ -447,7 +452,7 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
               {/* PO Date */}
               <div className="form-field">
                 <label className="form-label">
-                  PO Date:<span className="text-danger">*</span>
+                  {isHindi ? 'PO दिनांक:' : 'PO Date:'}<span className="text-danger">*</span>
                 </label>
                 <input
                   type="date"
@@ -465,10 +470,10 @@ export default function AddPaymentDetailsModal({ isOpen, onClose, demand, onSave
             style={{ flexShrink: 0, padding: '0.85rem 1.5rem', borderTop: '1px solid #e2e8f0', background: '#ffffff' }}
           >
             <button type="button" className="btn-depot-manual-close" onClick={onClose}>
-              CLOSE
+              {isHindi ? 'बंद करें' : 'CLOSE'}
             </button>
             <button type="submit" className="btn-depot-manual-submit" disabled={saving}>
-              {saving ? "SAVING..." : "SUBMIT"}
+              {saving ? (isHindi ? 'सहेजा जा रहा है...' : 'SAVING...') : (isHindi ? 'सबमिट करें' : 'SUBMIT')}
             </button>
           </div>
         </form>

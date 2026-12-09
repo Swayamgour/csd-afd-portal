@@ -1,14 +1,17 @@
 import React from 'react';
 import { FileText, Download, ShieldCheck } from 'lucide-react';
 import Button from './Button.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function DocumentViewer({
   name,
   size,
-  status = 'Verified',
+  status,
   url = '#',
   onDownload
 }) {
+  const { isHindi } = useTranslation();
+  const resolvedStatus = status ?? (isHindi ? 'सत्यापित' : 'Verified');
   return (
     <div className="panel doc-viewer-item between">
       <div className="doc-meta-left row align-center gap-1">
@@ -22,7 +25,7 @@ export default function DocumentViewer({
             <span>·</span>
             <span className="doc-status text-green font-medium">
               <ShieldCheck size={12} className="inline mr-1" />
-              {status}
+              {resolvedStatus}
             </span>
           </div>
         </div>
@@ -35,10 +38,10 @@ export default function DocumentViewer({
           icon={Download}
           onClick={() => {
             if (onDownload) onDownload();
-            else alert(`Downloading authentic government certified document: ${name}`);
+            else alert(isHindi ? `प्रामाणिक सरकारी प्रमाणित दस्तावेज़ डाउनलोड हो रहा है: ${name}` : `Downloading authentic government certified document: ${name}`);
           }}
         >
-          Download
+          {isHindi ? 'डाउनलोड' : 'Download'}
         </Button>
       </div>
     </div>

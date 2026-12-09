@@ -10,8 +10,10 @@ import { ProductCell, CategoryBadge, PriceCell } from '../../components/common/P
 
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useGetProductsQuery, useGetCategoriesQuery } from '../../redux/api/productApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function DepotProducts() {
+  const { t, isHindi } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 400);
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -36,12 +38,12 @@ export default function DepotProducts() {
 
   const columns = [
     {
-      header: 'Vehicle / Appliance Model',
+      header: isHindi ? 'वाहन / उपकरण मॉडल' : 'Vehicle / Appliance Model',
       accessor: 'name',
       render: (r) => <ProductCell product={r} />,
     },
     {
-      header: 'Brand / OEM',
+      header: isHindi ? 'ब्रांड / OEM' : 'Brand / OEM',
       accessor: 'brandId',
       render: (r) => (
         <span className="text-xs font-medium text-slate-700">
@@ -50,17 +52,17 @@ export default function DepotProducts() {
       ),
     },
     {
-      header: 'Category',
+      header: t('common.category'),
       accessor: 'categoryId',
       render: (r) => <CategoryBadge product={r} />,
     },
     {
-      header: 'Depot Concessional Rate',
+      header: isHindi ? 'डिपो रियायती दर' : 'Depot Concessional Rate',
       accessor: 'priceToCustomer',
       render: (r) => <PriceCell product={r} />,
     },
     {
-      header: 'Engine / Specs',
+      header: isHindi ? 'इंजन / विनिर्देश' : 'Engine / Specs',
       accessor: 'engineCapacity',
       render: (r) => (
         <span className="text-xs font-mono text-slate-600">
@@ -69,7 +71,7 @@ export default function DepotProducts() {
       ),
     },
     {
-      header: 'Fuel Type',
+      header: isHindi ? 'ईंधन प्रकार' : 'Fuel Type',
       accessor: 'fuelType',
       render: (r) => {
         const f = r.fuelType || (Array.isArray(r.fuel) ? r.fuel.join(', ') : r.fuel || '-');
@@ -77,11 +79,11 @@ export default function DepotProducts() {
       },
     },
     {
-      header: 'Allotment Status',
+      header: isHindi ? 'आवंटन स्थिति' : 'Allotment Status',
       accessor: 'status',
       render: (r) => (
         <Badge variant={r.status === 'ACTIVE' || !r.status ? 'success' : 'neutral'}>
-          {r.status === 'ACTIVE' || !r.status ? 'Active in Depot' : 'Inactive'}
+          {r.status === 'ACTIVE' || !r.status ? (isHindi ? 'डिपो में सक्रिय' : 'Active in Depot') : (isHindi ? 'निष्क्रिय' : 'Inactive')}
         </Badge>
       ),
     },
@@ -90,11 +92,11 @@ export default function DepotProducts() {
   return (
     <div className="depot-products-page space-y-6">
       <PageHeader
-        title="Regional Depot Allotted Product Catalogue"
-        subtitle="Catalog models authorized for delivery, stock allotment, and billing through this regional CSD depot"
+        title={isHindi ? 'क्षेत्रीय डिपो आवंटित उत्पाद कैटलॉग' : 'Regional Depot Allotted Product Catalogue'}
+        subtitle={isHindi ? 'इस क्षेत्रीय सीएसडी डिपो के माध्यम से डिलीवरी, स्टॉक आवंटन और बिलिंग हेतु अधिकृत मॉडल' : 'Catalog models authorized for delivery, stock allotment, and billing through this regional CSD depot'}
         breadcrumbs={[
-          { label: 'Depot Portal', href: '/depot/dashboard' },
-          { label: 'Product Catalogue' },
+          { label: isHindi ? 'डिपो पोर्टल' : 'Depot Portal', href: '/depot/dashboard' },
+          { label: isHindi ? 'उत्पाद कैटलॉग' : 'Product Catalogue' },
         ]}
         actions={
           <Button
@@ -104,7 +106,7 @@ export default function DepotProducts() {
             loading={isFetching}
             onClick={() => refetch()}
           >
-            Sync Catalogue
+            {isHindi ? 'कैटलॉग सिंक करें' : 'Sync Catalogue'}
           </Button>
         }
       />
@@ -113,11 +115,11 @@ export default function DepotProducts() {
         <CatalogToolbar
           search={searchTerm}
           onSearchChange={(e) => setSearchTerm(e.target.value)}
-          searchPlaceholder="Search depot catalogue by model, SKU, or index..."
+          searchPlaceholder={isHindi ? 'मॉडल, SKU या इंडेक्स से डिपो कैटलॉग खोजें...' : 'Search depot catalogue by model, SKU, or index...'}
           category={categoryFilter}
           onCategoryChange={setCategoryFilter}
           categories={categories}
-          allLabel="All Categories"
+          allLabel={isHindi ? 'सभी श्रेणियां' : 'All Categories'}
           showCategoryCode
           onRefresh={() => refetch()}
           refreshing={isFetching}
@@ -128,7 +130,7 @@ export default function DepotProducts() {
           columns={columns}
           data={products}
           loading={isLoading}
-          emptyText="No products matched your search in this depot catalogue."
+          emptyText={isHindi ? 'इस डिपो कैटलॉग में आपकी खोज से कोई उत्पाद नहीं मिला।' : 'No products matched your search in this depot catalogue.'}
         />
       </Card>
     </div>

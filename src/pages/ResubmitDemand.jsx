@@ -12,6 +12,7 @@ import { getErrorMessage } from '../utils/apiError.js';
 import Loader from '../components/common/Loader.jsx';
 import CheckoutAdditionalInfoCard from '../components/checkout/CheckoutAdditionalInfoCard.jsx';
 import CheckoutWorkflowNotice from '../components/checkout/CheckoutWorkflowNotice.jsx';
+import { useTranslation } from '../i18n/index.js';
 
 const DOC_LABELS = {
   CANTEEN_CARD: 'Canteen Card copy',
@@ -36,6 +37,7 @@ const toDateInput = (v) => {
 export default function ResubmitDemand() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t, locale, isHindi } = useTranslation();
   const { data: raw, isLoading, isError } = useGetDemandByIdQuery(id);
   const demand = raw?.data || raw;
 
@@ -233,21 +235,21 @@ export default function ResubmitDemand() {
   return (
     <div className="checkout-page-container">
       <Link to={`/demands/${encodeURIComponent(id)}`} className="checkout-breadcrumb-link inline-flex align-center gap-1 mb-2">
-        <ArrowLeft size={16} /> Back to Demand
+        <ArrowLeft size={16} /> {isHindi ? 'मांग पर वापस जाएं' : 'Back to Demand'}
       </Link>
 
       <div className="checkout-header-section">
-        <h1 className="checkout-page-heading">Edit &amp; Resubmit Demand #{demandNo}</h1>
+        <h1 className="checkout-page-heading">{isHindi ? `मांग #${demandNo} संपादित एवं पुनः जमा करें` : `Edit & Resubmit Demand #${demandNo}`}</h1>
         <p className="checkout-page-subheading">
-          Correct the details / documents the depot asked for and send the demand back for approval.
+          {isHindi ? 'डिपो द्वारा मांगे गए विवरण / दस्तावेज़ सही करें और मांग को अनुमोदन के लिए वापस भेजें।' : 'Correct the details / documents the depot asked for and send the demand back for approval.'}
         </p>
       </div>
 
       <div className="csd-alert-banner danger mb-4">
         <XCircle size={20} className="alert-banner-icon" />
         <div>
-          <strong>Rejected by depot</strong>
-          <p className="mb-0 text-xs">Reason / remark: {rejectionReason || 'No remark was provided by the depot.'}</p>
+          <strong>{isHindi ? 'डिपो द्वारा अस्वीकृत' : 'Rejected by depot'}</strong>
+          <p className="mb-0 text-xs">{isHindi ? 'कारण / टिप्पणी:' : 'Reason / remark:'} {rejectionReason || (isHindi ? 'डिपो द्वारा कोई टिप्पणी नहीं दी गई।' : 'No remark was provided by the depot.')}</p>
         </div>
       </div>
 
@@ -261,8 +263,8 @@ export default function ResubmitDemand() {
       {uploadedList.length > 0 && (
         <div className="checkout-card mb-4">
           <div className="checkout-card-header">
-            <div className="checkout-card-title"><FileText size={18} /> <span>Documents already submitted</span></div>
-            <p className="csd-form-helper-text">Upload a new file below only for the documents you want to replace.</p>
+            <div className="checkout-card-title"><FileText size={18} /> <span>{isHindi ? 'पहले से जमा दस्तावेज़' : 'Documents already submitted'}</span></div>
+            <p className="csd-form-helper-text">{isHindi ? 'केवल उन्हीं दस्तावेज़ों के लिए नीचे नई फ़ाइल अपलोड करें जिन्हें आप बदलना चाहते हैं।' : 'Upload a new file below only for the documents you want to replace.'}</p>
           </div>
           <ul className="resubmit-doc-list">
             {uploadedList.map((t) => (
@@ -341,11 +343,13 @@ export default function ResubmitDemand() {
           />
 
           <button type="submit" className="btn-submit-demand" disabled={submitting || !isPriceMatched}>
-            <RefreshCw size={16} /> {submitting ? 'Resubmitting...' : 'Resubmit Demand for Depot Approval'}
+            <RefreshCw size={16} /> {submitting ? (isHindi ? 'पुनः जमा किया जा रहा है...' : 'Resubmitting...') : (isHindi ? 'डिपो अनुमोदन हेतु मांग पुनः जमा करें' : 'Resubmit Demand for Depot Approval')}
           </button>
           {!isPriceMatched && (
             <p className="csd-form-error-text error-text-center">
-              ⚠ Dealer Price must match the Net Price (₹ {Number(netPrice).toLocaleString('en-IN')}).
+              {isHindi
+                ? `⚠ डीलर मूल्य शुद्ध मूल्य (₹ ${Number(netPrice).toLocaleString(locale)}) से मेल खाना चाहिए।`
+                : `⚠ Dealer Price must match the Net Price (₹ ${Number(netPrice).toLocaleString(locale)}).`}
             </p>
           )}
         </div>

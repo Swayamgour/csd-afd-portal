@@ -23,10 +23,12 @@ import OrgLinkFields, {
   LoginFields,
 } from '../org/OrgLinkFields.jsx';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 const ROLE = 'DEPOT_OFFICIAL';
 
 export default function DepotFormPage() {
+  const { isHindi } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const isEdit = Boolean(id);
@@ -89,10 +91,10 @@ export default function DepotFormPage() {
     setErrorMsg('');
 
     const pincode = formData.pincode.trim();
-    if (!formData.name.trim()) return setErrorMsg('Depot Name is required.');
-    if (!formData.code.trim()) return setErrorMsg('Depot Code is required.');
-    if (pincode && !/^\d{6}$/.test(pincode)) return setErrorMsg('Pincode must be 6 digits.');
-    const linkErr = validateOrgLink(ROLE, link);
+    if (!formData.name.trim()) return setErrorMsg(isHindi ? 'डिपो का नाम आवश्यक है।' : 'Depot Name is required.');
+    if (!formData.code.trim()) return setErrorMsg(isHindi ? 'डिपो कोड आवश्यक है।' : 'Depot Code is required.');
+    if (pincode && !/^\d{6}$/.test(pincode)) return setErrorMsg(isHindi ? 'पिनकोड 6 अंकों का होना चाहिए।' : 'Pincode must be 6 digits.');
+    const linkErr = validateOrgLink(ROLE, link, isHindi);
     if (linkErr) return setErrorMsg(linkErr);
 
     const base = {
@@ -120,11 +122,11 @@ export default function DepotFormPage() {
           urcIds: link.urcIds || [],
           ...(priceZoneId ? { priceZoneId } : {}),
         }).unwrap();
-        navigate(`/csd/depots/${id}`, { state: { toast: `✓ Depot "${base.name}" updated successfully.` } });
+        navigate(`/csd/depots/${id}`, { state: { toast: isHindi ? `✓ डिपो "${base.name}" सफलतापूर्वक अपडेट किया गया।` : `✓ Depot "${base.name}" updated successfully.` } });
         return;
       }
 
-      const loginErr = validateLogin(login);
+      const loginErr = validateLogin(login, isHindi);
       if (loginErr) return setErrorMsg(loginErr);
 
       await createOrgAccount({
@@ -136,27 +138,27 @@ export default function DepotFormPage() {
         password: login.password,
         ...orgLinkPayload(ROLE, link),
       }).unwrap();
-      navigate('/csd/depots', { state: { toast: `✓ Depot "${base.name}" registered with login "${login.username.trim()}".` } });
+      navigate('/csd/depots', { state: { toast: isHindi ? `✓ डिपो "${base.name}" लॉगिन "${login.username.trim()}" के साथ पंजीकृत हुआ।` : `✓ Depot "${base.name}" registered with login "${login.username.trim()}".` } });
     } catch (err) {
-      setErrorMsg(orgErrorMessage(err, 'Failed to save depot record.'));
+      setErrorMsg(orgErrorMessage(err, isHindi ? 'डिपो रिकॉर्ड सहेजने में विफल।' : 'Failed to save depot record.'));
     }
   };
 
-  if (isEdit && isLoadingDepot) return <Loader label="Loading Depot details..." />;
+  if (isEdit && isLoadingDepot) return <Loader label={isHindi ? 'डिपो विवरण लोड हो रहा है...' : 'Loading Depot details...'} />;
 
   return (
     <div className="csd-module-page">
       <PageHeader
-        title={isEdit ? `Edit Depot: ${formData.name || depot?.name || 'Loading...'}` : 'Register Depot'}
-        subtitle="Depot, uska state aur depot official ka login ek saath"
+        title={isEdit ? (isHindi ? `डिपो संपादित करें: ${formData.name || depot?.name || 'लोड हो रहा है...'}` : `Edit Depot: ${formData.name || depot?.name || 'Loading...'}`) : (isHindi ? 'डिपो पंजीकृत करें' : 'Register Depot')}
+        subtitle={isHindi ? 'डिपो, उसका राज्य और डिपो अधिकारी का लॉगिन एक साथ कॉन्फ़िगर करें' : 'Configure depot details, assigned state, and depot official credentials together'}
         breadcrumbs={[
-          { label: 'Catalog Master', href: '/csd/products' },
-          { label: 'Depots Registry', href: '/csd/depots' },
-          { label: isEdit ? 'Edit Depot' : 'Add New Depot' },
+          { label: isHindi ? 'कैटलॉग मास्टर' : 'Catalog Master', href: '/csd/products' },
+          { label: isHindi ? 'डिपो रजिस्ट्री' : 'Depots Registry', href: '/csd/depots' },
+          { label: isEdit ? (isHindi ? 'डिपो संपादित करें' : 'Edit Depot') : (isHindi ? 'नया डिपो जोड़ें' : 'Add New Depot') },
         ]}
         actions={
           <Button variant="outline" size="sm" onClick={() => navigate('/csd/depots')}>
-            <ArrowLeft size={14} className="mr-xs" /> Back to Depots
+            <ArrowLeft size={14} className="mr-xs" /> {isHindi ? 'डिपो पर वापस जाएं' : 'Back to Depots'}
           </Button>
         }
       />
@@ -172,17 +174,17 @@ export default function DepotFormPage() {
         <Card className="mb-3">
           <div className="card-header border-bottom pb-2 mb-3">
             <h3 className="card-title flex items-center gap-2">
-              <Warehouse size={18} className="text-brand" /> Depot Identification & State
+              <Warehouse size={18} className="text-brand" /> {isHindi ? 'डिपो पहचान एवं राज्य' : 'Depot Identification & State'}
             </h3>
-            <p className="micro muted">Depot name, code aur kis state ka depot hai</p>
+            <p className="micro muted">{isHindi ? 'डिपो का नाम, कोड और संबंधित राज्य दर्ज करें' : 'Enter depot name, code, and assigned state'}</p>
           </div>
           <div className="grid-2-col gap-3 mb-3">
             <div>
-              <label className="form-label required">Depot Name</label>
+              <label className="form-label required">{isHindi ? 'डिपो का नाम' : 'Depot Name'}</label>
               <input className="form-control" required value={formData.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Kanpur Depot" />
             </div>
             <div>
-              <label className="form-label required">Depot Code</label>
+              <label className="form-label required">{isHindi ? 'डिपो कोड' : 'Depot Code'}</label>
               <input
                 className="form-control font-mono font-bold"
                 required
@@ -199,9 +201,9 @@ export default function DepotFormPage() {
           <Card className="mb-3">
             <div className="card-header border-bottom pb-2 mb-3">
               <h3 className="card-title flex items-center gap-2">
-                <Lock size={18} className="text-brand" /> Depot Login Credentials
+                <Lock size={18} className="text-brand" /> {isHindi ? 'डिपो लॉगिन क्रेडेंशियल' : 'Depot Login Credentials'}
               </h3>
-              <p className="micro muted">Is username/password se depot official login karega (role: Depot Official)</p>
+              <p className="micro muted">{isHindi ? 'डिपो अधिकारी इस उपयोगकर्ता नाम/पासवर्ड का उपयोग करके लॉगिन करेगा (भूमिका: डिपो अधिकारी)' : 'The depot official will log in using this username and password (Role: Depot Official)'}</p>
             </div>
             <LoginFields value={login} onChange={setLogin} />
           </Card>
@@ -210,20 +212,20 @@ export default function DepotFormPage() {
         <Card className="mb-3">
           <div className="card-header border-bottom pb-2 mb-3">
             <h3 className="card-title flex items-center gap-2">
-              <Mail size={18} className="text-brand" /> Contact
+              <Mail size={18} className="text-brand" /> {isHindi ? 'संपर्क' : 'Contact'}
             </h3>
           </div>
           <div className="grid-3-col gap-3">
             <div>
-              <label className="form-label">Contact Person</label>
+              <label className="form-label">{isHindi ? 'संपर्क व्यक्ति' : 'Contact Person'}</label>
               <input className="form-control" value={formData.person} onChange={(e) => set({ person: e.target.value })} />
             </div>
             <div>
-              <label className="form-label">Official Email</label>
+              <label className="form-label">{isHindi ? 'आधिकारिक ईमेल' : 'Official Email'}</label>
               <input type="email" className="form-control" value={formData.email} onChange={(e) => set({ email: e.target.value })} />
             </div>
             <div>
-              <label className="form-label">Phone (10 digit)</label>
+              <label className="form-label">{isHindi ? 'फ़ोन (10 अंक)' : 'Phone (10 digit)'}</label>
               <input type="tel" maxLength={10} className="form-control" value={formData.phone} onChange={(e) => set({ phone: e.target.value })} />
             </div>
           </div>
@@ -232,26 +234,26 @@ export default function DepotFormPage() {
         <Card className="mb-3">
           <div className="card-header border-bottom pb-2 mb-3">
             <h3 className="card-title flex items-center gap-2">
-              <MapPin size={18} className="text-brand" /> Address
+              <MapPin size={18} className="text-brand" /> {isHindi ? 'पता' : 'Address'}
             </h3>
           </div>
           <div className="grid-3-col gap-3">
             <div>
-              <label className="form-label">City</label>
+              <label className="form-label">{isHindi ? 'शहर' : 'City'}</label>
               <input className="form-control" value={formData.city} onChange={(e) => set({ city: e.target.value })} />
             </div>
             <div>
-              <label className="form-label">Pincode</label>
+              <label className="form-label">{isHindi ? 'पिनकोड' : 'Pincode'}</label>
               <input
                 className="form-control font-mono"
                 maxLength={6}
-                placeholder="6-digit pincode"
+                placeholder={isHindi ? '6-अंकीय पिनकोड' : '6-digit pincode'}
                 value={formData.pincode}
                 onChange={(e) => set({ pincode: e.target.value.replace(/\D/g, '') })}
               />
             </div>
             <div>
-              <label className="form-label">Address</label>
+              <label className="form-label">{isHindi ? 'पता' : 'Address'}</label>
               <input className="form-control" value={formData.address} onChange={(e) => set({ address: e.target.value })} />
             </div>
           </div>
@@ -264,18 +266,18 @@ export default function DepotFormPage() {
               style={{ width: 18, height: 18, cursor: 'pointer' }}
             />
             <label htmlFor="depotActive" className="form-label mb-0 font-medium" style={{ cursor: 'pointer' }}>
-              Active Depot
+              {isHindi ? 'सक्रिय डिपो' : 'Active Depot'}
             </label>
           </div>
         </Card>
 
         <div className="flex justify-between items-center mt-4 mb-4">
           <Button type="button" variant="outline" onClick={() => navigate('/csd/depots')}>
-            Cancel
+            {isHindi ? 'रद्द करें' : 'Cancel'}
           </Button>
           <Button type="submit" variant="primary" disabled={isCreating || isUpdating} className="flex items-center gap-2 px-4">
             <Save size={16} />
-            {isCreating || isUpdating ? 'Saving...' : isEdit ? 'Update Depot' : 'Register Depot'}
+            {isCreating || isUpdating ? (isHindi ? 'सहेजा जा रहा है...' : 'Saving...') : isEdit ? (isHindi ? 'डिपो अपडेट करें' : 'Update Depot') : (isHindi ? 'डिपो पंजीकृत करें' : 'Register Depot')}
           </Button>
         </div>
       </form>

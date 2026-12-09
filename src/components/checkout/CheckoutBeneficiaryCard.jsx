@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { User, Lock } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export function CheckoutBeneficiaryCard({ product, beneficiary }) {
+  const { t } = useTranslation();
   const selectedState = product?.selectedState || product?.state || beneficiary.priceZone;
 
   return (
@@ -10,22 +12,22 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
       <div className="checkout-card-header">
         <div className="checkout-card-title">
           <User size={20} color="#1e4fd8" />
-          <span>Beneficiary Details</span>
+          <span>{t('checkout.beneficiaryCard.title')}</span>
         </div>
         <span className="checkout-spec-pill">
-          <Lock size={12} /> READ ONLY (REGISTRATION RECORD)
+          <Lock size={12} /> {t('checkout.beneficiaryCard.readOnlyBadge')}
         </span>
       </div>
 
       <p className="csd-form-helper-text helper-text-mb-md">
-        The data in this section is fetched from the registration form and it cannot be changed.
+        {t('checkout.beneficiaryCard.helper')}
       </p>
 
       {/* 2-Column Grid matching Fig. 14 */}
       <div className="beneficiary-read-only-grid">
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            State <span className="doc-upload-required-star">*</span>
+            {t('checkout.beneficiaryCard.state')} <span className="doc-upload-required-star">*</span>
           </div>
           <div className="beneficiary-field-value">
             {selectedState}
@@ -34,7 +36,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Depot <span className="doc-upload-required-star">*</span>
+            {t('checkout.beneficiaryCard.depot')} <span className="doc-upload-required-star">*</span>
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.depot}
@@ -43,7 +45,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            URC <span className="doc-upload-required-star">*</span>
+            {t('checkout.beneficiaryCard.urc')} <span className="doc-upload-required-star">*</span>
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.urc}
@@ -52,7 +54,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Email <span className="doc-upload-required-star">*</span>
+            {t('checkout.beneficiaryCard.email')} <span className="doc-upload-required-star">*</span>
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.email}
@@ -61,7 +63,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Username
+            {t('checkout.beneficiaryCard.username')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.username}
@@ -70,7 +72,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Beneficiary Name
+            {t('checkout.beneficiaryCard.beneficiaryName')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.name}
@@ -79,7 +81,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Grocery Card Number
+            {t('checkout.beneficiaryCard.groceryCardNo')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.groceryCardNumber}
@@ -88,7 +90,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Chip Number
+            {t('checkout.beneficiaryCard.chipNo')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.chipNumber}
@@ -97,7 +99,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Mobile Number
+            {t('checkout.beneficiaryCard.mobileNo')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.phone}
@@ -106,7 +108,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Employment Status
+            {t('checkout.beneficiaryCard.employmentStatus')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.employmentStatus}
@@ -115,7 +117,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Organization
+            {t('checkout.beneficiaryCard.organization')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.organization}
@@ -124,7 +126,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Date of Birth
+            {t('checkout.beneficiaryCard.dob')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.dateOfBirth}
@@ -133,7 +135,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Date of Enrollment / Commissioning
+            {t('checkout.beneficiaryCard.enrollmentDate')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.dateOfEnrollment}
@@ -142,7 +144,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Date of Retirement
+            {t('checkout.beneficiaryCard.retirementDate')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.dateOfRetirement}
@@ -151,7 +153,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            Entitlement Category
+            {t('checkout.beneficiaryCard.entitlementCategory')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.entitlementCategory}
@@ -160,7 +162,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box">
           <div className="beneficiary-field-label">
-            PPO No. / Discharge No. (ESM)
+            {t('checkout.beneficiaryCard.ppoNo')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.ppoNumber}
@@ -169,7 +171,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
         <div className="beneficiary-field-box beneficiary-field-full">
           <div className="beneficiary-field-label">
-            PAN Number
+            {t('checkout.beneficiaryCard.panNo')}
           </div>
           <div className="beneficiary-field-value">
             {beneficiary.panNumber}
@@ -179,7 +181,7 @@ export function CheckoutBeneficiaryCard({ product, beneficiary }) {
 
       <div className="profile-correction-link-box">
         <Link to="/beneficiary/profile" className="checkout-breadcrumb-link">
-          Need corrections in service record? Update Profile →
+          {t('checkout.beneficiaryCard.correctionLink')}
         </Link>
       </div>
     </div>

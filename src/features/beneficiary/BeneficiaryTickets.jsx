@@ -10,8 +10,10 @@ import Input from '../../components/common/Input.jsx';
 import Select from '../../components/common/Select.jsx';
 import { useGetTicketsQuery, useCreateTicketMutation } from '../../redux/api/ticketApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function BeneficiaryTickets() {
+  const { t, locale, isHindi } = useTranslation();
   const { user } = useAuth();
   const { data: ticketsData, isLoading: loading, isFetching, refetch } = useGetTicketsQuery();
   const [createTicket, { isLoading: submitting }] = useCreateTicketMutation();
@@ -31,7 +33,7 @@ export default function BeneficiaryTickets() {
   const handleCreate = async (e) => {
     e.preventDefault();
     if (!subject.trim() || !description.trim()) {
-      alert('Please fill in subject and issue description.');
+      alert(isHindi ? 'कृपया विषय और समस्या विवरण भरें।' : 'Please fill in subject and issue description.');
       return;
     }
 
@@ -46,23 +48,23 @@ export default function BeneficiaryTickets() {
       setShowCreateForm(false);
       setSubject('');
       setDescription('');
-      setToast('Support ticket registered successfully.');
+      setToast(isHindi ? 'सहायता टिकट सफलतापूर्वक पंजीकृत हो गया।' : 'Support ticket registered successfully.');
       setTimeout(() => setToast(''), 5000);
     } catch (err) {
-      alert(err?.data?.message || err.message || 'Failed to create ticket');
+      alert(err?.data?.message || err.message || (isHindi ? 'टिकट बनाने में विफल' : 'Failed to create ticket'));
     }
   };
 
   const columns = [
     {
-      header: 'Ticket ID',
+      header: isHindi ? 'टिकट आईडी' : 'Ticket ID',
       accessor: 'ticketNo',
       render: (row) => <span className="font-semibold text-brand">{row.ticketNo || row._id}</span>,
     },
-    { header: 'Subject / Issue', accessor: 'subject' },
-    { header: 'Category', accessor: 'category' },
+    { header: isHindi ? 'विषय / समस्या' : 'Subject / Issue', accessor: 'subject' },
+    { header: isHindi ? 'श्रेणी' : 'Category', accessor: 'category' },
     {
-      header: 'Severity',
+      header: isHindi ? 'गंभीरता' : 'Severity',
       accessor: 'severity',
       render: (row) => (
         <span className="badge-pill badge-primary badge-sm">
@@ -71,21 +73,21 @@ export default function BeneficiaryTickets() {
       ),
     },
     {
-      header: 'Logged On',
+      header: isHindi ? 'दर्ज तिथि' : 'Logged On',
       accessor: 'createdAt',
-      render: (row) => (row.createdAt ? new Date(row.createdAt).toLocaleDateString('en-IN') : '-'),
+      render: (row) => (row.createdAt ? new Date(row.createdAt).toLocaleDateString(locale) : '-'),
     },
     {
-      header: 'Status',
+      header: t('common.status'),
       accessor: 'status',
       render: (row) => <StatusBadge status={row.status} />,
     },
     {
-      header: 'Action',
+      header: t('common.actions'),
       accessor: '_id',
       render: (row) => (
         <Link to={`/helpdesk/tickets`} className="btn sm out">
-          Conversation
+          {isHindi ? 'संवाद देखें' : 'Conversation'}
         </Link>
       ),
     },
@@ -94,8 +96,8 @@ export default function BeneficiaryTickets() {
   return (
     <div className="beneficiary-tickets-page">
       <PageHeader
-        title="Support & Grievance Tickets"
-        subtitle="Submit queries or grievance requests regarding AFD demands, payments, or dealer compliance."
+        title={isHindi ? 'सहायता एवं शिकायत टिकट' : 'Support & Grievance Tickets'}
+        subtitle={isHindi ? 'AFD मांगों, भुगतान या डीलर अनुपालन से संबंधित प्रश्न या शिकायत दर्ज करें।' : 'Submit queries or grievance requests regarding AFD demands, payments, or dealer compliance.'}
         actions={
           <div className="row gap-1">
             <Button
@@ -105,14 +107,14 @@ export default function BeneficiaryTickets() {
               loading={isFetching}
               onClick={() => refetch()}
             >
-              Refresh
+              {t('common.refresh')}
             </Button>
             <Button
               variant="primary"
               icon={PlusCircle}
               onClick={() => setShowCreateForm(!showCreateForm)}
             >
-              {showCreateForm ? 'Close Form' : 'Raise New Grievance'}
+              {showCreateForm ? (isHindi ? 'फ़ॉर्म बंद करें' : 'Close Form') : (isHindi ? 'नई शिकायत दर्ज करें' : 'Raise New Grievance')}
             </Button>
           </div>
         }
@@ -127,46 +129,46 @@ export default function BeneficiaryTickets() {
 
       {showCreateForm && (
         <Card
-          title="Register Formal Grievance / Inquiry Ticket"
-          subtitle="Direct escalation to CSD AFD Helpdesk nodal team"
+          title={isHindi ? 'औपचारिक शिकायत / पूछताछ टिकट पंजीकृत करें' : 'Register Formal Grievance / Inquiry Ticket'}
+          subtitle={isHindi ? 'सीएसडी एएफडी हेल्पडेस्क नोडल टीम को प्रत्यक्ष प्रेषण' : 'Direct escalation to CSD AFD Helpdesk nodal team'}
           className="mb-4"
           headerActions={
             <Button variant="outline" size="sm" onClick={() => setShowCreateForm(false)}>
-              Close
+              {t('common.close')}
             </Button>
           }
         >
           <form onSubmit={handleCreate} className="ticket-form">
             <Select
               id="ticketCat"
-              label="Issue Category"
+              label={isHindi ? 'समस्या श्रेणी' : 'Issue Category'}
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               options={[
-                { value: 'Supply Order', label: 'Supply Order Delivery Delay' },
-                { value: 'Payment Reconciliation', label: 'Payment / Challan Verification' },
-                { value: 'Dealer Compliance', label: 'Showroom / Dealership Overcharging' },
-                { value: 'Eligibility', label: 'Rank / Service Entitlement Discrepancy' },
-                { value: 'Technical Issue', label: 'Portal / Document Upload Glitch' },
+                { value: 'Supply Order', label: isHindi ? 'सप्लाई ऑर्डर डिलीवरी में देरी' : 'Supply Order Delivery Delay' },
+                { value: 'Payment Reconciliation', label: isHindi ? 'भुगतान / चालान सत्यापन' : 'Payment / Challan Verification' },
+                { value: 'Dealer Compliance', label: isHindi ? 'शोरूम / डीलरशिप द्वारा अधिक शुल्क' : 'Showroom / Dealership Overcharging' },
+                { value: 'Eligibility', label: isHindi ? 'रैंक / सेवा पात्रता विसंगति' : 'Rank / Service Entitlement Discrepancy' },
+                { value: 'Technical Issue', label: isHindi ? 'पोर्टल / दस्तावेज़ अपलोड समस्या' : 'Portal / Document Upload Glitch' },
               ]}
               className="mb-2"
             />
             <Input
               id="ticketSubject"
-              label="Subject Brief"
-              placeholder="e.g. Delay in vehicle handover from Hisar dealership"
+              label={isHindi ? 'संक्षिप्त विषय' : 'Subject Brief'}
+              placeholder={isHindi ? 'जैसे हिसार डीलरशिप से वाहन मिलने में देरी' : 'e.g. Delay in vehicle handover from Hisar dealership'}
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               required
               className="mb-2"
             />
             <div className="form-field mb-3">
-              <label className="form-label" htmlFor="ticketDesc">Detailed Description</label>
+              <label className="form-label" htmlFor="ticketDesc">{isHindi ? 'विस्तृत विवरण' : 'Detailed Description'}</label>
               <textarea
                 id="ticketDesc"
                 rows={4}
                 className="form-control"
-                placeholder="Provide complete facts, demand number, depot name, or showroom details..."
+                placeholder={isHindi ? 'मांग संख्या, डिपो नाम या शोरूम का पूरा विवरण दें...' : 'Provide complete facts, demand number, depot name, or showroom details...'}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 required
@@ -174,10 +176,10 @@ export default function BeneficiaryTickets() {
             </div>
             <div className="flex justify-end gap-2 pt-2 border-t">
               <Button type="button" variant="outline" onClick={() => setShowCreateForm(false)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" variant="primary" loading={submitting}>
-                Submit Ticket
+                {isHindi ? 'टिकट जमा करें' : 'Submit Ticket'}
               </Button>
             </div>
           </form>

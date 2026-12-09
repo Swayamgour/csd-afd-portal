@@ -22,10 +22,12 @@ import OrgLinkFields, {
   LoginFields,
 } from '../org/OrgLinkFields.jsx';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 const ROLE = 'URC';
 
 export default function UrcFormPage() {
+  const { isHindi } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const isEdit = Boolean(id);
@@ -85,13 +87,13 @@ export default function UrcFormPage() {
     e.preventDefault();
     setErrorMsg('');
 
-    if (!formData.name.trim()) return setErrorMsg('URC Canteen Name is required.');
-    if (!formData.code.trim()) return setErrorMsg('URC Code is required.');
+    if (!formData.name.trim()) return setErrorMsg(isHindi ? 'यूआरसी कैंटीन का नाम आवश्यक है।' : 'URC Canteen Name is required.');
+    if (!formData.code.trim()) return setErrorMsg(isHindi ? 'यूआरसी कोड आवश्यक है।' : 'URC Code is required.');
     const cleanPincode = formData.pincode.trim();
     if (cleanPincode && !/^\d{6}$/.test(cleanPincode)) {
-      return setErrorMsg('Pincode must be a valid 6-digit number.');
+      return setErrorMsg(isHindi ? 'पिनकोड एक मान्य 6-अंकीय संख्या होनी चाहिए।' : 'Pincode must be a valid 6-digit number.');
     }
-    const linkErr = validateOrgLink(ROLE, link);
+    const linkErr = validateOrgLink(ROLE, link, isHindi);
     if (linkErr) return setErrorMsg(linkErr);
 
     const base = {
@@ -110,11 +112,11 @@ export default function UrcFormPage() {
     try {
       if (isEdit) {
         await updateUrc({ id, ...base, depotId: link.depotId }).unwrap();
-        navigate(`/csd/urcs/${id}`, { state: { toast: `✓ URC Canteen "${base.name}" updated successfully.` } });
+        navigate(`/csd/urcs/${id}`, { state: { toast: isHindi ? `✓ यूआरसी कैंटीन "${base.name}" सफलतापूर्वक अपडेट हुई।` : `✓ URC Canteen "${base.name}" updated successfully.` } });
         return;
       }
 
-      const loginErr = validateLogin(login);
+      const loginErr = validateLogin(login, isHindi);
       if (loginErr) return setErrorMsg(loginErr);
 
       await createOrgAccount({
@@ -124,27 +126,27 @@ export default function UrcFormPage() {
         password: login.password,
         ...orgLinkPayload(ROLE, link),
       }).unwrap();
-      navigate('/csd/urcs', { state: { toast: `✓ URC "${base.name}" registered with login "${login.username.trim()}".` } });
+      navigate('/csd/urcs', { state: { toast: isHindi ? `✓ यूआरसी "${base.name}" लॉगिन "${login.username.trim()}" के साथ पंजीकृत हुई।` : `✓ URC "${base.name}" registered with login "${login.username.trim()}".` } });
     } catch (err) {
-      setErrorMsg(orgErrorMessage(err, 'Failed to save URC record.'));
+      setErrorMsg(orgErrorMessage(err, isHindi ? 'यूआरसी रिकॉर्ड सहेजने में विफल।' : 'Failed to save URC record.'));
     }
   };
 
-  if (isEdit && isLoadingUrc) return <Loader label="Loading URC Canteen profile details..." />;
+  if (isEdit && isLoadingUrc) return <Loader label={isHindi ? 'यूआरसी कैंटीन प्रोफ़ाइल विवरण लोड हो रहा है...' : 'Loading URC Canteen profile details...'} />;
 
   return (
     <div className="csd-module-page">
       <PageHeader
-        title={isEdit ? `Edit URC: ${formData.name || urc?.name || 'Loading...'}` : 'Register Unit Run Canteen (URC)'}
-        subtitle="URC, uska parent depot aur URC login ek saath"
+        title={isEdit ? (isHindi ? `यूआरसी संपादित करें: ${formData.name || urc?.name || 'लोड हो रहा है...'}` : `Edit URC: ${formData.name || urc?.name || 'Loading...'}`) : (isHindi ? 'यूनिट रन कैंटीन (URC) पंजीकृत करें' : 'Register Unit Run Canteen (URC)')}
+        subtitle={isHindi ? 'यूआरसी, उसका मूल डिपो और यूआरसी लॉगिन एक साथ कॉन्फ़िगर करें' : 'Configure the URC, its parent depot, and URC login credentials together'}
         breadcrumbs={[
-          { label: 'Catalog Master', href: '/csd/products' },
-          { label: 'URCs Registry', href: '/csd/urcs' },
-          { label: isEdit ? 'Edit URC' : 'Add New URC' },
+          { label: isHindi ? 'कैटलॉग मास्टर' : 'Catalog Master', href: '/csd/products' },
+          { label: isHindi ? 'यूआरसी रजिस्ट्री' : 'URCs Registry', href: '/csd/urcs' },
+          { label: isEdit ? (isHindi ? 'यूआरसी संपादित करें' : 'Edit URC') : (isHindi ? 'नई यूआरसी जोड़ें' : 'Add New URC') },
         ]}
         actions={
           <Button variant="outline" size="sm" onClick={() => navigate('/csd/urcs')}>
-            <ArrowLeft size={14} className="mr-xs" /> Back to URCs
+            <ArrowLeft size={14} className="mr-xs" /> {isHindi ? 'यूआरसी पर वापस जाएं' : 'Back to URCs'}
           </Button>
         }
       />
@@ -160,17 +162,17 @@ export default function UrcFormPage() {
         <Card className="mb-3">
           <div className="card-header border-bottom pb-2 mb-3">
             <h3 className="card-title flex items-center gap-2">
-              <Shield size={18} className="text-brand" /> Canteen Identification & Parent Depot
+              <Shield size={18} className="text-brand" /> {isHindi ? 'कैंटीन पहचान एवं मूल डिपो' : 'Canteen Identification & Parent Depot'}
             </h3>
-            <p className="micro muted">State select karke us state ke depot me se parent depot chuno</p>
+            <p className="micro muted">{isHindi ? 'राज्य चुनें और उस राज्य के सक्रिय डिपो में से मूल डिपो चुनें' : 'Select a state and choose the parent depot for this URC'}</p>
           </div>
           <div className="grid-2-col gap-3 mb-3">
             <div>
-              <label className="form-label required">URC Canteen Name</label>
+              <label className="form-label required">{isHindi ? 'यूआरसी कैंटीन का नाम' : 'URC Canteen Name'}</label>
               <input className="form-control" required value={formData.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Kanpur URC 01" />
             </div>
             <div>
-              <label className="form-label required">URC Code</label>
+              <label className="form-label required">{isHindi ? 'यूआरसी कोड' : 'URC Code'}</label>
               <input
                 className="form-control font-mono font-bold"
                 required
@@ -187,9 +189,9 @@ export default function UrcFormPage() {
           <Card className="mb-3">
             <div className="card-header border-bottom pb-2 mb-3">
               <h3 className="card-title flex items-center gap-2">
-                <Lock size={18} className="text-brand" /> URC Login Credentials
+                <Lock size={18} className="text-brand" /> {isHindi ? 'यूआरसी लॉगिन क्रेडेंशियल' : 'URC Login Credentials'}
               </h3>
-              <p className="micro muted">Is username/password se URC login karega (role: URC)</p>
+              <p className="micro muted">{isHindi ? 'यूआरसी इस उपयोगकर्ता नाम/पासवर्ड का उपयोग करके लॉगिन करेगा (भूमिका: यूआरसी)' : 'The URC will log in using this username and password (Role: URC)'}</p>
             </div>
             <LoginFields value={login} onChange={setLogin} />
           </Card>
@@ -198,20 +200,20 @@ export default function UrcFormPage() {
         <Card className="mb-3">
           <div className="card-header border-bottom pb-2 mb-3">
             <h3 className="card-title flex items-center gap-2">
-              <Mail size={18} className="text-brand" /> Canteen Officer / Nodal Contact
+              <Mail size={18} className="text-brand" /> {isHindi ? 'कैंटीन अधिकारी / नोडल संपर्क' : 'Canteen Officer / Nodal Contact'}
             </h3>
           </div>
           <div className="grid-3-col gap-3">
             <div>
-              <label className="form-label">Canteen Officer / OIC</label>
+              <label className="form-label">{isHindi ? 'कैंटीन अधिकारी / OIC' : 'Canteen Officer / OIC'}</label>
               <input className="form-control" value={formData.person} onChange={(e) => set({ person: e.target.value })} />
             </div>
             <div>
-              <label className="form-label">Official Email</label>
+              <label className="form-label">{isHindi ? 'आधिकारिक ईमेल' : 'Official Email'}</label>
               <input type="email" className="form-control" value={formData.email} onChange={(e) => set({ email: e.target.value })} />
             </div>
             <div>
-              <label className="form-label">Phone (10 digit)</label>
+              <label className="form-label">{isHindi ? 'फ़ोन (10 अंक)' : 'Phone (10 digit)'}</label>
               <input type="tel" maxLength={10} className="form-control" value={formData.phone} onChange={(e) => set({ phone: e.target.value })} />
             </div>
           </div>
@@ -220,26 +222,26 @@ export default function UrcFormPage() {
         <Card className="mb-3">
           <div className="card-header border-bottom pb-2 mb-3">
             <h3 className="card-title flex items-center gap-2">
-              <MapPin size={18} className="text-brand" /> Location
+              <MapPin size={18} className="text-brand" /> {isHindi ? 'स्थान' : 'Location'}
             </h3>
           </div>
           <div className="grid-3-col gap-3">
             <div>
-              <label className="form-label">Station / City</label>
+              <label className="form-label">{isHindi ? 'स्टेशन / शहर' : 'Station / City'}</label>
               <input className="form-control" value={formData.city} onChange={(e) => set({ city: e.target.value })} />
             </div>
             <div>
-              <label className="form-label">Pincode</label>
+              <label className="form-label">{isHindi ? 'पिनकोड' : 'Pincode'}</label>
               <input
                 className="form-control font-mono"
                 maxLength={6}
-                placeholder="6-digit pincode"
+                placeholder={isHindi ? '6-अंकीय पिनकोड' : '6-digit pincode'}
                 value={formData.pincode}
                 onChange={(e) => set({ pincode: e.target.value.replace(/\D/g, '') })}
               />
             </div>
             <div>
-              <label className="form-label">Address</label>
+              <label className="form-label">{isHindi ? 'पता' : 'Address'}</label>
               <input className="form-control" value={formData.address} onChange={(e) => set({ address: e.target.value })} />
             </div>
           </div>
@@ -252,18 +254,18 @@ export default function UrcFormPage() {
               style={{ width: 18, height: 18, cursor: 'pointer' }}
             />
             <label htmlFor="urcActiveStatus" className="form-label mb-0 font-medium" style={{ cursor: 'pointer' }}>
-              Active Unit Run Canteen
+              {isHindi ? 'सक्रिय यूनिट रन कैंटीन' : 'Active Unit Run Canteen'}
             </label>
           </div>
         </Card>
 
         <div className="flex justify-between items-center mt-4 mb-4">
           <Button type="button" variant="outline" onClick={() => navigate('/csd/urcs')}>
-            Cancel
+            {isHindi ? 'रद्द करें' : 'Cancel'}
           </Button>
           <Button type="submit" variant="primary" disabled={isCreating || isUpdating} className="flex items-center gap-2 px-4">
             <Save size={16} />
-            {isCreating || isUpdating ? 'Saving...' : isEdit ? 'Update URC Record' : 'Register URC'}
+            {isCreating || isUpdating ? (isHindi ? 'सहेजा जा रहा है...' : 'Saving...') : isEdit ? (isHindi ? 'यूआरसी रिकॉर्ड अपडेट करें' : 'Update URC Record') : (isHindi ? 'यूआरसी पंजीकृत करें' : 'Register URC')}
           </Button>
         </div>
       </form>

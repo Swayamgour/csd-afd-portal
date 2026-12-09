@@ -9,15 +9,15 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { normalizeRole } from "../permissions/roles.js";
 import "../styles/home-notice.css";
 import Loader from '../components/common/Loader.jsx';
+import { useTranslation } from "../i18n/index.js";
 
 // Category tiles: only labels/icons live here (UI). Counts and images come from the server data.
 const CATEGORY_TILES = [
-  { key: "car", group: "Automobiles", label: "Cars", to: "/products?cat=car", cls: "car", Icon: Car, image: '/assets/maruti1.png' },
-  { key: "bike", group: "Automobiles", label: "Bikes", to: "/products?cat=bike", cls: "bike", Icon: Bike, image: '/assets/bullet1.png' },
-  { key: "white-goods", group: "Home & Living", label: "Appliances", to: "/products?cat=white-goods", cls: "app", Icon: Refrigerator, image: '/assets/white_goods1.png' },
+  { key: "car", groupKey: "public.home.automobiles", labelKey: "public.home.cars", to: "/products?cat=car", cls: "car", Icon: Car, image: '/assets/maruti1.png' },
+  { key: "bike", groupKey: "public.home.automobiles", labelKey: "public.home.bikes", to: "/products?cat=bike", cls: "bike", Icon: Bike, image: '/assets/bullet1.png' },
+  { key: "white-goods", groupKey: "public.home.homeLiving", labelKey: "public.home.appliances", to: "/products?cat=white-goods", cls: "app", Icon: Refrigerator, image: '/assets/white_goods1.png' },
 ];
 
-const text = (v) => (v && typeof v === "object" ? v.en || Object.values(v)[0] : v) || "";
 const HIDDEN_STATUS = ["DRAFT", "ARCHIVED", "INACTIVE", "EXPIRED"];
 
 /** Link for internal paths, <a> for full URLs, plain <div> when the notice has no link. */
@@ -28,17 +28,21 @@ function NoticeLink({ to, className, children }) {
   return <Link to={to} className={className}>{children}</Link>;
 }
 
-export const Shop = ({ to = "/products", children = "Shop now" }) => (
-  <Link to={to} className="shop">
-    {children}
-    <span>
-      <ArrowUpRight size={18} aria-hidden />
-    </span>
-  </Link>
-);
+export const Shop = ({ to = "/products", children }) => {
+  const { t } = useTranslation();
+  return (
+    <Link to={to} className="shop">
+      {children || t("public.home.shopNow")}
+      <span>
+        <ArrowUpRight size={18} aria-hidden />
+      </span>
+    </Link>
+  );
+};
 
 export default function Home() {
   const [cat, setCat] = useState("all");
+  const { t, tField } = useTranslation();
   const { isAuthenticated, role, roleHome, user } = useAuth();
   const navigate = useNavigate();
 
@@ -87,12 +91,12 @@ export default function Home() {
         .map((c, i) => ({
           id: c._id || c.id || i,
           tag: c.position || c.type || "Notice",
-          title: text(c.title),
-          summary: text(c.summary),
+          title: tField(c.title),
+          summary: tField(c.summary),
           to: c.url || c.link || "",
         }))
         .filter((n) => n.title),
-    [content],
+    [content, tField],
   );
   const featured = notices[0];
   const otherNotices = notices.slice(1, 5);
@@ -132,9 +136,9 @@ export default function Home() {
           {/* Content above slider */}
           <div className="hero-content">
             <h1 id="h1">
-              CSD AFD
+              {t("public.home.heroLine1")}
               <br />
-              ONLINE
+              {t("public.home.heroLine2")}
             </h1>
 
             <Shop to="/products?cat=car" />
@@ -145,30 +149,30 @@ export default function Home() {
       <div className="wrap">
         <section aria-labelledby="cats">
           <div className="sec-h">
-            <h2 id="cats">Available Products</h2>
+            <h2 id="cats">{t("public.home.availableProducts")}</h2>
           </div>
 
           {productsError ? (
             <UnavailableState
-              title="Products not available"
-              text="We could not load product categories from the server."
+              title={t("public.home.productsUnavailable")}
+              text={t("public.home.productsUnavailableText")}
               onRetry={refetch}
             />
           ) : productsLoading ? (
-            <Loader label="Loading categories" onRetry={refetch} />
+            <Loader label={t("public.home.loadingCategories")} onRetry={refetch} />
           ) : cats.length === 0 ? (
-            <InlineNote>No products are available right now.</InlineNote>
+            <InlineNote>{t("public.home.noProductsNow")}</InlineNote>
           ) : (
             <ul className="grid3 cats">
-              {cats.map((t, i) => (
-                <li key={t.key} className={i === 2 ? "wide2" : ""}>
-                  <Link className={`cat ${t.cls}`} to={t.to}>
-                    <small>{t.group}</small>
-                    <strong>{t.label}</strong>
+              {cats.map((tile, i) => (
+                <li key={tile.key} className={i === 2 ? "wide2" : ""}>
+                  <Link className={`cat ${tile.cls}`} to={tile.to}>
+                    <small>{t(tile.groupKey)}</small>
+                    <strong>{t(tile.labelKey)}</strong>
                     <span className="cta">
-                      Explore <ArrowUpRight size={15} aria-hidden />
+                      {t("public.home.explore")} <ArrowUpRight size={15} aria-hidden />
                     </span>
-                    {t.image && <img src={t.image} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.display = "none")} />}
+                    {tile.image && <img src={tile.image} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.display = "none")} />}
                   </Link>
                 </li>
               ))}
@@ -178,9 +182,9 @@ export default function Home() {
 
         <section id="shop" aria-labelledby="shop-h" className="shop-sec">
           <div className="sec-h">
-            <h2 id="shop-h">Explore the range</h2>
+            <h2 id="shop-h">{t("public.home.exploreRange")}</h2>
             <Link to={cat === "all" ? "/products?cat=all" : `/products?cat=${cat}`} className="more">
-              View all <ArrowRight size={15} aria-hidden />
+              {t("public.home.viewAll")} <ArrowRight size={15} aria-hidden />
             </Link>
           </div>
           <Catalog
@@ -189,9 +193,12 @@ export default function Home() {
             embedded
             allowAll
             title={
-              { all: "All products", car: "Cars", bike: "Bikes", "white-goods": "Home appliances" }[
-              cat
-              ]
+              {
+                all: t("public.home.allProducts"),
+                car: t("public.home.cars"),
+                bike: t("public.home.bikes"),
+                "white-goods": t("public.home.appliances"),
+              }[cat]
             }
           />
         </section>
@@ -224,7 +231,7 @@ export default function Home() {
                   {featured.summary && <p>{featured.summary}</p>}
                   {featured.to && (
                     <span className="news-more">
-                      Read more <ArrowRight size={16} aria-hidden />
+                      {t("public.home.readMore")} <ArrowRight size={16} aria-hidden />
                     </span>
                   )}
                 </div>
@@ -259,17 +266,14 @@ export default function Home() {
                   <Headset size={26} />
                 </span>
                 <div>
-                  <h3>Smart Card Helpdesk</h3>
-                  <p>
-                    Questions on registration, supply orders, payments or
-                    delivery? The helpdesk team can guide you.
-                  </p>
+                  <h3>{t("public.home.smartCardHelpdesk")}</h3>
+                  <p>{t("public.home.helpdeskDesc")}</p>
                   <div className="row">
                     <Link to="/info/help-desk" className="btn light">
-                      <Headset size={16} aria-hidden /> Help Desk
+                      <Headset size={16} aria-hidden /> {t("public.home.helpDeskBtn")}
                     </Link>
                     <Link to="/info/contact" className="btn ghost-l">
-                      <Phone size={16} aria-hidden /> Contact us
+                      <Phone size={16} aria-hidden /> {t("public.home.contactUsBtn")}
                     </Link>
                   </div>
 
@@ -277,28 +281,28 @@ export default function Home() {
                     <li>
                       <span className="hl-ic" aria-hidden><Headset size={18} /></span>
                       <div>
-                        <small>AFD Help Desk</small>
+                        <small>{t("public.home.afdHelpDesk")}</small>
                         <a href="tel:01204768100">0120-4768100</a>
-                        <em>09:00 to 18:00 hrs, Monday to Sunday</em>
+                        <em>{t("public.home.hoursMonSun")}</em>
                       </div>
                     </li>
                     <li>
                       <span className="hl-ic" aria-hidden><Phone size={18} /></span>
                       <div>
-                        <small>SCPL Helpdesk</small>
+                        <small>{t("public.home.scplHelpdesk")}</small>
                         <a href="tel:01204699923">0120-4699923</a>
                         <em>
                           WhatsApp: <a href="https://wa.me/919582250281" target="_blank" rel="noopener noreferrer">9582250281</a>
-                          {" "}for User Registration, User Admin Approval and Login issues
+                          {" "}{t("public.home.whatsappDesc")}
                         </em>
                       </div>
                     </li>
                     <li>
                       <span className="hl-ic" aria-hidden><Info size={18} /></span>
                       <div>
-                        <small>CS Dte Helpline</small>
+                        <small>{t("public.home.csDteHelpline")}</small>
                         <a href="tel:01126181892">011-26181892</a>
-                        <em>For all other queries related to policy issues</em>
+                        <em>{t("public.home.policyDesc")}</em>
                       </div>
                     </li>
                   </ul>
@@ -306,10 +310,7 @@ export default function Home() {
                   <div className="help-alert">
                     <CircleCheck size={18} aria-hidden />
                     <span>
-                      Availing services on the CSD-AFD online Portal is absolutely
-                      free. If anyone asks for money for registration, filling the
-                      form or getting a supply order released, report it
-                      immediately to{" "}
+                      {t("public.home.freeAlert")}{" "}
                       <a href="mailto:afd.ddgcs@csdindia.gov.in">afd.ddgcs@csdindia.gov.in</a>.
                     </span>
                   </div>
@@ -321,40 +322,29 @@ export default function Home() {
                   <span className="news-ic amber" aria-hidden>
                     <Info size={20} />
                   </span>
-                  <h3>Please note</h3>
+                  <h3>{t("public.home.pleaseNote")}</h3>
                 </div>
                 <ul>
                   <li>
                     <CircleCheck size={18} aria-hidden />
-                    <span>
-                      Keep your supply order number and registered mobile number
-                      ready before contacting the helpdesk.
-                    </span>
+                    <span>{t("public.home.note1")}</span>
                   </li>
                   <li>
                     <CircleCheck size={18} aria-hidden />
-                    <span>
-                      Check price, availability and delivery details on the
-                      product page before ordering.
-                    </span>
+                    <span>{t("public.home.note2")}</span>
                   </li>
                   <li>
                     <CircleCheck size={18} aria-hidden />
-                    <span>Never share your password or OTP with anyone.</span>
+                    <span>{t("public.home.note3")}</span>
                   </li>
 
                 </ul>
 
                 {/* ---- Important notice for CSD beneficiaries ---- */}
                 <div className="notice-block">
-                  <h4 className="notice-title">Important Notice for CSD Beneficiaries:</h4>
+                  <h4 className="notice-title">{t("public.home.importantNoticeTitle")}</h4>
 
-                  <p>
-                    Esteemed Beneficiaries, The SMS OTP service on the AFD Portal
-                    has been restored. Beneficiaries can now use SMS OTP for both
-                    Portal Login and New Beneficiary Registration. Thank you for
-                    your patience and cooperation.
-                  </p>
+                  <p>{t("public.home.smsOtpNotice")}</p>
 
                   <a
                     className="notice-link"
@@ -363,26 +353,15 @@ export default function Home() {
                     rel="noopener noreferrer"
                   >
                     <FileText size={16} aria-hidden />
-                    Click here to read the Advisory for GST Slab Revision on AFD Portal
+                    {t("public.home.gstAdvisoryLink")}
                   </a>
 
-                  <p>
-                    Beneficiaries who have already made payment are advised{" "}
-                    <strong>NOT</strong> to make a duplicate payment. Payment
-                    status will be updated automatically on the AFD Portal within
-                    2-3 days. Please await status updation before taking any
-                    further action. Thank you for your cooperation.
-                  </p>
+                  <p>{t("public.home.noDuplicatePayNotice")}</p>
 
                   <p>
-                    In case you experience any difficulty in Login or Slow loading
-                    of Webpages or Captcha, you may try refreshing the page or
-                    clearing cache memory from the browser settings
-                    (Ctrl+Shift+R). If this does not resolve the problem please
-                    send registered username, registered email id, registered
-                    phone number and error message on email to{" "}
+                    {t("public.home.browserTroubleNotice")}{" "}
                     <a href="mailto:afdcsdindiahelp@zohomail.in">afdcsdindiahelp@zohomail.in</a>{" "}
-                    or call on <a href="tel:01204768100">0120-4768100</a>.
+                    / <a href="tel:01204768100">0120-4768100</a>.
                   </p>
                 </div>
               </article>

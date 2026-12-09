@@ -11,8 +11,10 @@ import Button from '../../components/common/Button.jsx';
 import { formatDate } from '../../utils/formatters.js';
 import { useGetTicketsQuery } from '../../redux/api/ticketApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function CsdSupport() {
+  const { isHindi } = useTranslation();
   const [statusFilter, setStatusFilter] = useState('');
   const [severityFilter, setSeverityFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
@@ -38,31 +40,31 @@ export default function CsdSupport() {
     const breached = tickets.filter((t) => t.sla?.resolutionBreached).length;
 
     return [
-      { title: 'Open Tickets', value: open, subtitle: 'Unassigned / New' },
-      { title: 'In Progress / Assigned', value: inProgress, subtitle: 'Being Investigated' },
-      { title: 'Resolved & Closed', value: resolved + closed, subtitle: `${total > 0 ? Math.round(((resolved + closed) / total) * 100) : 0}% Resolution Rate` },
-      { title: 'SLA Breached', value: breached, subtitle: breached > 0 ? 'Critical Attention' : 'Compliant' },
+      { title: isHindi ? 'खुले टिकट' : 'Open Tickets', value: open, subtitle: isHindi ? 'अनावंटित / नया' : 'Unassigned / New' },
+      { title: isHindi ? 'प्रगति पर / आवंटित' : 'In Progress / Assigned', value: inProgress, subtitle: isHindi ? 'जांच के अधीन' : 'Being Investigated' },
+      { title: isHindi ? 'सुलझाए गए और बंद' : 'Resolved & Closed', value: resolved + closed, subtitle: isHindi ? `${total > 0 ? Math.round(((resolved + closed) / total) * 100) : 0}% समाधान दर` : `${total > 0 ? Math.round(((resolved + closed) / total) * 100) : 0}% Resolution Rate` },
+      { title: isHindi ? 'SLA उल्लंघन' : 'SLA Breached', value: breached, subtitle: breached > 0 ? (isHindi ? 'अति आवश्यक ध्यान' : 'Critical Attention') : (isHindi ? 'अनुपालन में' : 'Compliant') },
     ];
-  }, [tickets]);
+  }, [tickets, isHindi]);
 
   const columns = [
     {
-      header: 'Ticket No',
+      header: isHindi ? 'टिकट सं.' : 'Ticket No',
       accessor: 'ticketNo',
       render: (row) => <span className="font-mono font-bold text-brand">{row.ticketNo}</span>,
     },
     {
-      header: 'Complainant / Requester',
+      header: isHindi ? 'शिकायतकर्ता / अनुरोधकर्ता' : 'Complainant / Requester',
       accessor: 'requester',
       render: (row) => (
         <div>
-          <div className="font-semibold text-xs text-ink">{row.requester?.name || 'Authorized Beneficiary'}</div>
+          <div className="font-semibold text-xs text-ink">{row.requester?.name || (isHindi ? 'अधिकृत लाभार्थी' : 'Authorized Beneficiary')}</div>
           <div className="text-tiny text-muted font-mono">{row.requester?.mobile || row.requester?.email || row.requester?.userType}</div>
         </div>
       ),
     },
     {
-      header: 'Subject & Category',
+      header: isHindi ? 'विषय एवं श्रेणी' : 'Subject & Category',
       accessor: 'subject',
       render: (row) => (
         <div>
@@ -72,7 +74,7 @@ export default function CsdSupport() {
       ),
     },
     {
-      header: 'Severity',
+      header: isHindi ? 'गंभीरता' : 'Severity',
       accessor: 'severity',
       render: (row) => {
         const v = row.severity || 'MEDIUM';
@@ -80,7 +82,7 @@ export default function CsdSupport() {
       },
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (row) => {
         const s = row.status;
@@ -92,21 +94,21 @@ export default function CsdSupport() {
       },
     },
     {
-      header: 'Assigned To',
+      header: isHindi ? 'आवंटित अधिकारी' : 'Assigned To',
       accessor: 'assignedTo',
       render: (row) => (
         <span className="text-xs font-medium text-slate-700">
-          {row.assignedTo?.name || row.assignedGroup || 'Unassigned Queue'}
+          {row.assignedTo?.name || row.assignedGroup || (isHindi ? 'अनावंटित कतार' : 'Unassigned Queue')}
         </span>
       ),
     },
     {
-      header: 'Logged Date',
+      header: isHindi ? 'दर्ज दिनांक' : 'Logged Date',
       accessor: 'createdAt',
       render: (row) => <span className="text-xs text-muted font-mono">{formatDate(row.createdAt)}</span>,
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       render: (row) => (
         <div className="csd-action-row">
@@ -114,9 +116,9 @@ export default function CsdSupport() {
             type="button"
             onClick={() => navigate(`/csd/support/${row._id || row.id}`)}
             className="csd-btn-action-view"
-            title="Inspect Ticket Details"
+            title={isHindi ? 'टिकट विवरण देखें' : 'Inspect Ticket Details'}
           >
-            <Eye size={13} /> View
+            <Eye size={13} /> {isHindi ? 'देखें' : 'View'}
           </button>
         </div>
       ),
@@ -126,11 +128,11 @@ export default function CsdSupport() {
   return (
     <div className="csd-support-page space-y-6">
       <PageHeader
-        title="Helpdesk & Grievance Directorate Oversight"
-        subtitle="Live multi-tier service desk monitoring, SLA adherence metrics, and grievance investigations."
+        title={isHindi ? 'हेल्पडेस्क एवं शिकायत निदेशालय निगरानी' : 'Helpdesk & Grievance Directorate Oversight'}
+        subtitle={isHindi ? 'लाइव बहु-स्तरीय सेवा डेस्क निगरानी, SLA अनुपालन मीट्रिक्स और शिकायत जांच।' : 'Live multi-tier service desk monitoring, SLA adherence metrics, and grievance investigations.'}
         breadcrumbs={[
-          { label: 'Portal Administration', href: '/admin/dashboard' },
-          { label: 'Support & Helpdesk' },
+          { label: isHindi ? 'पोर्टल प्रशासन' : 'Portal Administration', href: '/admin/dashboard' },
+          { label: isHindi ? 'सहायता एवं हेल्पडेस्क' : 'Support & Helpdesk' },
         ]}
         actions={
           <Button
@@ -138,10 +140,10 @@ export default function CsdSupport() {
             size="sm"
             onClick={() => refetch()}
             disabled={isFetching}
-            title="Refresh Tickets"
+            title={isHindi ? 'टिकट रीफ्रेश करें' : 'Refresh Tickets'}
           >
             {isFetching ? <Loader variant="inline" size="sm" className="mr-xs" /> : <RefreshCw size={14} className="mr-xs" />}
-            {isFetching ? 'Syncing...' : 'Sync Tickets'}
+            {isFetching ? (isHindi ? 'सिंक हो रहा है...' : 'Syncing...') : (isHindi ? 'टिकट सिंक करें' : 'Sync Tickets')}
           </Button>
         }
       />
@@ -165,7 +167,7 @@ export default function CsdSupport() {
             <Search className="absolute left-3 icon-center-y h-4 w-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by Ticket No, Complainant, or Keyword..."
+              placeholder={isHindi ? 'टिकट संख्या, शिकायतकर्ता या कीवर्ड से खोजें...' : 'Search by Ticket No, Complainant, or Keyword...'}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="form-control pl-9"
@@ -178,12 +180,12 @@ export default function CsdSupport() {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="form-control"
             >
-              <option value="">All Statuses</option>
-              <option value="OPEN">Open</option>
-              <option value="ASSIGNED">Assigned</option>
-              <option value="IN_PROGRESS">In Progress</option>
-              <option value="RESOLVED">Resolved</option>
-              <option value="CLOSED">Closed</option>
+              <option value="">{isHindi ? 'सभी स्थितियां' : 'All Statuses'}</option>
+              <option value="OPEN">{isHindi ? 'खुला (Open)' : 'Open'}</option>
+              <option value="ASSIGNED">{isHindi ? 'आवंटित (Assigned)' : 'Assigned'}</option>
+              <option value="IN_PROGRESS">{isHindi ? 'प्रगति पर (In Progress)' : 'In Progress'}</option>
+              <option value="RESOLVED">{isHindi ? 'सुलझाया गया (Resolved)' : 'Resolved'}</option>
+              <option value="CLOSED">{isHindi ? 'बंद (Closed)' : 'Closed'}</option>
             </select>
 
             <select
@@ -191,11 +193,11 @@ export default function CsdSupport() {
               onChange={(e) => setSeverityFilter(e.target.value)}
               className="form-control"
             >
-              <option value="">All Severities</option>
-              <option value="LOW">Low</option>
-              <option value="MEDIUM">Medium</option>
-              <option value="HIGH">High</option>
-              <option value="CRITICAL">Critical</option>
+              <option value="">{isHindi ? 'सभी गंभीरताएं' : 'All Severities'}</option>
+              <option value="LOW">{isHindi ? 'कम (Low)' : 'Low'}</option>
+              <option value="MEDIUM">{isHindi ? 'मध्यम (Medium)' : 'Medium'}</option>
+              <option value="HIGH">{isHindi ? 'उच्च (High)' : 'High'}</option>
+              <option value="CRITICAL">{isHindi ? 'गंभीर (Critical)' : 'Critical'}</option>
             </select>
 
             {(statusFilter || severityFilter || searchTerm) && (
@@ -207,7 +209,7 @@ export default function CsdSupport() {
                 }}
                 className="text-xs text-rose-600 hover-text-bad font-medium px-2 py-1 rounded"
               >
-                Reset Filters
+                {isHindi ? 'फ़िल्टर रीसेट करें' : 'Reset Filters'}
               </button>
             )}
           </div>
@@ -215,14 +217,14 @@ export default function CsdSupport() {
       </Card>
 
       {/* Main Table */}
-      <Card title="Grievance & Support Tickets" subtitle={`Showing ${tickets.length} database records`}>
+      <Card title={isHindi ? 'शिकायत एवं सहायता टिकट' : 'Grievance & Support Tickets'} subtitle={isHindi ? `${tickets.length} डेटाबेस रिकॉर्ड दिख रहे हैं` : `Showing ${tickets.length} database records`}>
         {isLoading ? (
-          <Loader label="Loading tickets from server" />
+          <Loader label={isHindi ? 'सर्वर से टिकट लोड हो रहे हैं' : 'Loading tickets from server'} />
         ) : tickets.length === 0 ? (
           <div className="p-12 text-center text-slate-400">
             <HelpCircle className="w-12 h-12 mx-auto mb-2 text-slate-300" />
-            <p className="font-semibold text-sm text-slate-600">No support tickets found</p>
-            <p className="text-xs text-slate-400 mt-1">Grievance registry is clear</p>
+            <p className="font-semibold text-sm text-slate-600">{isHindi ? 'कोई सहायता टिकट नहीं मिला' : 'No support tickets found'}</p>
+            <p className="text-xs text-slate-400 mt-1">{isHindi ? 'शिकायत रजिस्ट्री साफ है' : 'Grievance registry is clear'}</p>
           </div>
         ) : (
           <DataTable columns={columns} data={tickets} />

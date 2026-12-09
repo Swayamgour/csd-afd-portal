@@ -6,10 +6,12 @@ import { priceText } from '../data/utils.js';
 import PriceLock, { useCanSeePrice } from '../components/PriceLock.jsx';
 import { useStoreProducts } from '../hooks/useStoreProducts.js';
 import Loader from '../components/common/Loader.jsx';
+import { useTranslation } from '../i18n/index.js';
 
 export default function Cart() {
   const { cart, removeCart } = useStore();
   const canSeePrice = useCanSeePrice();
+  const { t } = useTranslation();
   const { products, isLoading, isError, refetch } = useStoreProducts();
 
   const items = cart
@@ -20,9 +22,9 @@ export default function Cart() {
     return (
       <div className="wrap">
         <EmptyState
-          title="Your cart is empty"
-          text="Add products to see them here."
-          action={<Link className="btn" to="/products">Browse products</Link>}
+          title={t('public.cart.emptyTitle')}
+          text={t('public.cart.emptyText')}
+          action={<Link className="btn" to="/products">{t('public.cart.browseCatalogue')}</Link>}
         />
       </div>
     );
@@ -31,7 +33,7 @@ export default function Cart() {
   if (isLoading) {
     return (
       <div className="wrap">
-        <Loader label="Loading cart items" onRetry={refetch} />
+        <Loader label={t('common.actions.loading')} onRetry={refetch} />
       </div>
     );
   }
@@ -40,8 +42,8 @@ export default function Cart() {
     return (
       <div className="wrap">
         <UnavailableState
-          title="Cart items not available"
-          text="We could not load your cart items from the server. Please try again."
+          title={t('public.home.productsUnavailable')}
+          text={t('public.home.productsUnavailableText')}
           onRetry={refetch}
         />
       </div>
@@ -51,10 +53,10 @@ export default function Cart() {
   if (!items.length) {
     return (
       <div className="wrap">
-        <UnavailableState
-          title="Items not available"
-          text="The products in your cart are no longer available."
-          onRetry={refetch}
+        <EmptyState
+          title={t('public.cart.emptyTitle')}
+          text={t('public.cart.emptyText')}
+          action={<Link className="btn" to="/products">{t('public.cart.browseCatalogue')}</Link>}
         />
       </div>
     );
@@ -62,7 +64,7 @@ export default function Cart() {
 
   return (
     <div className="wrap">
-      <h1>Cart</h1>
+      <h1>{t('public.cart.title')}</h1>
       <ul className="panel list">
         {items.map((p) => (
           <li key={p.id} className="between">
@@ -72,12 +74,12 @@ export default function Cart() {
               {canSeePrice ? priceText(p) : <PriceLock />}
             </span>
             <button className="btn sm ghost" onClick={() => removeCart(p.id)}>
-              Remove {p.name}
+              {t('public.cart.remove')} ({p.name})
             </button>
           </li>
         ))}
       </ul>
-      <p className="muted">Checkout is connected to official AFD supply order workflow.</p>
+      <p className="muted">{t('public.cart.subtitle')}</p>
     </div>
   );
 }

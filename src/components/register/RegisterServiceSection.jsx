@@ -1,6 +1,7 @@
 import React from "react";
 import { Calendar, IdCard } from "lucide-react";
 import { Field, Section } from "./RegisterField.jsx";
+import { useTranslation } from "../../i18n/index.js";
 
 export const EMPLOYMENT_OPTIONS = [
   { label: "Servicemen", value: "Servicemen", status: "SERVING", category: "SERVING" },
@@ -58,12 +59,13 @@ export const PAY_LEVELS = [
 ];
 
 export function RegisterServiceSection({ f, shown, set }) {
+  const { isHindi } = useTranslation();
   return (
-    <Section n="2" title="Service details">
+    <Section n="2" title={isHindi ? "सेवा विवरण" : "Service details"}>
       <div className="reg-grid">
         <Field
           id="employment"
-          label="Employment status"
+          label={isHindi ? "सेवा स्थिति" : "Employment status"}
           req
           err={shown("employment")}
         >
@@ -72,21 +74,21 @@ export function RegisterServiceSection({ f, shown, set }) {
             value={f.employment}
             onChange={set("employment")}
           >
-            <option value="">Select</option>
+            <option value="">{isHindi ? "चुनें" : "Select"}</option>
             {EMPLOYMENT.map((o) => (
               <option key={o}>{o}</option>
             ))}
           </select>
         </Field>
-        <Field id="org" label="Organization" req err={shown("org")}>
+        <Field id="org" label={isHindi ? "संगठन / बल" : "Organization"} req err={shown("org")}>
           <select id="org" value={f.org} onChange={set("org")}>
-            <option value="">Select</option>
+            <option value="">{isHindi ? "चुनें" : "Select"}</option>
             {ORGS.map((o) => (
               <option key={o}>{o}</option>
             ))}
           </select>
         </Field>
-        <Field id="dob" label="Date of birth" req err={shown("dob")}>
+        <Field id="dob" label={isHindi ? "जन्म तिथि" : "Date of birth"} req err={shown("dob")}>
           <div className="fld">
             <Calendar size={18} aria-hidden />
             <input
@@ -99,10 +101,10 @@ export function RegisterServiceSection({ f, shown, set }) {
         </Field>
         <Field
           id="doe"
-          label="Date of Enrollment/Commissioning"
+          label={isHindi ? "नामांकन / कमीशनिंग तिथि" : "Date of Enrollment/Commissioning"}
           req
           err={shown("doe")}
-          hint="( It is date of joining service. Not Date of Promotion to JCO. Not Date of Joining DSC/other service. )"
+          hint={isHindi ? "(यह सेवा में शामिल होने की तिथि है — जेसीओ पदोन्नति या डीएससी में शामिल होने की तिथि नहीं।)" : "( It is date of joining service. Not Date of Promotion to JCO. Not Date of Joining DSC/other service. )"}
         >
           <div className="fld">
             <Calendar size={18} aria-hidden />
@@ -114,7 +116,7 @@ export function RegisterServiceSection({ f, shown, set }) {
             />
           </div>
         </Field>
-        <Field id="dor" label="Date of retirement" req err={shown("dor")}>
+        <Field id="dor" label={isHindi ? "सेवानिवृत्ति तिथि" : "Date of retirement"} req err={shown("dor")}>
           <div className="fld">
             <Calendar size={18} aria-hidden />
             <input
@@ -127,7 +129,7 @@ export function RegisterServiceSection({ f, shown, set }) {
         </Field>
         <Field
           id="ent"
-          label="Entitlement category* Serving & Retired (Armed Forces/Defence Civilians)"
+          label={isHindi ? "पात्रता श्रेणी* सेवारत और सेवानिवृत्त (सशस्त्र बल / रक्षा नागरिक)" : "Entitlement category* Serving & Retired (Armed Forces/Defence Civilians)"}
           req
           err={shown("entitlement")}
         >
@@ -136,21 +138,21 @@ export function RegisterServiceSection({ f, shown, set }) {
             value={f.entitlement}
             onChange={set("entitlement")}
           >
-            <option value="">Select</option>
+            <option value="">{isHindi ? "चुनें" : "Select"}</option>
             {ENTITLEMENT.map((o) => (
               <option key={o}>{o}</option>
             ))}
           </select>
         </Field>
-        <Field id="pl" label="Pay Level" req err={shown("payLevel")}>
+        <Field id="pl" label={isHindi ? "वेतन स्तर (Pay Level)" : "Pay Level"} req err={shown("payLevel")}>
           <select id="pl" value={f.payLevel} onChange={set("payLevel")}>
-            <option value="">Select</option>
+            <option value="">{isHindi ? "चुनें" : "Select"}</option>
             {PAY_LEVELS.map((o) => (
               <option key={o}>{o}</option>
             ))}
           </select>
         </Field>
-        <Field id="ppo" label="PPO/Discharge No. (Ex. Servicemen)">
+        <Field id="ppo" label={isHindi ? "पीपीओ / डिस्चार्ज संख्या (पूर्व सैनिक)" : "PPO/Discharge No. (Ex. Servicemen)"}>
           <div className="fld">
             <IdCard size={18} aria-hidden />
             <input id="ppo" value={f.ppo} onChange={set("ppo")} />

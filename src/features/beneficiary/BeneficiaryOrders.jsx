@@ -8,15 +8,17 @@ import StatusBadge from '../../components/common/StatusBadge.jsx';
 import Button from '../../components/common/Button.jsx';
 import { useGetOrdersQuery } from '../../redux/api/demandApi.js';
 import { getErrorMessage } from '../../utils/apiError.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export function BeneficiaryOrders() {
+  const { t, locale, isHindi } = useTranslation();
   const { data: ordersData, isLoading: loading, isError, error, refetch } = useGetOrdersQuery();
 
   const orders = ordersData?.items || [];
 
   const columns = [
     {
-      header: 'Supply Order No.',
+      header: t('beneficiary.orders.orderNo'),
       accessor: 'orderNo',
       render: (row) => (
         <span className="font-semibold text-brand font-mono">
@@ -25,47 +27,47 @@ export function BeneficiaryOrders() {
       ),
     },
     {
-      header: 'Demand Ref',
+      header: t('beneficiary.orders.demandNo'),
       accessor: 'demandId',
       render: (row) => (
         <span className="font-mono text-slate-700">
-          {row.demandId?.demandNo || row.demandId || 'Direct'}
+          {row.demandId?.demandNo || row.demandId || (isHindi ? 'प्रत्यक्ष' : 'Direct')}
         </span>
       ),
     },
     {
-      header: 'Order Amount',
+      header: t('beneficiary.orders.amount'),
       accessor: 'amount',
       render: (row) => (
         <span className="font-bold text-slate-900">
-          ₹ {(row.amount || 0).toLocaleString('en-IN')}
+          ₹ {(row.amount || 0).toLocaleString(locale)}
         </span>
       ),
     },
     {
-      header: 'Chassis / VIN',
+      header: isHindi ? 'चेसिस / VIN' : 'Chassis / VIN',
       accessor: 'chassisNumber',
       render: (row) => (
-        <span className="font-mono small">{row.chassisNumber || 'In Allocation'}</span>
+        <span className="font-mono small">{row.chassisNumber || (isHindi ? 'आवंटन प्रक्रिया में' : 'In Allocation')}</span>
       ),
     },
     {
-      header: 'Order Date',
+      header: isHindi ? 'ऑर्डर तिथि' : 'Order Date',
       accessor: 'createdAt',
-      render: (row) => new Date(row.createdAt).toLocaleDateString('en-IN'),
+      render: (row) => new Date(row.createdAt).toLocaleDateString(locale),
     },
     {
-      header: 'Status',
+      header: t('beneficiary.orders.status'),
       accessor: 'status',
       render: (row) => <StatusBadge status={row.status} />,
     },
     {
-      header: 'Actions',
+      header: t('beneficiary.demands.actions'),
       accessor: '_id',
       render: (row) => (
         <Link to={`/beneficiary/orders/${row._id || row.id}`} className="btn sm out">
           <Eye size={14} />
-          <span>Track Order</span>
+          <span>{isHindi ? 'ऑर्डर ट्रैक करें' : 'Track Order'}</span>
         </Link>
       ),
     },
@@ -74,23 +76,18 @@ export function BeneficiaryOrders() {
   return (
     <div className="beneficiary-orders-page">
       <PageHeader
-        title="My Supply Orders"
-        subtitle="View certified CSD Supply Orders issued to authorized dealerships and track vehicle allocation"
-        // actions={
-        //   <Button variant="outline" size="sm" onClick={() => refetch()} title="Refresh list">
-        //     <RefreshCw size={14} />
-        //   </Button>
-        // }
+        title={t('beneficiary.orders.title')}
+        subtitle={isHindi ? 'अधिकृत डीलरशिप को जारी प्रमाणित सीएसडी सप्लाई ऑर्डर देखें और वाहन आवंटन ट्रैक करें' : 'View certified CSD Supply Orders issued to authorized dealerships and track vehicle allocation'}
       />
 
       {isError && (
         <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-800 text-sm mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertCircle size={18} className="text-red-600" />
-            <span>{getErrorMessage(error, 'Failed to fetch supply orders.')}</span>
+            <span>{getErrorMessage(error, isHindi ? 'सप्लाई ऑर्डर लाने में विफल।' : 'Failed to fetch supply orders.')}</span>
           </div>
           <Button variant="outline" size="sm" onClick={() => refetch()}>
-            Retry
+            {t('common.retry')}
           </Button>
         </div>
       )}
@@ -100,8 +97,8 @@ export function BeneficiaryOrders() {
           columns={columns}
           data={orders}
           loading={loading}
-          emptyTitle="No Supply Orders Issued Yet"
-          emptyText="Supply Orders are automatically generated once Depot verifies your demand and payment is reconciled."
+          emptyTitle={t('beneficiary.orders.emptyTitle')}
+          emptyText={t('beneficiary.orders.emptyText')}
         />
       </Card>
     </div>

@@ -11,8 +11,10 @@ import StatCard from '../../components/common/StatCard.jsx';
 import { formatCurrency } from '../../utils/formatters.js';
 import { useDownloadFileMutation } from '../../redux/api/fileApi.js';
 import { useGetOemProductsReportQuery, useGetOemDealersReportQuery, useGetOemDemandsReportQuery, useGetOemOrdersReportQuery } from '../../redux/api/oemApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function OemReports() {
+  const { isHindi } = useTranslation();
   const [downloadFile] = useDownloadFileMutation();
   const [activeTab, setActiveTab] = useState('orders');
   const [isExporting, setIsExporting] = useState(false);
@@ -55,10 +57,14 @@ export default function OemReports() {
         url: `/oem/reports/${endpoint}/excel`,
         filename: `oem-${endpoint}-${new Date().toISOString().slice(0, 10)}.csv`,
       }).unwrap();
-      setToastMessage(`Official ${endpoint} report exported successfully.`);
+      setToastMessage(
+        isHindi
+          ? `आधिकारिक ${endpoint} रिपोर्ट सफलतापूर्वक निर्यात की गई।`
+          : `Official ${endpoint} report exported successfully.`
+      );
       setTimeout(() => setToastMessage(null), 5000);
     } catch (err) {
-      setExportError(err?.data?.message || err.message || 'Failed to download report export.');
+      setExportError(err?.data?.message || err.message || (isHindi ? 'रिपोर्ट निर्यात डाउनलोड करने में विफल।' : 'Failed to download report export.'));
     } finally {
       setIsExporting(false);
     }
@@ -67,22 +73,22 @@ export default function OemReports() {
   // Orders Columns
   const orderColumns = [
     {
-      header: 'Supply Order No.',
+      header: isHindi ? 'सप्लाई ऑर्डर सं.' : 'Supply Order No.',
       accessor: 'orderNo',
       render: (r) => <span className="font-semibold text-brand font-mono">{r.orderNo || r._id}</span>,
     },
     {
-      header: 'Assigned Showroom',
+      header: isHindi ? 'आवंटित शोरूम' : 'Assigned Showroom',
       accessor: 'dealerId',
       render: (r) => r.dealerId?.name || r.dealer || '—',
     },
     {
-      header: 'Depot',
+      header: isHindi ? 'डिपो' : 'Depot',
       accessor: 'depotId',
       render: (r) => r.depotId?.name || '—',
     },
     {
-      header: 'Chassis / VIN',
+      header: isHindi ? 'चेसिस / VIN' : 'Chassis / VIN',
       accessor: 'delivery',
       render: (r) => (
         <span className="font-mono small">
@@ -91,12 +97,12 @@ export default function OemReports() {
       ),
     },
     {
-      header: 'Order Value',
+      header: isHindi ? 'ऑर्डर मूल्य' : 'Order Value',
       accessor: 'amount',
       render: (r) => formatCurrency(r.amount || 0),
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
@@ -105,34 +111,34 @@ export default function OemReports() {
   // Demands Columns
   const demandColumns = [
     {
-      header: 'Demand Ref',
+      header: isHindi ? 'मांग संदर्भ' : 'Demand Ref',
       accessor: 'demandNo',
       render: (r) => <span className="font-semibold text-brand font-mono">{r.demandNo || r._id}</span>,
     },
     {
-      header: 'Product Model',
+      header: isHindi ? 'उत्पाद मॉडल' : 'Product Model',
       accessor: 'productSnapshot',
       render: (r) => r.productSnapshot?.name || '—',
     },
     {
-      header: 'Dealer',
+      header: isHindi ? 'डीलर' : 'Dealer',
       accessor: 'dealerId',
       render: (r) => r.dealerId?.name || '—',
     },
     {
-      header: 'Amount',
+      header: isHindi ? 'राशि' : 'Amount',
       accessor: 'totalAmount',
       render: (r) => formatCurrency(r.totalAmount || 0),
     },
     {
-      header: 'Payment',
+      header: isHindi ? 'भुगतान' : 'Payment',
       accessor: 'paymentStatus',
       render: (r) => r.paymentStatus ? (
         <Badge variant={r.paymentStatus === 'PAID' ? 'success' : 'warning'}>{r.paymentStatus}</Badge>
       ) : '—',
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
@@ -141,27 +147,27 @@ export default function OemReports() {
   // Products Columns
   const productColumns = [
     {
-      header: 'Vehicle Model',
+      header: isHindi ? 'वाहन मॉडल' : 'Vehicle Model',
       accessor: 'name',
       render: (r) => <span className="font-medium text-slate-800">{r.name}</span>,
     },
     {
-      header: 'SKU / Index',
+      header: isHindi ? 'SKU / इंडेक्स' : 'SKU / Index',
       accessor: 'sku',
       render: (r) => <span className="font-mono small">{r.indexNo || r.sku || '—'}</span>,
     },
     {
-      header: 'Category',
+      header: isHindi ? 'श्रेणी' : 'Category',
       accessor: 'categoryId',
       render: (r) => r.categoryId?.name || '—',
     },
     {
-      header: 'Basic Price',
+      header: isHindi ? 'मूल मूल्य' : 'Basic Price',
       accessor: 'price',
       render: (r) => formatCurrency(r.price || 0),
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
@@ -170,40 +176,40 @@ export default function OemReports() {
   // Dealers Columns
   const dealerColumns = [
     {
-      header: 'Dealership Name',
+      header: isHindi ? 'डीलरशिप नाम' : 'Dealership Name',
       accessor: 'name',
       render: (r) => <span className="font-medium text-slate-800">{r.name}</span>,
     },
     {
-      header: 'Dealer Code',
+      header: isHindi ? 'डीलर कोड' : 'Dealer Code',
       accessor: 'code',
       render: (r) => <span className="font-mono small">{r.code}</span>,
     },
     {
-      header: 'Location',
+      header: isHindi ? 'स्थान' : 'Location',
       accessor: 'city',
       render: (r) => `${r.city || ''}, ${r.state || ''}`,
     },
     {
-      header: 'Authorized Models',
+      header: isHindi ? 'अधिकृत मॉडल' : 'Authorized Models',
       accessor: 'authorizedProductsCount',
-      render: (r) => <Badge variant="primary">{r.authorizedProductsCount || 0} Models</Badge>,
+      render: (r) => <Badge variant="primary">{isHindi ? `${r.authorizedProductsCount || 0} मॉडल` : `${r.authorizedProductsCount || 0} Models`}</Badge>,
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'active',
-      render: (r) => <Badge variant={r.active ? 'success' : 'neutral'}>{r.active ? 'Active' : 'Inactive'}</Badge>,
+      render: (r) => <Badge variant={r.active ? 'success' : 'neutral'}>{r.active ? (isHindi ? 'सक्रिय' : 'Active') : (isHindi ? 'निष्क्रिय' : 'Inactive')}</Badge>,
     },
   ];
 
   return (
     <div className="oem-reports-page space-y-6">
       <PageHeader
-        title="OEM Fulfilment & Production Reports"
-        subtitle="Performance analytics, dealership dispatch turnaround, and official audit exports"
+        title={isHindi ? 'OEM पूर्ति एवं उत्पादन रिपोर्ट' : 'OEM Fulfilment & Production Reports'}
+        subtitle={isHindi ? 'प्रदर्शन विश्लेषण, डीलरशिप डिस्पैच समय और आधिकारिक ऑडिट निर्यात' : 'Performance analytics, dealership dispatch turnaround, and official audit exports'}
         breadcrumbs={[
-          { label: 'OEM Portal', href: '/oem/dashboard' },
-          { label: 'Reports & MIS' },
+          { label: isHindi ? 'OEM पोर्टल' : 'OEM Portal', href: '/oem/dashboard' },
+          { label: isHindi ? 'रिपोर्ट एवं MIS' : 'Reports & MIS' },
         ]}
       />
 
@@ -243,36 +249,36 @@ export default function OemReports() {
           className={`btn sm ${activeTab === 'orders' ? 'primary' : 'out'}`}
           onClick={() => setActiveTab('orders')}
         >
-          <Truck size={15} className="mr-1 inline" /> Supply Orders Report
+          <Truck size={15} className="mr-1 inline" /> {isHindi ? 'सप्लाई ऑर्डर रिपोर्ट' : 'Supply Orders Report'}
         </button>
         <button
           type="button"
           className={`btn sm ${activeTab === 'demands' ? 'primary' : 'out'}`}
           onClick={() => setActiveTab('demands')}
         >
-          <FileText size={15} className="mr-1 inline" /> Demands Pipeline Report
+          <FileText size={15} className="mr-1 inline" /> {isHindi ? 'मांग पाइपलाइन रिपोर्ट' : 'Demands Pipeline Report'}
         </button>
         <button
           type="button"
           className={`btn sm ${activeTab === 'products' ? 'primary' : 'out'}`}
           onClick={() => setActiveTab('products')}
         >
-          <Package size={15} className="mr-1 inline" /> Lineup Audit Report
+          <Package size={15} className="mr-1 inline" /> {isHindi ? 'कैटलॉग ऑडिट रिपोर्ट' : 'Lineup Audit Report'}
         </button>
         <button
           type="button"
           className={`btn sm ${activeTab === 'dealers' ? 'primary' : 'out'}`}
           onClick={() => setActiveTab('dealers')}
         >
-          <Store size={15} className="mr-1 inline" /> Dealership Network Report
+          <Store size={15} className="mr-1 inline" /> {isHindi ? 'डीलरशिप नेटवर्क रिपोर्ट' : 'Dealership Network Report'}
         </button>
       </div>
 
       {/* Content depending on active tab */}
       {activeTab === 'orders' && (
         <Card
-          title="Supply Orders Fulfillment Log"
-          subtitle="All institutional defence orders assigned to OEM with delivery progress"
+          title={isHindi ? 'सप्लाई ऑर्डर पूर्ति लॉग' : 'Supply Orders Fulfillment Log'}
+          subtitle={isHindi ? 'डिलीवरी प्रगति के साथ OEM को सौंपे गए सभी संस्थागत रक्षा ऑर्डर' : 'All institutional defence orders assigned to OEM with delivery progress'}
           actions={
             <div className="flex items-center gap-2">
               <Button
@@ -282,7 +288,7 @@ export default function OemReports() {
                 loading={fetchingOrders}
                 onClick={refetchOrders}
               >
-                Sync
+                {isHindi ? 'सिंक करें' : 'Sync'}
               </Button>
               <Button
                 variant="primary"
@@ -291,7 +297,7 @@ export default function OemReports() {
                 loading={isExporting}
                 onClick={() => handleExportCsv('orders')}
               >
-                Export CSV
+                {isHindi ? 'CSV निर्यात करें' : 'Export CSV'}
               </Button>
             </div>
           }
@@ -300,16 +306,16 @@ export default function OemReports() {
             columns={orderColumns}
             data={ordersReportData?.items || []}
             loading={loadingOrders}
-            emptyTitle="No orders in report"
-            emptyText="No supply orders recorded for this reporting period."
+            emptyTitle={isHindi ? 'रिपोर्ट में कोई ऑर्डर नहीं' : 'No orders in report'}
+            emptyText={isHindi ? 'इस रिपोर्टिंग अवधि के लिए कोई सप्लाई ऑर्डर दर्ज नहीं है।' : 'No supply orders recorded for this reporting period.'}
           />
         </Card>
       )}
 
       {activeTab === 'demands' && (
         <Card
-          title="Defence Demands Pipeline Summary"
-          subtitle="Sanctioned demand notices across regional CSD depots"
+          title={isHindi ? 'रक्षा मांग पाइपलाइन सारांश' : 'Defence Demands Pipeline Summary'}
+          subtitle={isHindi ? 'क्षेत्रीय सीएसडी डिपो में स्वीकृत मांग सूचनाएं' : 'Sanctioned demand notices across regional CSD depots'}
           actions={
             <div className="flex items-center gap-2">
               <Button
@@ -319,7 +325,7 @@ export default function OemReports() {
                 loading={fetchingDemands}
                 onClick={refetchDemands}
               >
-                Sync
+                {isHindi ? 'सिंक करें' : 'Sync'}
               </Button>
               <Button
                 variant="primary"
@@ -328,7 +334,7 @@ export default function OemReports() {
                 loading={isExporting}
                 onClick={() => handleExportCsv('demands')}
               >
-                Export CSV
+                {isHindi ? 'CSV निर्यात करें' : 'Export CSV'}
               </Button>
             </div>
           }
@@ -337,16 +343,16 @@ export default function OemReports() {
             columns={demandColumns}
             data={demandsReportData?.items || []}
             loading={loadingDemands}
-            emptyTitle="No demands in report"
-            emptyText="No defence demands recorded for this reporting period."
+            emptyTitle={isHindi ? 'रिपोर्ट में कोई मांग नहीं' : 'No demands in report'}
+            emptyText={isHindi ? 'इस रिपोर्टिंग अवधि के लिए कोई रक्षा मांग दर्ज नहीं है।' : 'No defence demands recorded for this reporting period.'}
           />
         </Card>
       )}
 
       {activeTab === 'products' && (
         <Card
-          title="Empaneled Model Catalog Summary"
-          subtitle="Overview of registered automobile models under CSD rate contracts"
+          title={isHindi ? 'सूचीबद्ध मॉडल कैटलॉग सारांश' : 'Empaneled Model Catalog Summary'}
+          subtitle={isHindi ? 'सीएसडी दर अनुबंध के तहत पंजीकृत वाहन मॉडलों का अवलोकन' : 'Overview of registered automobile models under CSD rate contracts'}
           actions={
             <Button
               variant="outline"
@@ -355,27 +361,27 @@ export default function OemReports() {
               loading={fetchingProducts}
               onClick={refetchProducts}
             >
-              Sync
+              {isHindi ? 'सिंक करें' : 'Sync'}
             </Button>
           }
         >
           <div className="kpi-grid mb-3">
             <StatCard
-              title="Total Models"
+              title={isHindi ? 'कुल मॉडल' : 'Total Models'}
               value={productsReportData?.summary?.total ?? 0}
-              subtext="Catalog Size"
+              subtext={isHindi ? 'कैटलॉग आकार' : 'Catalog Size'}
               variant="default"
             />
             <StatCard
-              title="Active Contracts"
+              title={isHindi ? 'सक्रिय अनुबंध' : 'Active Contracts'}
               value={productsReportData?.summary?.active ?? 0}
-              subtext="Published Rate Contracts"
+              subtext={isHindi ? 'प्रकाशित दर अनुबंध' : 'Published Rate Contracts'}
               variant="success"
             />
             <StatCard
-              title="Pending Review"
+              title={isHindi ? 'समीक्षा लंबित' : 'Pending Review'}
               value={productsReportData?.summary?.draft ?? 0}
-              subtext="Under CSD Review"
+              subtext={isHindi ? 'सीएसडी समीक्षाधीन' : 'Under CSD Review'}
               variant="warning"
             />
           </div>
@@ -383,15 +389,15 @@ export default function OemReports() {
             columns={productColumns}
             data={productsReportData?.products || []}
             loading={loadingProducts}
-            emptyTitle="No models in catalog report"
+            emptyTitle={isHindi ? 'कैटलॉग रिपोर्ट में कोई मॉडल नहीं' : 'No models in catalog report'}
           />
         </Card>
       )}
 
       {activeTab === 'dealers' && (
         <Card
-          title="Authorized Dealership Representation"
-          subtitle="Regional showrooms appointed under OEM network"
+          title={isHindi ? 'अधिकृत डीलरशिप प्रतिनिधित्व' : 'Authorized Dealership Representation'}
+          subtitle={isHindi ? 'OEM नेटवर्क के तहत नियुक्त क्षेत्रीय शोरूम' : 'Regional showrooms appointed under OEM network'}
           actions={
             <Button
               variant="outline"
@@ -400,7 +406,7 @@ export default function OemReports() {
               loading={fetchingDealers}
               onClick={refetchDealers}
             >
-              Sync
+              {isHindi ? 'सिंक करें' : 'Sync'}
             </Button>
           }
         >
@@ -408,7 +414,7 @@ export default function OemReports() {
             columns={dealerColumns}
             data={dealersReportData?.dealers || []}
             loading={loadingDealers}
-            emptyTitle="No dealerships in report"
+            emptyTitle={isHindi ? 'रिपोर्ट में कोई डीलरशिप नहीं' : 'No dealerships in report'}
           />
         </Card>
       )}

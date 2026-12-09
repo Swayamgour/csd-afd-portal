@@ -33,8 +33,10 @@ import Button from '../../components/common/Button.jsx';
 import { useGetAdminSummaryQuery } from '../../redux/api/adminApi.js';
 import { useGetDemandsQuery } from '../../redux/api/demandApi.js';
 import { useGetTicketsQuery } from '../../redux/api/ticketApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function CsdDashboard() {
+  const { isHindi, locale } = useTranslation();
   const navigate = useNavigate();
 
   const {
@@ -127,15 +129,15 @@ export default function CsdDashboard() {
 
     // 6. network coverage
     const network = [
-      { label: 'Products', active: summary.activeProducts, total: summary.totalProducts },
-      { label: 'Dealers', active: summary.activeDealers, total: summary.totalDealers },
-      { label: 'URC Canteens', active: summary.activeUrcs, total: summary.totalUrcs },
-      { label: 'Regional Depots', active: summary.activeDepots, total: summary.totalDepots },
-      { label: 'OEM Partners', active: summary.activeOems, total: summary.totalOems },
+      { label: isHindi ? 'उत्पाद' : 'Products', active: summary.activeProducts, total: summary.totalProducts },
+      { label: isHindi ? 'डीलर' : 'Dealers', active: summary.activeDealers, total: summary.totalDealers },
+      { label: isHindi ? 'URC कैंटीन' : 'URC Canteens', active: summary.activeUrcs, total: summary.totalUrcs },
+      { label: isHindi ? 'क्षेत्रीय डिपो' : 'Regional Depots', active: summary.activeDepots, total: summary.totalDepots },
+      { label: isHindi ? 'OEM भागीदार' : 'OEM Partners', active: summary.activeOems, total: summary.totalOems },
     ].map((n, i) => ({
       label: n.label,
       value: Number(n.total) || 0,
-      displayValue: `${Number(n.active) || 0} active / ${Number(n.total) || 0}`,
+      displayValue: isHindi ? `${Number(n.active) || 0} सक्रिय / ${Number(n.total) || 0}` : `${Number(n.active) || 0} active / ${Number(n.total) || 0}`,
       color: CHART_COLORS[i % CHART_COLORS.length],
     }));
 
@@ -143,14 +145,14 @@ export default function CsdDashboard() {
     const verified = Number(summary.verifiedBeneficiaries) || 0;
     const pending = Number(summary.pendingBeneficiaryVerification) || 0;
     const beneficiaryData = [
-      { label: 'Verified', value: verified, color: STATUS_COLORS.success },
-      { label: 'Pending approval', value: pending, color: STATUS_COLORS.warning },
+      { label: isHindi ? 'सत्यापित' : 'Verified', value: verified, color: STATUS_COLORS.success },
+      { label: isHindi ? 'अनुमोदन लंबित' : 'Pending approval', value: pending, color: STATUS_COLORS.warning },
     ];
 
     const totalValue = demands.reduce((a, d) => a + amountOf(d), 0);
 
     return { statusData, payData, months, raised, sanctioned, value, depotRows, productRows, network, beneficiaryData, totalValue };
-  }, [demands, summary]);
+  }, [demands, summary, isHindi]);
 
   const handleRefresh = async () => {
     await Promise.all([refetchSummary(), refetchDemands(), refetchTickets()]);
@@ -158,42 +160,42 @@ export default function CsdDashboard() {
 
   const demandColumns = [
     {
-      header: 'Demand ID',
+      header: isHindi ? 'मांग आईडी' : 'Demand ID',
       accessor: 'demandNo',
       render: (row) => <span className="font-semibold text-brand">{row.demandNo || row._id}</span>,
     },
     {
-      header: 'Applicant',
+      header: isHindi ? 'आवेदक' : 'Applicant',
       accessor: 'beneficiaryId',
       render: (row) => (
         <div>
-          <span className="font-semibold block">{row.beneficiaryId?.fullName || 'Applicant'}</span>
+          <span className="font-semibold block">{row.beneficiaryId?.fullName || (isHindi ? 'आवेदक' : 'Applicant')}</span>
           <span className="micro muted">{row.beneficiaryId?.serviceNumber || ''}</span>
         </div>
       ),
     },
     {
-      header: 'Item / Vehicle',
+      header: isHindi ? 'उत्पाद / वाहन' : 'Item / Vehicle',
       accessor: 'productSnapshot',
-      render: (row) => row.productSnapshot?.name || row.productId?.name || 'AFD Product',
+      render: (row) => row.productSnapshot?.name || row.productId?.name || (isHindi ? 'AFD उत्पाद' : 'AFD Product'),
     },
     {
-      header: 'Regional Depot',
+      header: isHindi ? 'क्षेत्रीय डिपो' : 'Regional Depot',
       accessor: 'depotId',
-      render: (row) => row.depotId?.name || 'Regional Depot',
+      render: (row) => row.depotId?.name || (isHindi ? 'क्षेत्रीय डिपो' : 'Regional Depot'),
     },
     {
-      header: 'Sanction Value',
+      header: isHindi ? 'स्वीकृति मूल्य' : 'Sanction Value',
       accessor: 'totalAmount',
-      render: (row) => `₹ ${(row.totalAmount || 0).toLocaleString('en-IN')}`,
+      render: (row) => `₹ ${(row.totalAmount || 0).toLocaleString(locale)}`,
     },
-    { header: 'Status', accessor: 'status', render: (row) => <StatusBadge status={row.status} /> },
+    { header: isHindi ? 'स्थिति' : 'Status', accessor: 'status', render: (row) => <StatusBadge status={row.status} /> },
     {
-      header: 'Review',
+      header: isHindi ? 'समीक्षा' : 'Review',
       accessor: '_id',
       render: (row) => (
         <Link to={`/csd/demands/${row._id || row.id}`} className="btn sm out">
-          <Eye size={14} /> View
+          <Eye size={14} /> {isHindi ? 'देखें' : 'View'}
         </Link>
       ),
     },
@@ -202,8 +204,8 @@ export default function CsdDashboard() {
   return (
     <div className="dashboard-page csd-dashboard-page">
       <PageHeader
-        title="CSD HO  Admin Dashboard"
-        subtitle="National procurement oversight, policy enforcement, depot sanctions, and institutional dealer governance."
+        title={isHindi ? 'सीएसडी मुख्यालय प्रशासन डैशबोर्ड' : 'CSD HO Admin Dashboard'}
+        subtitle={isHindi ? 'राष्ट्रीय खरीद निगरानी, नीति प्रवर्तन, डिपो स्वीकृतियां और संस्थागत डीलर शासन।' : 'National procurement oversight, policy enforcement, depot sanctions, and institutional dealer governance.'}
         actions={
           <div className="row gap-1">
             <Button
@@ -213,10 +215,10 @@ export default function CsdDashboard() {
               loading={fetchingSummary}
               onClick={handleRefresh}
             >
-              Sync Real-Time
+              {isHindi ? 'रीयल-टाइम सिंक' : 'Sync Real-Time'}
             </Button>
             <Link to="/csd/reports" className="btn btn-primary">
-              Generate National MIS Report
+              {isHindi ? 'राष्ट्रीय MIS रिपोर्ट बनाएं' : 'Generate National MIS Report'}
             </Link>
           </div>
         }
@@ -227,35 +229,35 @@ export default function CsdDashboard() {
       {/* Top Oversight KPIs */}
       <div className="kpi-grid">
         <StatCard
-          title="Total Registered Beneficiaries"
-          value={(summary.totalBeneficiaries ?? 0).toLocaleString('en-IN')}
-          subtext="Armed Forces & Veterans"
+          title={isHindi ? 'कुल पंजीकृत लाभार्थी' : 'Total Registered Beneficiaries'}
+          value={(summary.totalBeneficiaries ?? 0).toLocaleString(locale)}
+          subtext={isHindi ? 'सशस्त्र बल एवं पूर्व सैनिक' : 'Armed Forces & Veterans'}
           icon={Users}
-          trend={{ value: `${summary.pendingBeneficiaryVerification ?? 0} Pending Approval`, isUp: true }}
+          trend={{ value: isHindi ? `${summary.pendingBeneficiaryVerification ?? 0} अनुमोदन लंबित` : `${summary.pendingBeneficiaryVerification ?? 0} Pending Approval`, isUp: true }}
           variant="primary"
           onClick={() => navigate('/csd/beneficiaries')}
         />
         <StatCard
-          title="AFD Demands In Pipeline"
+          title={isHindi ? 'पाइपलाइन में AFD मांगें' : 'AFD Demands In Pipeline'}
           value={summary.totalDemands ?? demands.length}
-          subtext={`Active Depots: ${summary.activeDepots ?? 0}`}
+          subtext={isHindi ? `सक्रिय डिपो: ${summary.activeDepots ?? 0}` : `Active Depots: ${summary.activeDepots ?? 0}`}
           icon={FileText}
           variant="default"
           onClick={() => navigate('/csd/demands')}
         />
         <StatCard
-          title="Treasury Collections"
-          value={`₹ ${((summary.totalRevenue || 0) / 10000000).toFixed(2)} Cr`}
-          subtext="Reconciled Collections"
+          title={isHindi ? 'कोषागार संग्रह' : 'Treasury Collections'}
+          value={isHindi ? `₹ ${((summary.totalRevenue || 0) / 10000000).toFixed(2)} करोड़` : `₹ ${((summary.totalRevenue || 0) / 10000000).toFixed(2)} Cr`}
+          subtext={isHindi ? 'समायोजित संग्रह' : 'Reconciled Collections'}
           icon={CreditCard}
-          trend={{ value: '100% matched', isUp: true }}
+          trend={{ value: isHindi ? '100% मिलान' : '100% matched', isUp: true }}
           variant="success"
           onClick={() => navigate('/csd/payments')}
         />
         <StatCard
-          title="Escalated Grievances"
-          value={`${escalatedTickets.length} Cases`}
-          subtext="Requiring HQ Intervention"
+          title={isHindi ? 'उच्चीकृत शिकायतें' : 'Escalated Grievances'}
+          value={isHindi ? `${escalatedTickets.length} मामले` : `${escalatedTickets.length} Cases`}
+          subtext={isHindi ? 'मुख्यालय हस्तक्षेप आवश्यक' : 'Requiring HQ Intervention'}
           icon={ShieldAlert}
           variant={escalatedTickets.length > 0 ? 'danger' : 'default'}
           onClick={() => navigate('/csd/support')}
@@ -263,81 +265,81 @@ export default function CsdDashboard() {
       </div>
 
       {/* ---------------- Charts: demand flow ---------------- */}
-      <h2 className="dash-section-title">Demand Overview</h2>
+      <h2 className="dash-section-title">{isHindi ? 'मांग अवलोकन' : 'Demand Overview'}</h2>
       <div className="dash-grid cols-2-1">
         <ChartPanel
-          title="Demand Inflow Trend"
-          subtitle="Indents raised vs. sanctioned over the last 6 months"
+          title={isHindi ? 'मांग आवक प्रवृत्ति' : 'Demand Inflow Trend'}
+          subtitle={isHindi ? 'पिछले 6 महीनों में उठाई गई बनाम स्वीकृत मांगें' : 'Indents raised vs. sanctioned over the last 6 months'}
           footer={
             <>
-              <span>Total indent value: <b>{compactINR(charts.totalValue)}</b></span>
-              <Link to="/csd/demands" className="link font-semibold">Open all demands</Link>
+              <span>{isHindi ? 'कुल मांग मूल्य:' : 'Total indent value:'} <b>{compactINR(charts.totalValue)}</b></span>
+              <Link to="/csd/demands" className="link font-semibold">{isHindi ? 'सभी मांगें खोलें' : 'Open all demands'}</Link>
             </>
           }
         >
           <TrendChart
             labels={charts.months.map((m) => m.label)}
             series={[
-              { name: 'Demands raised', values: charts.raised, color: '#1a3f8f' },
-              { name: 'Sanctioned / issued', values: charts.sanctioned, color: '#0f9d58' },
+              { name: isHindi ? 'उठाई गई मांगें' : 'Demands raised', values: charts.raised, color: '#1a3f8f' },
+              { name: isHindi ? 'स्वीकृत / जारी' : 'Sanctioned / issued', values: charts.sanctioned, color: '#0f9d58' },
             ]}
-            emptyMessage="No demands raised in the last 6 months"
+            emptyMessage={isHindi ? 'पिछले 6 महीनों में कोई मांग नहीं उठाई गई' : 'No demands raised in the last 6 months'}
           />
         </ChartPanel>
 
-        <ChartPanel title="Demand Status Mix" subtitle="Current stage of every indent in the pipeline">
+        <ChartPanel title={isHindi ? 'मांग स्थिति मिश्रण' : 'Demand Status Mix'} subtitle={isHindi ? 'पाइपलाइन में प्रत्येक मांग का वर्तमान चरण' : 'Current stage of every indent in the pipeline'}>
           <DonutChart
             data={charts.statusData}
-            centerLabel="Total demands"
+            centerLabel={isHindi ? 'कुल मांगें' : 'Total demands'}
             centerValue={demands.length || summary.totalDemands || 0}
-            emptyMessage="No demands in the pipeline yet"
+            emptyMessage={isHindi ? 'पाइपलाइन में अभी तक कोई मांग नहीं' : 'No demands in the pipeline yet'}
             onSliceClick={() => navigate('/csd/demands')}
           />
         </ChartPanel>
       </div>
 
       {/* ---------------- Charts: money, people, network ---------------- */}
-      <h2 className="dash-section-title">Collections, Beneficiaries & Network</h2>
+      <h2 className="dash-section-title">{isHindi ? 'संग्रह, लाभार्थी और नेटवर्क' : 'Collections, Beneficiaries & Network'}</h2>
       <div className="dash-grid cols-3">
-        <ChartPanel title="Payment Status" subtitle="Settlement position of all indents">
-          <DonutChart data={charts.payData} centerLabel="Indents" emptyMessage="No payment data yet" />
+        <ChartPanel title={isHindi ? 'भुगतान स्थिति' : 'Payment Status'} subtitle={isHindi ? 'सभी मांगों की निपटान स्थिति' : 'Settlement position of all indents'}>
+          <DonutChart data={charts.payData} centerLabel={isHindi ? 'मांगें' : 'Indents'} emptyMessage={isHindi ? 'अभी तक कोई भुगतान डेटा नहीं' : 'No payment data yet'} />
         </ChartPanel>
 
         <ChartPanel
-          title="Beneficiary Verification"
-          subtitle="Registrations vs. pending approval"
-          footer={<Link to="/csd/beneficiaries" className="link font-semibold">View registry</Link>}
+          title={isHindi ? 'लाभार्थी सत्यापन' : 'Beneficiary Verification'}
+          subtitle={isHindi ? 'पंजीकरण बनाम लंबित अनुमोदन' : 'Registrations vs. pending approval'}
+          footer={<Link to="/csd/beneficiaries" className="link font-semibold">{isHindi ? 'रजिस्ट्री देखें' : 'View registry'}</Link>}
         >
-          <DonutChart data={charts.beneficiaryData} centerLabel="Beneficiaries" emptyMessage="No beneficiaries registered yet" />
+          <DonutChart data={charts.beneficiaryData} centerLabel={isHindi ? 'लाभार्थी' : 'Beneficiaries'} emptyMessage={isHindi ? 'अभी तक कोई लाभार्थी पंजीकृत नहीं' : 'No beneficiaries registered yet'} />
         </ChartPanel>
 
-        <ChartPanel title="Network Coverage" subtitle="Active partners & assets across the portal">
+        <ChartPanel title={isHindi ? 'नेटवर्क कवरेज' : 'Network Coverage'} subtitle={isHindi ? 'पोर्टल में सक्रिय भागीदार और परिसंपत्तियां' : 'Active partners & assets across the portal'}>
           <RankedBars data={charts.network} />
         </ChartPanel>
       </div>
 
       <div className="dash-grid cols-2">
         <ChartPanel
-          title="Top Regional Depots by Indent Value"
-          subtitle="Sanctioned value of indents allocated to each depot"
+          title={isHindi ? 'मांग मूल्य द्वारा शीर्ष क्षेत्रीय डिपो' : 'Top Regional Depots by Indent Value'}
+          subtitle={isHindi ? 'प्रत्येक डिपो को आवंटित मांगों का स्वीकृत मूल्य' : 'Sanctioned value of indents allocated to each depot'}
         >
           <ColumnChart
             labels={charts.depotRows.map((d) => d.label)}
-            series={[{ name: 'Indent value', values: charts.depotRows.map((d) => d.value), color: '#1a3f8f' }]}
+            series={[{ name: isHindi ? 'मांग मूल्य' : 'Indent value', values: charts.depotRows.map((d) => d.value), color: '#1a3f8f' }]}
             valueFormat={compactINR}
-            emptyMessage="No depot allocations yet"
+            emptyMessage={isHindi ? 'अभी तक कोई डिपो आवंटन नहीं' : 'No depot allocations yet'}
           />
         </ChartPanel>
 
-        <ChartPanel title="Most Indented Products" subtitle="Top items requested by beneficiaries">
+        <ChartPanel title={isHindi ? 'सर्वाधिक मांग वाले उत्पाद' : 'Most Indented Products'} subtitle={isHindi ? 'लाभार्थियों द्वारा अनुरोधित शीर्ष आइटम' : 'Top items requested by beneficiaries'}>
           <RankedBars
             data={charts.productRows.map((p, i) => ({
               label: p.label,
               value: p.value,
-              displayValue: `${p.value} ${p.value === 1 ? 'indent' : 'indents'}`,
+              displayValue: isHindi ? `${p.value} मांगें` : `${p.value} ${p.value === 1 ? 'indent' : 'indents'}`,
               color: CHART_COLORS[i % CHART_COLORS.length],
             }))}
-            emptyMessage="No product indents yet"
+            emptyMessage={isHindi ? 'अभी तक कोई उत्पाद मांग नहीं' : 'No product indents yet'}
           />
         </ChartPanel>
       </div>
@@ -345,17 +347,17 @@ export default function CsdDashboard() {
       {/* Escalated Helpdesk Cases */}
       <div className="mb-3">
         <Card
-          title="HQ Escalation Oversight Cases"
-          subtitle="Grievances escalated directly to Joint Director / CSD Head Office"
+          title={isHindi ? 'मुख्यालय उच्चीकरण निगरानी मामले' : 'HQ Escalation Oversight Cases'}
+          subtitle={isHindi ? 'सीधे संयुक्त निदेशक / सीएसडी मुख्यालय को अग्रेषित शिकायतें' : 'Grievances escalated directly to Joint Director / CSD Head Office'}
           actions={
             <Link to="/csd/support" className="link small font-semibold">
-              View All Support Cases
+              {isHindi ? 'सभी सहायता मामले देखें' : 'View All Support Cases'}
             </Link>
           }
         >
           <div className="escalated-tickets-list flex-col gap-2">
             {escalatedTickets.length === 0 ? (
-              <p className="muted small p-3">No unresolved high-priority escalations pending.</p>
+              <p className="muted small p-3">{isHindi ? 'कोई अनसुलझा उच्च-प्राथमिकता वाला उच्चीकृत मामला लंबित नहीं है।' : 'No unresolved high-priority escalations pending.'}</p>
             ) : (
               escalatedTickets.slice(0, 4).map((t) => (
                 <div key={t._id || t.id} className="panel p-3 border-left-danger bg-red-soft">
@@ -363,14 +365,14 @@ export default function CsdDashboard() {
                     <span className="font-semibold text-danger small block">
                       {t.ticketNo || t.id} · {t.category}
                     </span>
-                    <span className="badge-pill badge-danger badge-sm">Level {t.escalationLevel || 1} HQ</span>
+                    <span className="badge-pill badge-danger badge-sm">{isHindi ? `स्तर ${t.escalationLevel || 1} मुख्यालय` : `Level ${t.escalationLevel || 1} HQ`}</span>
                   </div>
                   <h4 className="font-semibold small mb-1">{t.subject}</h4>
-                  <p className="small muted mb-2">Complainant: <b>{t.userName || 'Beneficiary'}</b></p>
+                  <p className="small muted mb-2">{isHindi ? 'शिकायतकर्ता:' : 'Complainant:'} <b>{t.userName || (isHindi ? 'लाभार्थी' : 'Beneficiary')}</b></p>
                   <div className="between align-center">
-                    <span className="micro text-danger font-semibold">Status: {t.status}</span>
+                    <span className="micro text-danger font-semibold">{isHindi ? 'स्थिति:' : 'Status:'} {t.status}</span>
                     <Link to={`/csd/support/${t._id || t.id}`} className="btn sm out">
-                      Investigate Case
+                      {isHindi ? 'मामले की जांच करें' : 'Investigate Case'}
                     </Link>
                   </div>
                 </div>
@@ -382,11 +384,11 @@ export default function CsdDashboard() {
 
       {/* Demands Scrutiny Table */}
       <Card
-        title="National Demand Inflow"
-        subtitle="Live queue of applications submitted across regional commands"
+        title={isHindi ? 'राष्ट्रीय मांग आवक' : 'National Demand Inflow'}
+        subtitle={isHindi ? 'क्षेत्रीय कमांडों में सबमिट किए गए आवेदनों की लाइव कतार' : 'Live queue of applications submitted across regional commands'}
         actions={
           <Link to="/csd/demands" className="link small font-semibold">
-            All Demands & Approvals
+            {isHindi ? 'सभी मांगें व स्वीकृतियां' : 'All Demands & Approvals'}
           </Link>
         }
       >

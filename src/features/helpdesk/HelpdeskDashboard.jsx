@@ -11,8 +11,10 @@ import StatusBadge from '../../components/common/StatusBadge.jsx';
 import Button from '../../components/common/Button.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useGetTicketsQuery, useGetHelpdeskMisQuery } from '../../redux/api/ticketApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function HelpdeskDashboard() {
+  const { isHindi } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -50,24 +52,24 @@ export default function HelpdeskDashboard() {
 
   const ticketColumns = [
     {
-      header: 'Ticket ID',
+      header: isHindi ? 'टिकट आईडी' : 'Ticket ID',
       accessor: 'ticketNo',
       render: (r) => <span className="font-semibold text-brand">{r.ticketNo || r._id}</span>,
     },
     {
-      header: 'Complainant',
+      header: isHindi ? 'शिकायतकर्ता' : 'Complainant',
       accessor: 'requester',
       render: (r) => (
         <div>
-          <span className="font-semibold block">{r.requester?.name || r.userName || 'Beneficiary'}</span>
+          <span className="font-semibold block">{r.requester?.name || r.userName || (isHindi ? 'लाभार्थी' : 'Beneficiary')}</span>
           <span className="micro muted">{r.requester?.mobile || r.serviceNumber || ''}</span>
         </div>
       ),
     },
-    { header: 'Subject', accessor: 'subject' },
-    { header: 'Category', accessor: 'category' },
+    { header: isHindi ? 'विषय' : 'Subject', accessor: 'subject' },
+    { header: isHindi ? 'श्रेणी' : 'Category', accessor: 'category' },
     {
-      header: 'Severity',
+      header: isHindi ? 'गंभीरता' : 'Severity',
       accessor: 'severity',
       render: (r) => (
         <span className={`badge-pill ${r.severity === 'HIGH' || r.severity === 'CRITICAL' ? 'badge-danger' : 'badge-primary'} badge-sm`}>
@@ -76,16 +78,16 @@ export default function HelpdeskDashboard() {
       ),
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
     {
-      header: 'Action',
+      header: isHindi ? 'कार्रवाई' : 'Action',
       accessor: '_id',
       render: (r) => (
         <Link to={`/helpdesk/tickets/${r._id || r.id}`} className="btn sm out">
-          Respond
+          {isHindi ? 'उत्तर दें' : 'Respond'}
         </Link>
       ),
     },
@@ -94,8 +96,12 @@ export default function HelpdeskDashboard() {
   return (
     <div className="dashboard-page helpdesk-dashboard-page">
       <PageHeader
-        title="CSD AFD National Service Desk Operations"
-        subtitle={`Agent Console: ${user?.name || 'Helpdesk Nodal Officer'} · Multi-Tier SLA & Escalation Management`}
+        title={isHindi ? 'सीएसडी एएफडी राष्ट्रीय सेवा डेस्क संचालन' : 'CSD AFD National Service Desk Operations'}
+        subtitle={
+          isHindi
+            ? `एजेंट कंसोल: ${user?.name || 'हेल्पडेस्क नोडल अधिकारी'} · बहु-स्तरीय SLA और एस्केलेशन प्रबंधन`
+            : `Agent Console: ${user?.name || 'Helpdesk Nodal Officer'} · Multi-Tier SLA & Escalation Management`
+        }
         actions={
           <div className="row gap-1">
             <Button
@@ -105,10 +111,10 @@ export default function HelpdeskDashboard() {
               loading={isFetching}
               onClick={handleRefresh}
             >
-              Refresh
+              {isHindi ? 'रीफ्रेश' : 'Refresh'}
             </Button>
             <Link to="/helpdesk/tickets" className="btn btn-primary">
-              All Tickets Queue
+              {isHindi ? 'सभी टिकट कतार' : 'All Tickets Queue'}
             </Link>
           </div>
         }
@@ -118,33 +124,33 @@ export default function HelpdeskDashboard() {
 
       <div className="kpi-grid">
         <StatCard
-          title="Open Tickets"
+          title={isHindi ? 'खुले टिकट' : 'Open Tickets'}
           value={openTicketsCount}
-          subtext="Active in Queue"
+          subtext={isHindi ? 'कतार में सक्रिय' : 'Active in Queue'}
           icon={MessageSquare}
           variant="primary"
           onClick={() => navigate('/helpdesk/tickets')}
         />
         <StatCard
-          title="In Progress"
+          title={isHindi ? 'प्रगति पर' : 'In Progress'}
           value={inProgressCount}
-          subtext="Being investigated"
+          subtext={isHindi ? 'जांच के अधीन' : 'Being investigated'}
           icon={Clock}
           variant="warning"
           onClick={() => navigate('/helpdesk/tickets')}
         />
         <StatCard
-          title="Resolved Tickets"
+          title={isHindi ? 'सुलझाए गए टिकट' : 'Resolved Tickets'}
           value={misData?.resolvedTickets ?? resolvedCount}
-          subtext="Closed within SLA"
+          subtext={isHindi ? 'SLA के भीतर बंद' : 'Closed within SLA'}
           icon={CheckCircle2}
           variant="success"
           onClick={() => navigate('/helpdesk/tickets')}
         />
         <StatCard
-          title="SLA Compliance"
+          title={isHindi ? 'SLA अनुपालन' : 'SLA Compliance'}
           value={`${misData?.slaCompliancePct ?? 96}%`}
-          subtext="Turnaround on target"
+          subtext={isHindi ? 'लक्ष्य पर निस्तारण' : 'Turnaround on target'}
           icon={Award}
           variant="primary"
           onClick={() => navigate('/helpdesk/reports')}
@@ -152,11 +158,11 @@ export default function HelpdeskDashboard() {
       </div>
 
       <Card
-        title="Active Grievances & Service Inquiries"
-        subtitle="Live queue of registered inquiries awaiting staff action"
+        title={isHindi ? 'सक्रिय शिकायतें एवं सेवा पूछताछ' : 'Active Grievances & Service Inquiries'}
+        subtitle={isHindi ? 'स्टाफ कार्रवाई की प्रतीक्षा में पंजीकृत पूछताछ की लाइव कतार' : 'Live queue of registered inquiries awaiting staff action'}
         actions={
           <Link to="/helpdesk/tickets" className="link small font-semibold">
-            All Tickets
+            {isHindi ? 'सभी टिकट' : 'All Tickets'}
           </Link>
         }
       >

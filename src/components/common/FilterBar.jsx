@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-
-
+import { useTranslation } from '../../i18n/index.js';
 
 export function FilterBar({
   children,
@@ -9,10 +8,12 @@ export function FilterBar({
   className = '',
   searchValue,
   onSearchChange,
-  searchPlaceholder = 'Search records...',
+  searchPlaceholder,
   filters = [],
   debounceMs = 400
 }) {
+  const { isHindi } = useTranslation();
+  const resolvedPlaceholder = searchPlaceholder || (isHindi ? 'अभिलेख खोजें...' : 'Search records...');
   const [innerSearch, setInnerSearch] = useState(
     typeof searchValue === 'string' ? searchValue : searchValue?.target?.value || ''
   );
@@ -45,7 +46,7 @@ export function FilterBar({
             <input
               type="text"
               className="form-control"
-              placeholder={searchPlaceholder}
+              placeholder={resolvedPlaceholder}
               value={innerSearch}
               onChange={(e) => setInnerSearch(e.target.value)}
             />

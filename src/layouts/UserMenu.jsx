@@ -1,15 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { ROLE_LABELS,  normalizeRole } from '../permissions/roles.js';
-import { User, LogOut,  ChevronDown, } from 'lucide-react';
+import { ROLE_LABELS, normalizeRole } from '../permissions/roles.js';
+import { User, LogOut, ChevronDown } from 'lucide-react';
+import { useTranslation } from '../i18n/index.js';
 
 export default function UserMenu() {
   const [open, setOpen] = useState(false);
   const { user, role, logout } = useAuth();
+  const { t } = useTranslation();
   const menuRef = useRef(null);
   const navigate = useNavigate();
   const normRole = normalizeRole(role || user?.role);
+  const roleT = t(`common.roles.${normRole}`);
+  const roleLabel = roleT !== `common.roles.${normRole}` ? roleT : (ROLE_LABELS[normRole] || ROLE_LABELS[role] || role);
 
   useEffect(() => {
     const handleOutsideClick = (e) => {
@@ -69,7 +73,7 @@ export default function UserMenu() {
         </div>
         <div className="user-menu-info text-left hide-mobile">
           <span className="user-menu-name small font-semibold block">{user?.name}</span>
-          <span className="user-menu-role muted small block">{ROLE_LABELS[normRole] || ROLE_LABELS[role] || role}</span>
+          <span className="user-menu-role muted small block">{roleLabel}</span>
         </div>
         <ChevronDown size={14} className="text-muted hide-mobile" />
       </button>
@@ -81,13 +85,13 @@ export default function UserMenu() {
             <p className="small muted mb-0">{user?.email || user?.serviceNumber}</p>
             <div className="user-badges-flex">
               <span className="badge-pill badge-primary badge-sm">
-                {ROLE_LABELS[normRole] || ROLE_LABELS[role] || role}
+                {roleLabel}
               </span>
               {normRole === 'beneficiary' && (
                 <span
                   className={`badge-pill badge-sm ${(user?.status === 'Active' || user?.adminApproval === 'APPROVED' || user?.verificationStatus === 'APPROVED' || user?.verificationStatus === 'VERIFIED') ? 'badge-status-approved' : 'badge-status-pending'}`}
                 >
-                  {(user?.status === 'Active' || user?.adminApproval === 'APPROVED' || user?.verificationStatus === 'APPROVED' || user?.verificationStatus === 'VERIFIED') ? '✓ Approved' : '⏳ Approval Pending'}
+                  {(user?.status === 'Active' || user?.adminApproval === 'APPROVED' || user?.verificationStatus === 'APPROVED' || user?.verificationStatus === 'VERIFIED') ? t('common.header.approved') : t('common.header.approvalPending')}
                 </span>
               )}
             </div>
@@ -103,7 +107,7 @@ export default function UserMenu() {
               role="menuitem"
             >
               <LogOut size={15} />
-              <span>Secure Logout</span>
+              <span>{t('common.header.secureLogout')}</span>
             </button>
           </div>
         </div>

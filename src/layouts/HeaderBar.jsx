@@ -1,11 +1,14 @@
 import React from 'react';
-import { Menu, HelpCircle, ShieldCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Menu, ShieldCheck } from 'lucide-react';
 import NotificationCenter from './NotificationCenter.jsx';
 import UserMenu from './UserMenu.jsx';
 import FontSizeResizer from '../components/common/FontSizeResizer.jsx';
+import LanguageSwitcher from '../components/common/LanguageSwitcher.jsx';
+import { useTranslation } from '../i18n/index.js';
 
 export default function HeaderBar({ onToggleSidebar }) {
+  const { t } = useTranslation();
+
   return (
     <header className="app-header-bar">
       <div className="header-left">
@@ -13,7 +16,7 @@ export default function HeaderBar({ onToggleSidebar }) {
           type="button"
           className="header-menu-btn icon-btn show-mobile circle"
           onClick={onToggleSidebar}
-          aria-label="Toggle navigation menu"
+          aria-label={t('common.header.toggleMenu')}
         >
           <Menu size={20} />
         </button>
@@ -21,7 +24,7 @@ export default function HeaderBar({ onToggleSidebar }) {
         <div className="header-branding-badge">
           <ShieldCheck size={18} className="text-saffron flex-shrink-0" />
           <span className="small font-semibold">
-            Government of India · Ministry of Defence · CSD AFD
+            {t('common.brand.govTitle')}
           </span>
         </div>
       </div>
@@ -30,15 +33,8 @@ export default function HeaderBar({ onToggleSidebar }) {
         {/* Font size accessibility controller | A- A A+ | */}
         <FontSizeResizer />
 
-        {/* Helpdesk shortcut */}
-        {/* <Link
-          to="/helpdesk/knowledge-base"
-          className="header-icon-btn circle"
-          title="Helpdesk & Guidelines"
-          aria-label="Help and Knowledge Base"
-        >
-          <HelpCircle size={18} />
-        </Link> */}
+        {/* Language switcher EN | हिंदी */}
+        <LanguageSwitcher />
 
         {/* Notifications */}
         <NotificationCenter />

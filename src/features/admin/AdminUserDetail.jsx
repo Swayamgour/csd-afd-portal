@@ -10,8 +10,10 @@ import { ErrorState } from '../../components/common/States.jsx';
 import { MASTER_ROLES, ROLE_LABELS } from '../../permissions/roles.js';
 import { useGetUserByIdQuery, useGetUsersQuery, useUpdateUserStatusMutation, useApproveUserMutation, useRejectUserMutation } from '../../redux/api/adminApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export function AdminUserDetail() {
+  const { isHindi, locale } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -50,10 +52,14 @@ export function AdminUserDetail() {
     const nextStatus = currentStatus === 'Active' || currentStatus === 'ACTIVE' ? 'LOCKED' : 'ACTIVE';
     try {
       await updateUserStatus({ id: user.id || user._id, status: nextStatus }).unwrap();
-      showToast(`✓ Account status changed to ${nextStatus === 'ACTIVE' ? 'Active' : 'Suspended'}.`);
+      showToast(
+        isHindi
+          ? `✓ खाता स्थिति ${nextStatus === 'ACTIVE' ? 'सक्रिय' : 'निलंबित'} में बदली गई।`
+          : `✓ Account status changed to ${nextStatus === 'ACTIVE' ? 'Active' : 'Suspended'}.`
+      );
       refetch();
     } catch (err) {
-      alert(err?.data?.message || err.message || 'Failed to update status');
+      alert(err?.data?.message || err.message || (isHindi ? 'स्थिति अपडेट करने में विफल' : 'Failed to update status'));
     }
   };
 
@@ -61,10 +67,10 @@ export function AdminUserDetail() {
     if (!user) return;
     try {
       await approveUser({ id: user.id || user._id, remarks: 'Verified and approved by CS Director / Administrator' }).unwrap();
-      showToast(`✓ Beneficiary account "${user.name || user.username}" approved successfully!`);
+      showToast(isHindi ? `✓ लाभार्थी खाता "${user.name || user.username}" सफलतापूर्वक अनुमोदित!` : `✓ Beneficiary account "${user.name || user.username}" approved successfully!`);
       refetch();
     } catch (err) {
-      alert(err?.data?.message || err.message || 'Failed to approve user');
+      alert(err?.data?.message || err.message || (isHindi ? 'उपयोगकर्ता को अनुमोदित करने में विफल' : 'Failed to approve user'));
     }
   };
 
@@ -76,31 +82,31 @@ export function AdminUserDetail() {
       : rejectReason;
     try {
       await rejectUser({ id: user.id || user._id, remarks: finalRemarks }).unwrap();
-      showToast(`Application for "${user.name || user.username}" was REJECTED.`);
+      showToast(isHindi ? `"${user.name || user.username}" का आवेदन अस्वीकृत किया गया।` : `Application for "${user.name || user.username}" was REJECTED.`);
       setShowRejectForm(false);
       refetch();
     } catch (err) {
-      alert(err?.data?.message || err.message || 'Failed to reject user');
+      alert(err?.data?.message || err.message || (isHindi ? 'उपयोगकर्ता को अस्वीकृत करने में विफल' : 'Failed to reject user'));
     }
   };
 
   if (isLoading) {
-    return <Loader label="Loading official user file..." />;
+    return <Loader label={isHindi ? 'आधिकारिक उपयोगकर्ता फ़ाइल लोड हो रही है...' : 'Loading official user file...'} />;
   }
 
   if (!user && !isLoading) {
     return (
       <div className="page-container">
         <ErrorState
-          title="User Account Not Found"
-          message={`Unable to find user file with ID: ${id}`}
+          title={isHindi ? 'उपयोगकर्ता खाता नहीं मिला' : 'User Account Not Found'}
+          message={isHindi ? `आईडी ${id} के साथ उपयोगकर्ता फ़ाइल नहीं मिल सकी` : `Unable to find user file with ID: ${id}`}
           action={
             <Button
               variant="outline"
               icon={ArrowLeft}
               onClick={() => navigate(isDirector ? '/director/approvals' : '/admin/users')}
             >
-              Back to Users List
+              {isHindi ? 'उपयोगकर्ता सूची पर वापस जाएं' : 'Back to Users List'}
             </Button>
           }
         />
@@ -118,11 +124,11 @@ export function AdminUserDetail() {
   const isSuspended = user.status === 'Suspended' || user.status === 'LOCKED' || user.status === 'Denied';
 
   const tabs = [
-    { id: 'profile', label: 'Identity & Profile', icon: User },
-    { id: 'roles', label: 'Roles & RBAC', icon: ShieldCheck },
-    { id: 'demands', label: 'Demands & Feedback', icon: Star },
-    { id: 'history', label: `Status History (${user.statusHistory?.length || 0})`, icon: History },
-    { id: 'audit', label: 'Audit Trail', icon: Clock },
+    { id: 'profile', label: isHindi ? 'पहचान एवं प्रोफ़ाइल' : 'Identity & Profile', icon: User },
+    { id: 'roles', label: isHindi ? 'भूमिकाएं एवं RBAC' : 'Roles & RBAC', icon: ShieldCheck },
+    { id: 'demands', label: isHindi ? 'मांगें एवं प्रतिक्रिया' : 'Demands & Feedback', icon: Star },
+    { id: 'history', label: isHindi ? `स्थिति इतिहास (${user.statusHistory?.length || 0})` : `Status History (${user.statusHistory?.length || 0})`, icon: History },
+    { id: 'audit', label: isHindi ? 'ऑडिट ट्रेल' : 'Audit Trail', icon: Clock },
   ];
 
   const backUrl = isDirector ? '/director/approvals' : '/admin/users';
@@ -132,10 +138,10 @@ export function AdminUserDetail() {
     <div className="page-container">
       <PageHeader
         title={user.name || user.username}
-        subtitle={`System ID: ${user.id || user._id} · Primary Role: ${primaryRoleLabel}`}
+        subtitle={`${isHindi ? 'सिस्टम आईडी:' : 'System ID:'} ${user.id || user._id} · ${isHindi ? 'प्राथमिक भूमिका:' : 'Primary Role:'} ${primaryRoleLabel}`}
         breadcrumbs={[
-          { label: isDirector ? 'Director Approvals' : 'System Admin', href: backUrl },
-          { label: 'User Directory', href: backUrl },
+          { label: isDirector ? (isHindi ? 'निदेशक अनुमोदन' : 'Director Approvals') : (isHindi ? 'सिस्टम एडमिन' : 'System Admin'), href: backUrl },
+          { label: isHindi ? 'उपयोगकर्ता निर्देशिका' : 'User Directory', href: backUrl },
           { label: user.name || user.username },
         ]}
         actions={
@@ -145,13 +151,13 @@ export function AdminUserDetail() {
               icon={ArrowLeft}
               onClick={() => navigate(backUrl)}
             >
-              Back
+              {isHindi ? 'वापस' : 'Back'}
             </Button>
             <Button
               icon={Edit2}
               onClick={() => navigate(editUrl)}
             >
-              Edit Profile
+              {isHindi ? 'प्रोफ़ाइल संपादित करें' : 'Edit Profile'}
             </Button>
             <Button
               variant={isSuspended ? 'success' : 'danger'}
@@ -159,7 +165,7 @@ export function AdminUserDetail() {
               loading={isStatusLoading}
               onClick={handleToggleStatus}
             >
-              {isSuspended ? 'Unlock Account' : 'Lock Account'}
+              {isSuspended ? (isHindi ? 'खाता अनलॉक करें' : 'Unlock Account') : (isHindi ? 'खाता लॉक करें' : 'Lock Account')}
             </Button>
             {isPending && (
               <>
@@ -169,14 +175,14 @@ export function AdminUserDetail() {
                   loading={isApproveLoading}
                   onClick={handleApprove}
                 >
-                  Approve Registration
+                  {isHindi ? 'पंजीकरण अनुमोदित करें' : 'Approve Registration'}
                 </Button>
                 <Button
                   variant="danger"
                   icon={XCircle}
                   onClick={() => setShowRejectForm(!showRejectForm)}
                 >
-                  {showRejectForm ? 'Cancel Rejection' : 'Reject Application'}
+                  {showRejectForm ? (isHindi ? 'अस्वीकृति रद्द करें' : 'Cancel Rejection') : (isHindi ? 'आवेदन अस्वीकृत करें' : 'Reject Application')}
                 </Button>
               </>
             )}
@@ -197,44 +203,46 @@ export function AdminUserDetail() {
           <div className="card-header" style={{ background: '#fef2f2', borderBottomColor: '#fecaca' }}>
             <h3 className="card-title text-danger row align-center gap-1">
               <AlertTriangle size={18} />
-              Reject Beneficiary Application
+              {isHindi ? 'लाभार्थी आवेदन अस्वीकृत करें' : 'Reject Beneficiary Application'}
             </h3>
           </div>
           <form onSubmit={handleConfirmReject} className="card-body">
             <p className="muted small mb-1">
-              Select standard rejection rationale or provide custom remarks. Rejection notification will be dispatched to the applicant.
+              {isHindi
+                ? 'मानक अस्वीकृति कारण चुनें या कस्टम टिप्पणी दर्ज करें। आवेदक को अस्वीकृति सूचना भेजी जाएगी।'
+                : 'Select standard rejection rationale or provide custom remarks. Rejection notification will be dispatched to the applicant.'}
             </p>
             <div className="form-group">
-              <label className="form-label">Primary Rejection Reason</label>
+              <label className="form-label">{isHindi ? 'प्राथमिक अस्वीकृति कारण' : 'Primary Rejection Reason'}</label>
               <select
                 className="form-select"
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
               >
-                <option value="Service records mismatch with Armed Forces database">Service records mismatch with Armed Forces database</option>
-                <option value="Canteen Smart Card grocery ID invalid or expired">Canteen Smart Card grocery ID invalid or expired</option>
-                <option value="PAN / PPO credentials non-verifiable">PAN / PPO credentials non-verifiable</option>
-                <option value="Discharge book / service book document unreadable">Discharge book / service book document unreadable</option>
-                <option value="Eligibility quota exceeded according to pay level">Eligibility quota exceeded according to pay level</option>
-                <option value="Other administrative discrepancy">Other administrative discrepancy</option>
+                <option value="Service records mismatch with Armed Forces database">{isHindi ? 'सशस्त्र बल डेटाबेस से सेवा रिकॉर्ड मेल नहीं खाता' : 'Service records mismatch with Armed Forces database'}</option>
+                <option value="Canteen Smart Card grocery ID invalid or expired">{isHindi ? 'कैंटीन स्मार्ट कार्ड किराना आईडी अमान्य या समाप्त' : 'Canteen Smart Card grocery ID invalid or expired'}</option>
+                <option value="PAN / PPO credentials non-verifiable">{isHindi ? 'PAN / PPO क्रेडेंशियल असत्यापनीय' : 'PAN / PPO credentials non-verifiable'}</option>
+                <option value="Discharge book / service book document unreadable">{isHindi ? 'डिस्चार्ज बुक / सेवा पुस्तिका दस्तावेज़ अपठनीय' : 'Discharge book / service book document unreadable'}</option>
+                <option value="Eligibility quota exceeded according to pay level">{isHindi ? 'वेतन स्तर के अनुसार पात्रता कोटा समाप्त' : 'Eligibility quota exceeded according to pay level'}</option>
+                <option value="Other administrative discrepancy">{isHindi ? 'अन्य प्रशासनिक विसंगति' : 'Other administrative discrepancy'}</option>
               </select>
             </div>
             <div className="form-group">
-              <label className="form-label">Specific Administrative Remarks</label>
+              <label className="form-label">{isHindi ? 'विशिष्ट प्रशासनिक टिप्पणियाँ' : 'Specific Administrative Remarks'}</label>
               <textarea
                 className="form-textarea"
                 rows="3"
-                placeholder="Enter details visible to the applicant explaining why application was rejected..."
+                placeholder={isHindi ? 'आवेदक को अस्वीकृति का कारण समझाने वाला विवरण दर्ज करें...' : 'Enter details visible to the applicant explaining why application was rejected...'}
                 value={rejectCustomRemarks}
                 onChange={(e) => setRejectCustomRemarks(e.target.value)}
               />
             </div>
             <div className="form-actions">
               <Button type="button" variant="outline" onClick={() => setShowRejectForm(false)}>
-                Cancel
+                {isHindi ? 'रद्द करें' : 'Cancel'}
               </Button>
               <Button type="submit" variant="danger" loading={isRejectLoading}>
-                Confirm Rejection
+                {isHindi ? 'अस्वीकृति की पुष्टि करें' : 'Confirm Rejection'}
               </Button>
             </div>
           </form>
@@ -251,14 +259,14 @@ export function AdminUserDetail() {
             <div>
               <div className="font-bold text-md color-ink">{user.name || user.username}</div>
               <div className="muted fs-xs">
-                <code>{user.username}</code> · {user.email || 'No email registered'} · {user.mobile || user.phone || 'No phone registered'}
+                <code>{user.username}</code> · {user.email || (isHindi ? 'ईमेल पंजीकृत नहीं' : 'No email registered')} · {user.mobile || user.phone || (isHindi ? 'फ़ोन पंजीकृत नहीं' : 'No phone registered')}
               </div>
             </div>
           </div>
           <div className="row align-center gap-1 flex-wrap">
-            <span className="muted fs-xs">Account Status:</span>
+            <span className="muted fs-xs">{isHindi ? 'खाता स्थिति:' : 'Account Status:'}</span>
             <StatusBadge status={user.status || 'Active'} />
-            <span className="muted fs-xs ml-xs">Verification:</span>
+            <span className="muted fs-xs ml-xs">{isHindi ? 'सत्यापन:' : 'Verification:'}</span>
             <span className={`badge ${user.verificationStatus === 'APPROVED' || user.verificationStatus === 'VERIFIED' ? 'badge-success' : user.verificationStatus === 'REJECTED' ? 'badge-danger' : 'badge-warning'}`}>
               {user.verificationStatus || 'PENDING'}
             </span>
@@ -275,43 +283,43 @@ export function AdminUserDetail() {
           <div className="grid-2-col gap-1">
             <div className="card">
               <div className="card-header">
-                <h3 className="card-title">Identity & Account Credentials</h3>
+                <h3 className="card-title">{isHindi ? 'पहचान एवं खाता क्रेडेंशियल' : 'Identity & Account Credentials'}</h3>
               </div>
               <div className="card-body">
                 <div className="form-grid">
                   <div>
-                    <label className="form-label text-muted">Full Name</label>
+                    <label className="form-label text-muted">{isHindi ? 'पूरा नाम' : 'Full Name'}</label>
                     <div className="fw-semibold">{user.name || user.firstName || 'N/A'}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Username</label>
+                    <label className="form-label text-muted">{isHindi ? 'उपयोगकर्ता नाम' : 'Username'}</label>
                     <div className="font-mono">{user.username}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Primary Email</label>
+                    <label className="form-label text-muted">{isHindi ? 'प्राथमिक ईमेल' : 'Primary Email'}</label>
                     <div>{user.email || 'N/A'}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Mobile Number</label>
+                    <label className="form-label text-muted">{isHindi ? 'मोबाइल संख्या' : 'Mobile Number'}</label>
                     <div>{user.mobile || user.phone || 'N/A'}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Email Verified (OTP)</label>
+                    <label className="form-label text-muted">{isHindi ? 'ईमेल सत्यापित (OTP)' : 'Email Verified (OTP)'}</label>
                     <div>
                       {user.isEmailVerified ? (
-                        <span className="badge badge-success">✓ Verified</span>
+                        <span className="badge badge-success">{isHindi ? '✓ सत्यापित' : '✓ Verified'}</span>
                       ) : (
-                        <span className="badge badge-warning">Unverified</span>
+                        <span className="badge badge-warning">{isHindi ? 'असत्यापित' : 'Unverified'}</span>
                       )}
                     </div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Default Password Changed</label>
+                    <label className="form-label text-muted">{isHindi ? 'डिफ़ॉल्ट पासवर्ड बदला गया' : 'Default Password Changed'}</label>
                     <div>
                       {user.defaultPasswordChanged ? (
-                        <span className="badge badge-success">Yes</span>
+                        <span className="badge badge-success">{isHindi ? 'हाँ' : 'Yes'}</span>
                       ) : (
-                        <span className="badge badge-danger">Pending Reset</span>
+                        <span className="badge badge-danger">{isHindi ? 'रीसेट लंबित' : 'Pending Reset'}</span>
                       )}
                     </div>
                   </div>
@@ -322,28 +330,28 @@ export function AdminUserDetail() {
             {/* Military & Beneficiary Service Records */}
             <div className="card">
               <div className="card-header">
-                <h3 className="card-title">Armed Forces & Canteen Entitlement</h3>
+                <h3 className="card-title">{isHindi ? 'सशस्त्र बल एवं कैंटीन पात्रता' : 'Armed Forces & Canteen Entitlement'}</h3>
               </div>
               <div className="card-body">
                 <div className="form-grid">
                   <div>
-                    <label className="form-label text-muted">Service Number</label>
+                    <label className="form-label text-muted">{isHindi ? 'सेवा संख्या' : 'Service Number'}</label>
                     <div className="font-mono font-bold">{beneficiary.serviceNumber || user.serviceNumber || 'N/A'}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Rank / Designation</label>
+                    <label className="form-label text-muted">{isHindi ? 'रैंक / पदनाम' : 'Rank / Designation'}</label>
                     <div className="fw-semibold">{beneficiary.rank || user.rank || 'N/A'}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Branch / Service</label>
+                    <label className="form-label text-muted">{isHindi ? 'शाखा / सेवा' : 'Branch / Service'}</label>
                     <div>{beneficiary.organization || user.service || 'Indian Army'}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Unit / Regiment</label>
+                    <label className="form-label text-muted">{isHindi ? 'इकाई / रेजिमेंट' : 'Unit / Regiment'}</label>
                     <div>{beneficiary.unit || user.regiment || 'N/A'}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Category / Employment</label>
+                    <label className="form-label text-muted">{isHindi ? 'श्रेणी / सेवा स्थिति' : 'Category / Employment'}</label>
                     <div>
                       <span className="badge badge-info">
                         {beneficiary.category || beneficiary.employmentStatus || user.employmentStatus || 'SERVING'}
@@ -351,23 +359,23 @@ export function AdminUserDetail() {
                     </div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Pay Level / Grade</label>
+                    <label className="form-label text-muted">{isHindi ? 'वेतन स्तर / ग्रेड' : 'Pay Level / Grade'}</label>
                     <div className="font-mono">{beneficiary.payLevel || user.payLevel || 'N/A'}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Canteen Grocery Card ID</label>
+                    <label className="form-label text-muted">{isHindi ? 'कैंटीन किराना कार्ड आईडी' : 'Canteen Grocery Card ID'}</label>
                     <div className="font-mono">{beneficiary.cardId || user.cardId || 'N/A'}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">Card Chip Number</label>
+                    <label className="form-label text-muted">{isHindi ? 'कार्ड चिप संख्या' : 'Card Chip Number'}</label>
                     <div className="font-mono">{beneficiary.chipNumber || user.chipNumber || 'N/A'}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">PAN Number</label>
+                    <label className="form-label text-muted">{isHindi ? 'पैन संख्या' : 'PAN Number'}</label>
                     <div className="font-mono">{beneficiary.pan || user.pan || 'N/A'}</div>
                   </div>
                   <div>
-                    <label className="form-label text-muted">PPO Number (if retired)</label>
+                    <label className="form-label text-muted">{isHindi ? 'PPO संख्या (यदि सेवानिवृत्त)' : 'PPO Number (if retired)'}</label>
                     <div className="font-mono">{beneficiary.ppo || user.ppo || 'N/A'}</div>
                   </div>
                 </div>
@@ -380,11 +388,11 @@ export function AdminUserDetail() {
         {activeTab === 'roles' && (
           <div className="card">
             <div className="card-header">
-              <h3 className="card-title">Role-Based Access Control (RBAC) Governance</h3>
+              <h3 className="card-title">{isHindi ? 'भूमिका-आधारित एक्सेस नियंत्रण (RBAC) शासन' : 'Role-Based Access Control (RBAC) Governance'}</h3>
             </div>
             <div className="card-body">
               <div className="mb-2">
-                <label className="form-label text-muted">Primary Active Role</label>
+                <label className="form-label text-muted">{isHindi ? 'प्राथमिक सक्रिय भूमिका' : 'Primary Active Role'}</label>
                 <div>
                   <span className="badge badge-role-boxed" style={{ fontSize: '0.9rem', padding: '0.4rem 0.8rem' }}>
                     {primaryRoleLabel}
@@ -392,7 +400,7 @@ export function AdminUserDetail() {
                 </div>
               </div>
               <div className="mb-2">
-                <label className="form-label text-muted">Additional / Secondary Roles</label>
+                <label className="form-label text-muted">{isHindi ? 'अतिरिक्त / द्वितीयक भूमिकाएं' : 'Additional / Secondary Roles'}</label>
                 {user.otherRoles && user.otherRoles.length > 0 ? (
                   <div className="row gap-1 flex-wrap mt-xs">
                     {user.otherRoles.map((r) => (
@@ -402,7 +410,7 @@ export function AdminUserDetail() {
                     ))}
                   </div>
                 ) : (
-                  <p className="muted small">No secondary roles mapped to this account.</p>
+                  <p className="muted small">{isHindi ? 'इस खाते से कोई द्वितीयक भूमिका मैप नहीं है।' : 'No secondary roles mapped to this account.'}</p>
                 )}
               </div>
             </div>
@@ -413,25 +421,25 @@ export function AdminUserDetail() {
         {activeTab === 'demands' && (
           <div className="card">
             <div className="card-header">
-              <h3 className="card-title">Beneficiary Demand Quota & Feedback</h3>
+              <h3 className="card-title">{isHindi ? 'लाभार्थी मांग कोटा एवं प्रतिक्रिया' : 'Beneficiary Demand Quota & Feedback'}</h3>
             </div>
             <div className="card-body">
               <div className="form-grid">
                 <div>
-                  <label className="form-label text-muted">Last Four-Wheeler (Car) Demand Date</label>
-                  <div className="font-mono">{user.lastDemand4Wheeler || 'No previous 4-wheeler demand recorded'}</div>
+                  <label className="form-label text-muted">{isHindi ? 'अंतिम चार-पहिया (कार) मांग दिनांक' : 'Last Four-Wheeler (Car) Demand Date'}</label>
+                  <div className="font-mono">{user.lastDemand4Wheeler || (isHindi ? 'पिछली 4-पहिया मांग दर्ज नहीं' : 'No previous 4-wheeler demand recorded')}</div>
                 </div>
                 <div>
-                  <label className="form-label text-muted">Last Two-Wheeler Demand Date</label>
-                  <div className="font-mono">{user.lastDemand2Wheeler || 'No previous 2-wheeler demand recorded'}</div>
+                  <label className="form-label text-muted">{isHindi ? 'अंतिम दो-पहिया मांग दिनांक' : 'Last Two-Wheeler Demand Date'}</label>
+                  <div className="font-mono">{user.lastDemand2Wheeler || (isHindi ? 'पिछली 2-पहिया मांग दर्ज नहीं' : 'No previous 2-wheeler demand recorded')}</div>
                 </div>
                 <div>
-                  <label className="form-label text-muted">Website Experience Rating</label>
+                  <label className="form-label text-muted">{isHindi ? 'वेबसाइट अनुभव रेटिंग' : 'Website Experience Rating'}</label>
                   <div>{'★'.repeat(user.websiteRating || 5)}{'☆'.repeat(5 - (user.websiteRating || 5))} ({user.websiteRating || 5}/5)</div>
                 </div>
                 <div>
-                  <label className="form-label text-muted">User Feedback / Comments</label>
-                  <div>{user.feedbackComment || 'No feedback submitted.'}</div>
+                  <label className="form-label text-muted">{isHindi ? 'उपयोगकर्ता प्रतिक्रिया / टिप्पणियाँ' : 'User Feedback / Comments'}</label>
+                  <div>{user.feedbackComment || (isHindi ? 'कोई प्रतिक्रिया सबमिट नहीं की गई।' : 'No feedback submitted.')}</div>
                 </div>
               </div>
             </div>
@@ -442,7 +450,7 @@ export function AdminUserDetail() {
         {activeTab === 'history' && (
           <div className="card">
             <div className="card-header">
-              <h3 className="card-title">Security & Account State Transition Audit</h3>
+              <h3 className="card-title">{isHindi ? 'सुरक्षा एवं खाता स्थिति संक्रमण ऑडिट' : 'Security & Account State Transition Audit'}</h3>
             </div>
             <div className="card-body">
               {user.statusHistory && user.statusHistory.length > 0 ? (
@@ -450,19 +458,19 @@ export function AdminUserDetail() {
                   <table className="data-table">
                     <thead>
                       <tr>
-                        <th>Status</th>
-                        <th>Transition Date</th>
-                        <th>Changed By</th>
-                        <th>Remarks / Audit Reason</th>
+                        <th>{isHindi ? 'स्थिति' : 'Status'}</th>
+                        <th>{isHindi ? 'संक्रमण दिनांक' : 'Transition Date'}</th>
+                        <th>{isHindi ? 'द्वारा परिवर्तित' : 'Changed By'}</th>
+                        <th>{isHindi ? 'टिप्पणी / ऑडिट कारण' : 'Remarks / Audit Reason'}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {user.statusHistory.map((h, i) => (
                         <tr key={i}>
                           <td><StatusBadge status={h.status} /></td>
-                          <td className="font-mono fs-xs">{h.date ? new Date(h.date).toLocaleString() : 'N/A'}</td>
-                          <td>{h.changedBy || 'System Administrator'}</td>
-                          <td className="muted">{h.remarks || 'Standard account maintenance'}</td>
+                          <td className="font-mono fs-xs">{h.date ? new Date(h.date).toLocaleString(locale) : 'N/A'}</td>
+                          <td>{h.changedBy || (isHindi ? 'सिस्टम प्रशासक' : 'System Administrator')}</td>
+                          <td className="muted">{h.remarks || (isHindi ? 'मानक खाता रखरखाव' : 'Standard account maintenance')}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -470,7 +478,7 @@ export function AdminUserDetail() {
                 </div>
               ) : (
                 <div className="empty-state">
-                  <p className="empty-state-desc">No recorded status transition history for this account.</p>
+                  <p className="empty-state-desc">{isHindi ? 'इस खाते के लिए कोई स्थिति संक्रमण इतिहास दर्ज नहीं है।' : 'No recorded status transition history for this account.'}</p>
                 </div>
               )}
             </div>
@@ -481,25 +489,25 @@ export function AdminUserDetail() {
         {activeTab === 'audit' && (
           <div className="card">
             <div className="card-header">
-              <h3 className="card-title">System Audit Log & Telemetry</h3>
+              <h3 className="card-title">{isHindi ? 'सिस्टम ऑडिट लॉग एवं टेलीमेट्री' : 'System Audit Log & Telemetry'}</h3>
             </div>
             <div className="card-body">
               <div className="form-grid">
                 <div>
-                  <label className="form-label text-muted">Account Registered On</label>
-                  <div className="font-mono">{user.createdAt ? new Date(user.createdAt).toLocaleString() : 'N/A'}</div>
+                  <label className="form-label text-muted">{isHindi ? 'खाता पंजीकरण दिनांक' : 'Account Registered On'}</label>
+                  <div className="font-mono">{user.createdAt ? new Date(user.createdAt).toLocaleString(locale) : 'N/A'}</div>
                 </div>
                 <div>
-                  <label className="form-label text-muted">Last Profile Update</label>
-                  <div className="font-mono">{user.updatedAt ? new Date(user.updatedAt).toLocaleString() : 'N/A'}</div>
+                  <label className="form-label text-muted">{isHindi ? 'अंतिम प्रोफ़ाइल अपडेट' : 'Last Profile Update'}</label>
+                  <div className="font-mono">{user.updatedAt ? new Date(user.updatedAt).toLocaleString(locale) : 'N/A'}</div>
                 </div>
                 <div>
-                  <label className="form-label text-muted">Total Profile Edits</label>
-                  <div className="font-bold">{user.userEditedCount || 0} times</div>
+                  <label className="form-label text-muted">{isHindi ? 'कुल प्रोफ़ाइल संपादन' : 'Total Profile Edits'}</label>
+                  <div className="font-bold">{isHindi ? `${user.userEditedCount || 0} बार` : `${user.userEditedCount || 0} times`}</div>
                 </div>
                 <div>
-                  <label className="form-label text-muted">Total Status Transitions</label>
-                  <div className="font-bold">{user.statusChangeCount || 0} times</div>
+                  <label className="form-label text-muted">{isHindi ? 'कुल स्थिति परिवर्तन' : 'Total Status Transitions'}</label>
+                  <div className="font-bold">{isHindi ? `${user.statusChangeCount || 0} बार` : `${user.statusChangeCount || 0} times`}</div>
                 </div>
               </div>
             </div>

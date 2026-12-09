@@ -9,6 +9,7 @@ import StatusBadge from '../../components/common/StatusBadge.jsx';
 import Button from '../../components/common/Button.jsx';
 import { formatCurrency } from '../../utils/formatters.js';
 import { useGetOemPricingQuery, useGetOemProductsQuery } from '../../redux/api/oemApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 const INDIAN_STATES = [
   'ANDAMAN AND NICOBAR ISLANDS', 'ANDHRA PRADESH', 'ARUNACHAL PRADESH', 'ASSAM',
@@ -21,6 +22,7 @@ const INDIAN_STATES = [
 ];
 
 export default function OemPricing() {
+  const { isHindi, locale } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -72,62 +74,62 @@ export default function OemPricing() {
 
   const columns = [
     {
-      header: 'Vehicle Model',
+      header: isHindi ? 'वाहन मॉडल' : 'Vehicle Model',
       accessor: 'productId',
       render: (r) => (
         <div>
-          <div className="font-semibold text-slate-800">{r.productId?.name || 'Empaneled Model'}</div>
+          <div className="font-semibold text-slate-800">{r.productId?.name || (isHindi ? 'सूचीबद्ध मॉडल' : 'Empaneled Model')}</div>
           <div className="muted small font-mono">SKU: {r.productId?.sku}</div>
         </div>
       ),
     },
     {
-      header: 'State / Territory',
+      header: isHindi ? 'राज्य / क्षेत्र' : 'State / Territory',
       accessor: 'state',
       render: (r) => (
         <span className="font-semibold text-brand text-xs uppercase">{r.state}</span>
       ),
     },
     {
-      header: 'Base Rate (Ex-Factory)',
+      header: isHindi ? 'मूल दर (एक्स-फ़ैक्टरी)' : 'Base Rate (Ex-Factory)',
       accessor: 'basePrice',
       render: (r) => (
         <span className="font-mono text-slate-700">{formatCurrency(r.basePrice || 0)}</span>
       ),
     },
     {
-      header: 'Final CSD Price',
+      header: isHindi ? 'अंतिम सीएसडी मूल्य' : 'Final CSD Price',
       accessor: 'salePrice',
       render: (r) => (
         <span className="font-mono font-bold text-slate-900">{formatCurrency(r.salePrice || 0)}</span>
       ),
     },
     {
-      header: 'Tax Rate',
+      header: isHindi ? 'कर दर' : 'Tax Rate',
       accessor: 'taxPercent',
       render: (r) => <span className="small">{r.taxPercent}% GST</span>,
     },
     {
-      header: 'Effective Period',
+      header: isHindi ? 'प्रभावी अवधि' : 'Effective Period',
       accessor: 'effectiveFrom',
       render: (r) => (
         <div className="small muted">
-          <span>{r.effectiveFrom ? new Date(r.effectiveFrom).toLocaleDateString() : 'Immediate'}</span>
-          {r.effectiveTo && <span> &rarr; {new Date(r.effectiveTo).toLocaleDateString()}</span>}
+          <span>{r.effectiveFrom ? new Date(r.effectiveFrom).toLocaleDateString(locale) : (isHindi ? 'तत्काल' : 'Immediate')}</span>
+          {r.effectiveTo && <span> &rarr; {new Date(r.effectiveTo).toLocaleDateString(locale)}</span>}
         </div>
       ),
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       render: (r) => (
         <Button size="sm" variant="outline" icon={Edit3} onClick={() => handleOpenEdit(r)}>
-          Edit
+          {isHindi ? 'संपादित करें' : 'Edit'}
         </Button>
       ),
     },
@@ -136,11 +138,11 @@ export default function OemPricing() {
   return (
     <div className="oem-pricing-page space-y-6">
       <PageHeader
-        title="State-wise Prices"
-        subtitle="Manage state ceiling rates, local road tax offsets, and published rate contracts"
+        title={isHindi ? 'राज्यवार मूल्य' : 'State-wise Prices'}
+        subtitle={isHindi ? 'राज्य अधिकतम दरें, स्थानीय रोड टैक्स समायोजन और प्रकाशित दर अनुबंध प्रबंधित करें' : 'Manage state ceiling rates, local road tax offsets, and published rate contracts'}
         breadcrumbs={[
-          { label: 'OEM Portal', href: '/oem/dashboard' },
-          { label: 'State Pricing' },
+          { label: isHindi ? 'OEM पोर्टल' : 'OEM Portal', href: '/oem/dashboard' },
+          { label: isHindi ? 'राज्य मूल्य निर्धारण' : 'State Pricing' },
         ]}
         actions={
           <div className="flex items-center gap-2">
@@ -151,7 +153,7 @@ export default function OemPricing() {
               loading={isFetching}
               onClick={() => refetch()}
             >
-              Sync
+              {isHindi ? 'सिंक करें' : 'Sync'}
             </Button>
             <Button
               variant="primary"
@@ -159,7 +161,7 @@ export default function OemPricing() {
               icon={PlusCircle}
               onClick={handleOpenCreate}
             >
-              Set State Prices
+              {isHindi ? 'राज्य मूल्य निर्धारित करें' : 'Set State Prices'}
             </Button>
           </div>
         }
@@ -192,7 +194,7 @@ export default function OemPricing() {
                 setPage(1);
               }}
             >
-              <option value="">All States</option>
+              <option value="">{isHindi ? 'सभी राज्य' : 'All States'}</option>
               {INDIAN_STATES.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -208,7 +210,7 @@ export default function OemPricing() {
                 setPage(1);
               }}
             >
-              <option value="">All Vehicle Models</option>
+              <option value="">{isHindi ? 'सभी वाहन मॉडल' : 'All Vehicle Models'}</option>
               {products.map((p) => (
                 <option key={p._id} value={p._id}>
                   {p.name}
@@ -224,10 +226,10 @@ export default function OemPricing() {
                 setPage(1);
               }}
             >
-              <option value="">All Statuses</option>
-              <option value="PUBLISHED">Published</option>
-              <option value="DRAFT">Draft</option>
-              <option value="INACTIVE">Inactive</option>
+              <option value="">{isHindi ? 'सभी स्थितियां' : 'All Statuses'}</option>
+              <option value="PUBLISHED">{isHindi ? 'प्रकाशित' : 'Published'}</option>
+              <option value="DRAFT">{isHindi ? 'प्रारूप' : 'Draft'}</option>
+              <option value="INACTIVE">{isHindi ? 'निष्क्रिय' : 'Inactive'}</option>
             </select>
           </div>
         </div>
@@ -250,8 +252,8 @@ export default function OemPricing() {
               setPage(1);
             },
           }}
-          emptyTitle="No state pricing schedules found"
-          emptyText="No state pricing tiers found matching your filter."
+          emptyTitle={isHindi ? 'कोई राज्य मूल्य अनुसूची नहीं मिली' : 'No state pricing schedules found'}
+          emptyText={isHindi ? 'आपके फ़िल्टर से मेल खाने वाला कोई राज्य मूल्य स्तर नहीं मिला।' : 'No state pricing tiers found matching your filter.'}
         />
       </Card>
     </div>

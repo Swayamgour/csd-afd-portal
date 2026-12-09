@@ -2,6 +2,8 @@
 // Lifecycle: CREATED (pending depot approval) -> APPROVED (payment enabled) -> [PAYMENT_PENDING] -> PROCESSING (payment done, depot verifies)
 //            -> SUPPLY_ORDER_ISSUED (URC) -> COMPLETED (Delivery completed)
 
+import { getLocaleCode, tStatic } from '../i18n/index.js';
+
 export const STATUS_LABELS = {
   CREATED: 'Pending depot approval',
   PAYMENT_PENDING: 'Payment pending',
@@ -17,8 +19,12 @@ export const STATUS_LABELS = {
 
 export const upper = (s) => String(s || '').toUpperCase().replace(/[\s-]+/g, '_');
 
-export const getStatusLabel = (demand) =>
-  demand?.statusLabel || STATUS_LABELS[upper(demand?.status)] || String(demand?.status || '').replace(/_/g, ' ');
+export const getStatusLabel = (demand) => {
+  const key = upper(demand?.status);
+  const translated = tStatic(`common.statuses.${key}`);
+  if (translated !== `common.statuses.${key}`) return translated;
+  return demand?.statusLabel || STATUS_LABELS[key] || String(demand?.status || '').replace(/_/g, ' ');
+};
 
 export const demandId = (d) => d?._id || d?.id;
 
@@ -56,13 +62,13 @@ export const PAYMENT_MODES = {
   ONLINE_PAYMENT: 'Online Payment (SBIePay / NDML)',
 };
 
-export const fmtINR = (n) => `₹ ${Number(n || 0).toLocaleString('en-IN')}`;
+export const fmtINR = (n) => `₹ ${Number(n || 0).toLocaleString(getLocaleCode())}`;
 
 export function paymentMethodLabel(m) {
   const k = upper(m);
-  if (k === 'DIRECT_BANK_TRANSFER' || k === 'DIRECT_TRANSFER') return 'Direct bank transfer (NEFT/RTGS)';
-  if (['ONLINE_PAYMENT', 'GATEWAY', 'RAZORPAY_ONLINE', 'SBIEPAY', 'NDML'].includes(k)) return 'Online payment';
-  return 'Not selected yet'; // legacy values such as "Pending Depot Approval"
+  if (k === 'DIRECT_BANK_TRANSFER' || k === 'DIRECT_TRANSFER') return tStatic('common.gateways.DIRECT_BANK_TRANSFER');
+  if (['ONLINE_PAYMENT', 'GATEWAY', 'RAZORPAY_ONLINE', 'SBIEPAY', 'NDML'].includes(k)) return tStatic('common.gateways.ONLINE_PAYMENT');
+  return tStatic('common.gateways.NOT_SELECTED'); // legacy values such as "Pending Depot Approval"
 }
 
 export const PAYMENT_STATUS_LABELS = {
@@ -74,7 +80,12 @@ export const PAYMENT_STATUS_LABELS = {
   REFUND_PENDING: 'Refund in progress',
   REFUNDED: 'Refunded',
 };
-export const paymentStatusLabel = (s) => PAYMENT_STATUS_LABELS[upper(s)] || PAYMENT_STATUS_LABELS.UNPAID;
+export const paymentStatusLabel = (s) => {
+  const key = upper(s || 'UNPAID');
+  const translated = tStatic(`common.statuses.${key}`);
+  if (translated !== `common.statuses.${key}`) return translated;
+  return PAYMENT_STATUS_LABELS[key] || PAYMENT_STATUS_LABELS.UNPAID;
+};
 
 // ---- Rejection / resubmission (depot rejects with a remark -> beneficiary edits and resubmits) ----
 // Reason typed by the depot official in the Reject dialog (field name differs between API versions).

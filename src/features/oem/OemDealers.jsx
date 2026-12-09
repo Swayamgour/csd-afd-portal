@@ -10,8 +10,10 @@ import Button from '../../components/common/Button.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useGetOemDealersQuery } from '../../redux/api/oemApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function OemDealers() {
+  const { isHindi } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 400);
   const [stateFilter, setStateFilter] = useState('');
@@ -39,7 +41,7 @@ export default function OemDealers() {
 
   const columns = [
     {
-      header: 'Dealership Name',
+      header: isHindi ? 'डीलरशिप नाम' : 'Dealership Name',
       accessor: 'name',
       render: (r) => (
         <div>
@@ -49,7 +51,7 @@ export default function OemDealers() {
       ),
     },
     {
-      header: 'Location / State',
+      header: isHindi ? 'स्थान / राज्य' : 'Location / State',
       accessor: 'city',
       render: (r) => (
         <div>
@@ -59,7 +61,7 @@ export default function OemDealers() {
       ),
     },
     {
-      header: 'Contact Details',
+      header: isHindi ? 'संपर्क विवरण' : 'Contact Details',
       accessor: 'contact',
       render: (r) => (
         <div className="small">
@@ -77,16 +79,16 @@ export default function OemDealers() {
       ),
     },
     {
-      header: 'CSD Status',
+      header: isHindi ? 'सीएसडी स्थिति' : 'CSD Status',
       accessor: 'active',
       render: (r) => (
         <Badge variant={r.active ? 'success' : 'neutral'}>
-          {r.active ? 'Active Dealer' : 'Inactive'}
+          {r.active ? (isHindi ? 'सक्रिय डीलर' : 'Active Dealer') : (isHindi ? 'निष्क्रिय' : 'Inactive')}
         </Badge>
       ),
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       render: (r) => (
         <Button
@@ -95,7 +97,7 @@ export default function OemDealers() {
           icon={Store}
           onClick={() => navigate(`/oem/dealers/${r._id}`)}
         >
-          View Showroom
+          {isHindi ? 'शोरूम देखें' : 'View Showroom'}
         </Button>
       ),
     },
@@ -104,11 +106,11 @@ export default function OemDealers() {
   return (
     <div className="oem-dealers-page space-y-6">
       <PageHeader
-        title="Authorized Dealership Network"
-        subtitle="Manage OEM authorized dealer showrooms, depot appointments, and product allotments"
+        title={isHindi ? 'अधिकृत डीलरशिप नेटवर्क' : 'Authorized Dealership Network'}
+        subtitle={isHindi ? 'OEM अधिकृत डीलर शोरूम, डिपो नियुक्तियां और उत्पाद आवंटन प्रबंधित करें' : 'Manage OEM authorized dealer showrooms, depot appointments, and product allotments'}
         breadcrumbs={[
-          { label: 'OEM Portal', href: '/oem/dashboard' },
-          { label: 'Dealerships' },
+          { label: isHindi ? 'OEM पोर्टल' : 'OEM Portal', href: '/oem/dashboard' },
+          { label: isHindi ? 'डीलरशिप' : 'Dealerships' },
         ]}
         actions={
           <Button
@@ -118,7 +120,7 @@ export default function OemDealers() {
             loading={isFetching}
             onClick={() => refetch()}
           >
-            Sync Network
+            {isHindi ? 'नेटवर्क सिंक करें' : 'Sync Network'}
           </Button>
         }
       />
@@ -131,7 +133,7 @@ export default function OemDealers() {
               <input
                 type="text"
                 className="form-control pl-9"
-                placeholder="Search by dealership name, code, or city..."
+                placeholder={isHindi ? 'डीलरशिप नाम, कोड या शहर से खोजें...' : 'Search by dealership name, code, or city...'}
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
@@ -143,7 +145,7 @@ export default function OemDealers() {
               <input
                 type="text"
                 className="form-control"
-                placeholder="Filter by state..."
+                placeholder={isHindi ? 'राज्य के अनुसार फ़िल्टर करें...' : 'Filter by state...'}
                 value={stateFilter}
                 onChange={(e) => {
                   setStateFilter(e.target.value);
@@ -172,8 +174,8 @@ export default function OemDealers() {
               setPage(1);
             },
           }}
-          emptyTitle="No dealerships found"
-          emptyText="No dealerships matching your query exist in your authorized OEM network."
+          emptyTitle={isHindi ? 'कोई डीलरशिप नहीं मिली' : 'No dealerships found'}
+          emptyText={isHindi ? 'आपके अधिकृत OEM नेटवर्क में आपकी खोज से मेल खाने वाली कोई डीलरशिप नहीं है।' : 'No dealerships matching your query exist in your authorized OEM network.'}
         />
       </Card>
     </div>

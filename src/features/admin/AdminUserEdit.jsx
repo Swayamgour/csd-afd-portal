@@ -9,8 +9,10 @@ import { Button } from '../../components/common/Button.jsx';
 import { MASTER_ROLES } from '../../permissions/roles.js';
 import { useGetUserByIdQuery, useGetUsersQuery, useUpdateUserMutation } from '../../redux/api/adminApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export function AdminUserEdit() {
+  const { isHindi } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -85,11 +87,11 @@ export function AdminUserEdit() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = {};
-    if (!formData.name.trim()) newErrors.name = 'Full name is required';
+    if (!formData.name.trim()) newErrors.name = isHindi ? 'पूरा नाम आवश्यक है' : 'Full name is required';
     if (!formData.email.trim()) {
-      newErrors.email = 'Email address is required';
+      newErrors.email = isHindi ? 'ईमेल पता आवश्यक है' : 'Email address is required';
     } else if (!/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,10})+$/.test(formData.email.trim())) {
-      newErrors.email = 'Enter a valid email address';
+      newErrors.email = isHindi ? 'एक मान्य ईमेल पता दर्ज करें' : 'Enter a valid email address';
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -130,25 +132,25 @@ export function AdminUserEdit() {
       const backUrl = isDirector ? `/director/users/${id}` : `/admin/users/${id}`;
       navigate(backUrl);
     } catch (err) {
-      alert(err?.data?.message || err.message || 'Failed to update user profile');
+      alert(err?.data?.message || err.message || (isHindi ? 'उपयोगकर्ता प्रोफ़ाइल अपडेट करने में विफल' : 'Failed to update user profile'));
     }
   };
 
   const backUrl = isDirector ? `/director/users/${id}` : `/admin/users/${id}`;
 
   if (isLoading) {
-    return <Loader label="Loading user profile..." />;
+    return <Loader label={isHindi ? 'उपयोगकर्ता प्रोफ़ाइल लोड हो रही है...' : 'Loading user profile...'} />;
   }
 
   return (
     <div className="page-container">
       <PageHeader
-        title={`Edit User: ${formData.name || user?.username || 'User Account'}`}
-        subtitle="Update identity records, service credentials, canteen card mapping, and role permissions"
+        title={`${isHindi ? 'उपयोगकर्ता संपादित करें:' : 'Edit User:'} ${formData.name || user?.username || (isHindi ? 'उपयोगकर्ता खाता' : 'User Account')}`}
+        subtitle={isHindi ? 'पहचान रिकॉर्ड, सेवा क्रेडेंशियल, कैंटीन कार्ड मैपिंग और भूमिका अनुमतियाँ अपडेट करें' : 'Update identity records, service credentials, canteen card mapping, and role permissions'}
         breadcrumbs={[
-          { label: isDirector ? 'Director Approvals' : 'System Admin', href: isDirector ? '/director/approvals' : '/admin/users' },
-          { label: user?.name || user?.username || 'User Details', href: backUrl },
-          { label: 'Edit' },
+          { label: isDirector ? (isHindi ? 'निदेशक अनुमोदन' : 'Director Approvals') : (isHindi ? 'सिस्टम एडमिन' : 'System Admin'), href: isDirector ? '/director/approvals' : '/admin/users' },
+          { label: user?.name || user?.username || (isHindi ? 'उपयोगकर्ता विवरण' : 'User Details'), href: backUrl },
+          { label: isHindi ? 'संपादित करें' : 'Edit' },
         ]}
         actions={
           <div className="flex-gap-sm">
@@ -157,14 +159,14 @@ export function AdminUserEdit() {
               icon={ArrowLeft}
               onClick={() => navigate(backUrl)}
             >
-              Cancel
+              {isHindi ? 'रद्द करें' : 'Cancel'}
             </Button>
             <Button
               icon={Save}
               loading={isSaving}
               onClick={handleSubmit}
             >
-              Save Profile Changes
+              {isHindi ? 'प्रोफ़ाइल बदलाव सहेजें' : 'Save Profile Changes'}
             </Button>
           </div>
         }
@@ -173,12 +175,12 @@ export function AdminUserEdit() {
       <form onSubmit={handleSubmit}>
         <div className="card mb-2">
           <div className="card-header">
-            <h3 className="card-title">1. Basic Identity & Contact Information</h3>
+            <h3 className="card-title">{isHindi ? '1. बुनियादी पहचान एवं संपर्क जानकारी' : '1. Basic Identity & Contact Information'}</h3>
           </div>
           <div className="card-body">
             <div className="form-grid">
               <div className="form-group">
-                <label className="form-label">Full Name *</label>
+                <label className="form-label">{isHindi ? 'पूरा नाम *' : 'Full Name *'}</label>
                 <input
                   type="text"
                   required
@@ -190,7 +192,7 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">System Username (Read-Only)</label>
+                <label className="form-label">{isHindi ? 'सिस्टम उपयोगकर्ता नाम (केवल पठनीय)' : 'System Username (Read-Only)'}</label>
                 <input
                   type="text"
                   disabled
@@ -200,7 +202,7 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Email Address *</label>
+                <label className="form-label">{isHindi ? 'ईमेल पता *' : 'Email Address *'}</label>
                 <input
                   type="email"
                   required
@@ -212,7 +214,7 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Mobile Number</label>
+                <label className="form-label">{isHindi ? 'मोबाइल संख्या' : 'Mobile Number'}</label>
                 <input
                   type="tel"
                   className="form-control font-mono"
@@ -223,7 +225,7 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Primary Portal Role</label>
+                <label className="form-label">{isHindi ? 'प्राथमिक पोर्टल भूमिका' : 'Primary Portal Role'}</label>
                 <select
                   className="form-select"
                   value={formData.role}
@@ -243,12 +245,12 @@ export function AdminUserEdit() {
         {/* Military Service & Canteen Card Record */}
         <div className="card mb-2">
           <div className="card-header">
-            <h3 className="card-title">2. Armed Forces & CSD Smart Card Records</h3>
+            <h3 className="card-title">{isHindi ? '2. सशस्त्र बल एवं सीएसडी स्मार्ट कार्ड रिकॉर्ड' : '2. Armed Forces & CSD Smart Card Records'}</h3>
           </div>
           <div className="card-body">
             <div className="form-grid">
               <div className="form-group">
-                <label className="form-label">Service Number</label>
+                <label className="form-label">{isHindi ? 'सेवा संख्या' : 'Service Number'}</label>
                 <input
                   type="text"
                   className="form-control font-mono"
@@ -259,7 +261,7 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Rank / Designation</label>
+                <label className="form-label">{isHindi ? 'रैंक / पदनाम' : 'Rank / Designation'}</label>
                 <input
                   type="text"
                   className="form-control"
@@ -270,7 +272,7 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Organization / Branch</label>
+                <label className="form-label">{isHindi ? 'संगठन / शाखा' : 'Organization / Branch'}</label>
                 <select
                   className="form-select"
                   value={formData.organization}
@@ -287,7 +289,7 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Unit / Regiment</label>
+                <label className="form-label">{isHindi ? 'इकाई / रेजिमेंट' : 'Unit / Regiment'}</label>
                 <input
                   type="text"
                   className="form-control"
@@ -298,20 +300,20 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Employment Status</label>
+                <label className="form-label">{isHindi ? 'सेवा स्थिति' : 'Employment Status'}</label>
                 <select
                   className="form-select"
                   value={formData.employmentStatus}
                   onChange={(e) => setFormData({ ...formData, employmentStatus: e.target.value })}
                 >
-                  <option value="SERVING">SERVING</option>
-                  <option value="RETIRED">RETIRED (ESM)</option>
-                  <option value="FAMILY_PENSIONER">FAMILY PENSIONER / WIDOW</option>
+                  <option value="SERVING">{isHindi ? 'सेवारत (SERVING)' : 'SERVING'}</option>
+                  <option value="RETIRED">{isHindi ? 'सेवानिवृत्त (ESM)' : 'RETIRED (ESM)'}</option>
+                  <option value="FAMILY_PENSIONER">{isHindi ? 'पारिवारिक पेंशनभोगी / विधवा' : 'FAMILY PENSIONER / WIDOW'}</option>
                 </select>
               </div>
 
               <div className="form-group">
-                <label className="form-label">Pay Level / Matrix Grade</label>
+                <label className="form-label">{isHindi ? 'वेतन स्तर / मैट्रिक्स ग्रेड' : 'Pay Level / Matrix Grade'}</label>
                 <input
                   type="text"
                   className="form-control font-mono"
@@ -322,29 +324,29 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Canteen Grocery Card ID</label>
+                <label className="form-label">{isHindi ? 'कैंटीन किराना कार्ड आईडी' : 'Canteen Grocery Card ID'}</label>
                 <input
                   type="text"
                   className="form-control font-mono"
-                  placeholder="16-digit Smart Card ID"
+                  placeholder={isHindi ? '16-अंकीय स्मार्ट कार्ड आईडी' : '16-digit Smart Card ID'}
                   value={formData.cardId}
                   onChange={(e) => setFormData({ ...formData, cardId: e.target.value })}
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">Card Chip Number</label>
+                <label className="form-label">{isHindi ? 'कार्ड चिप संख्या' : 'Card Chip Number'}</label>
                 <input
                   type="text"
                   className="form-control font-mono"
-                  placeholder="Chip serial number"
+                  placeholder={isHindi ? 'चिप क्रमांक संख्या' : 'Chip serial number'}
                   value={formData.chipNumber}
                   onChange={(e) => setFormData({ ...formData, chipNumber: e.target.value })}
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">PAN Number</label>
+                <label className="form-label">{isHindi ? 'पैन संख्या' : 'PAN Number'}</label>
                 <input
                   type="text"
                   className="form-control font-mono"
@@ -355,11 +357,11 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">PPO Number (if retired)</label>
+                <label className="form-label">{isHindi ? 'PPO संख्या (यदि सेवानिवृत्त)' : 'PPO Number (if retired)'}</label>
                 <input
                   type="text"
                   className="form-control font-mono"
-                  placeholder="Pension Payment Order No."
+                  placeholder={isHindi ? 'पेंशन भुगतान आदेश सं.' : 'Pension Payment Order No.'}
                   value={formData.ppo}
                   onChange={(e) => setFormData({ ...formData, ppo: e.target.value })}
                 />
@@ -371,23 +373,23 @@ export function AdminUserEdit() {
         {/* Address Card */}
         <div className="card mb-2">
           <div className="card-header">
-            <h3 className="card-title">3. Residential & Communication Address</h3>
+            <h3 className="card-title">{isHindi ? '3. आवासीय एवं संचार पता' : '3. Residential & Communication Address'}</h3>
           </div>
           <div className="card-body">
             <div className="form-grid">
               <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                <label className="form-label">Address Line</label>
+                <label className="form-label">{isHindi ? 'पता पंक्ति' : 'Address Line'}</label>
                 <input
                   type="text"
                   className="form-control"
-                  placeholder="House No., Street, Sector/Village"
+                  placeholder={isHindi ? 'मकान सं., गली, सेक्टर/ग्राम' : 'House No., Street, Sector/Village'}
                   value={formData.addressLine1}
                   onChange={(e) => setFormData({ ...formData, addressLine1: e.target.value })}
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">City / District</label>
+                <label className="form-label">{isHindi ? 'शहर / जिला' : 'City / District'}</label>
                 <input
                   type="text"
                   className="form-control"
@@ -397,7 +399,7 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">State</label>
+                <label className="form-label">{isHindi ? 'राज्य' : 'State'}</label>
                 <input
                   type="text"
                   className="form-control"
@@ -407,11 +409,11 @@ export function AdminUserEdit() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">PIN Code</label>
+                <label className="form-label">{isHindi ? 'पिन कोड' : 'PIN Code'}</label>
                 <input
                   type="text"
                   className="form-control font-mono"
-                  placeholder="6-digit PIN"
+                  placeholder={isHindi ? '6-अंकीय पिन' : '6-digit PIN'}
                   value={formData.pincode}
                   onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
                 />
@@ -425,13 +427,13 @@ export function AdminUserEdit() {
                 variant="outline"
                 onClick={() => navigate(backUrl)}
               >
-                Cancel
+                {isHindi ? 'रद्द करें' : 'Cancel'}
               </Button>
               <Button
                 type="submit"
                 loading={isSaving}
               >
-                Save Changes
+                {isHindi ? 'बदलाव सहेजें' : 'Save Changes'}
               </Button>
             </div>
           </div>

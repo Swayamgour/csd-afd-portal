@@ -3,39 +3,27 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import Loader from './Loader.jsx';
 import { ErrorState } from './States.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
-/**
- * Full-page "View details" layout used instead of inline boxes below a table.
- *
- * <DetailPage
- *   eyebrow="Demand"
- *   title="DEM2026000006"
- *   subtitle="Tata Nexon EV"
- *   backTo="/csd/demands" backLabel="All Demands"
- *   status={<Badge>…</Badge>}
- *   actions={<Button>…</Button>}
- *   summary={[{ label: 'Amount', value: '₹16,50,000' }]}
- *   loading={isLoading} error={isError} onRetry={refetch}
- * >
- *   <DetailColumns main={…} side={…} />
- * </DetailPage>
- */
 export function DetailPage({
   eyebrow,
   title,
   subtitle,
   backTo,
-  backLabel = 'Back',
+  backLabel,
   status,
   actions,
   summary,
   loading = false,
   error = false,
-  errorMessage = 'This record could not be loaded. It may have been removed or you may not have access.',
+  errorMessage,
   onRetry,
   children,
 }) {
+  const { t, isHindi } = useTranslation();
   const navigate = useNavigate();
+  const resolvedBackLabel = backLabel || t('common.back');
+  const resolvedErrorMsg = errorMessage || (isHindi ? 'यह अभिलेख लोड नहीं किया जा सका। हो सकता है इसे हटा दिया गया हो या आपके पास अनुमति न हो।' : 'This record could not be loaded. It may have been removed or you may not have access.');
 
   const goBack = () => {
     if (backTo) navigate(backTo);
@@ -46,13 +34,13 @@ export function DetailPage({
     <div className="dp">
       <button type="button" className="dp-back" onClick={goBack}>
         <ArrowLeft size={16} aria-hidden="true" />
-        <span>{backLabel}</span>
+        <span>{resolvedBackLabel}</span>
       </button>
 
       {loading ? (
-        <Loader label="Loading details..." />
+        <Loader label={isHindi ? 'विवरण लोड हो रहा है...' : 'Loading details...'} />
       ) : error ? (
-        <ErrorState title="Unable to load record" message={errorMessage} onRetry={onRetry} />
+        <ErrorState title={isHindi ? 'अभिलेख लोड करने में असमर्थ' : 'Unable to load record'} message={resolvedErrorMsg} onRetry={onRetry} />
       ) : (
         <>
           <header className="dp-hero">

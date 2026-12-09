@@ -10,8 +10,10 @@ import { ProductCell, CategoryBadge, PriceCell } from '../../components/common/P
 
 import { useGetProductsQuery, useGetCategoriesQuery } from '../../redux/api/productApi.js';
 import { useDebounce } from '../../hooks/useDebounce.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function UrcProducts() {
+  const { t, isHindi } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 400);
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -36,12 +38,12 @@ export default function UrcProducts() {
 
   const columns = [
     {
-      header: 'Product Item',
+      header: isHindi ? 'उत्पाद विवरण' : 'Product Item',
       accessor: 'name',
       render: (r) => <ProductCell product={r} />,
     },
     {
-      header: 'Brand / OEM',
+      header: isHindi ? 'ब्रांड / OEM' : 'Brand / OEM',
       accessor: 'brand',
       render: (r) => (
         <span className="text-xs font-medium text-slate-700">
@@ -50,21 +52,21 @@ export default function UrcProducts() {
       ),
     },
     {
-      header: 'Category',
+      header: t('common.category'),
       accessor: 'category',
       render: (r) => <CategoryBadge product={r} />,
     },
     {
-      header: 'CSD Concessional Rate',
+      header: isHindi ? 'सीएसडी रियायती दर' : 'CSD Concessional Rate',
       accessor: 'priceToCustomer',
       render: (r) => <PriceCell product={r} />,
     },
     {
-      header: 'Availability',
+      header: isHindi ? 'उपलब्धता' : 'Availability',
       accessor: 'status',
       render: (r) => (
         <Badge variant={r.status === 'ACTIVE' || !r.status ? 'success' : 'neutral'}>
-          {r.status === 'ACTIVE' || !r.status ? 'Available for Indent' : 'Discontinued'}
+          {r.status === 'ACTIVE' || !r.status ? (isHindi ? 'मांग हेतु उपलब्ध' : 'Available for Indent') : (isHindi ? 'बंद' : 'Discontinued')}
         </Badge>
       ),
     },
@@ -73,11 +75,11 @@ export default function UrcProducts() {
   return (
     <div className="urc-products-page space-y-6">
       <PageHeader
-        title="Entitled Products Catalogue (URC View)"
-        subtitle="Catalogue items available for demand verification and indent submission by unit personnel"
+        title={isHindi ? 'पात्र उत्पाद कैटलॉग (URC दृश्य)' : 'Entitled Products Catalogue (URC View)'}
+        subtitle={isHindi ? 'यूनिट कर्मियों द्वारा मांग सत्यापन और इंडेंट जमा करने के लिए उपलब्ध उत्पाद' : 'Catalogue items available for demand verification and indent submission by unit personnel'}
         breadcrumbs={[
-          { label: 'URC Portal', href: '/urc/dashboard' },
-          { label: 'Entitled Products' },
+          { label: isHindi ? 'यूआरसी पोर्टल' : 'URC Portal', href: '/urc/dashboard' },
+          { label: isHindi ? 'पात्र उत्पाद' : 'Entitled Products' },
         ]}
         actions={
           <Button
@@ -87,7 +89,7 @@ export default function UrcProducts() {
             loading={isFetching}
             onClick={() => refetch()}
           >
-            Sync Catalogue
+            {isHindi ? 'कैटलॉग सिंक करें' : 'Sync Catalogue'}
           </Button>
         }
       />
@@ -96,11 +98,11 @@ export default function UrcProducts() {
         <CatalogToolbar
           search={searchTerm}
           onSearchChange={(e) => setSearchTerm(e.target.value)}
-          searchPlaceholder="Search by vehicle model, brand, or CSD index..."
+          searchPlaceholder={isHindi ? 'वाहन मॉडल, ब्रांड या सीएसडी इंडेक्स से खोजें...' : 'Search by vehicle model, brand, or CSD index...'}
           category={categoryFilter}
           onCategoryChange={setCategoryFilter}
           categories={categories}
-          allLabel="All AFD Categories"
+          allLabel={isHindi ? 'सभी AFD श्रेणियां' : 'All AFD Categories'}
           onRefresh={() => refetch()}
           refreshing={isFetching}
           filterIcon={Filter}
@@ -110,7 +112,7 @@ export default function UrcProducts() {
           columns={columns}
           data={products}
           loading={isLoading}
-          emptyText="No products found in this category for URC indent."
+          emptyText={isHindi ? 'इस श्रेणी में यूआरसी इंडेंट के लिए कोई उत्पाद नहीं मिला।' : 'No products found in this category for URC indent.'}
         />
       </Card>
     </div>

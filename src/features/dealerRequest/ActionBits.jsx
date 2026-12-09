@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export const ErrorBanner = ({ message }) =>
   message ? (
@@ -8,12 +9,16 @@ export const ErrorBanner = ({ message }) =>
     </div>
   ) : null;
 
-export const RemarksField = ({ id, label = 'Remarks', value, onChange, required = false, rows = 2 }) => (
-  <div className="form-field" style={{ marginTop: 10 }}>
-    <label htmlFor={id} className="form-label">{label} {required && <span className="req-star">*</span>}</label>
-    <textarea id={id} className="form-control" rows={rows} maxLength={1000} value={value} onChange={(e) => onChange(e.target.value)} />
-  </div>
-);
+export const RemarksField = ({ id, label, value, onChange, required = false, rows = 2 }) => {
+  const { isHindi } = useTranslation();
+  const displayLabel = label ?? (isHindi ? 'टिप्पणी' : 'Remarks');
+  return (
+    <div className="form-field" style={{ marginTop: 10 }}>
+      <label htmlFor={id} className="form-label">{displayLabel} {required && <span className="req-star">*</span>}</label>
+      <textarea id={id} className="form-control" rows={rows} maxLength={1000} value={value} onChange={(e) => onChange(e.target.value)} />
+    </div>
+  );
+};
 
 export const ActionBox = ({ title, children }) => (
   <div style={{ border: '1px solid var(--border, #d8dee6)', borderRadius: 8, padding: 12, marginTop: 10 }}>

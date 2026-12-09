@@ -10,8 +10,10 @@ import { formatCurrency } from '../../utils/formatters.js';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useGetOemOrdersQuery } from '../../redux/api/oemApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function OemOrders() {
+  const { isHindi } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 400);
   const [statusFilter, setStatusFilter] = useState('');
@@ -39,14 +41,14 @@ export default function OemOrders() {
 
   const columns = [
     {
-      header: 'Supply Order No.',
+      header: isHindi ? 'सप्लाई ऑर्डर सं.' : 'Supply Order No.',
       accessor: 'orderNo',
       render: (r) => (
         <span className="font-semibold text-brand font-mono">{r.orderNo || r._id}</span>
       ),
     },
     {
-      header: 'Dealership Showroom',
+      header: isHindi ? 'डीलरशिप शोरूम' : 'Dealership Showroom',
       accessor: 'dealerId',
       render: (r) => (
         <div>
@@ -56,23 +58,23 @@ export default function OemOrders() {
       ),
     },
     {
-      header: 'Allocated VIN / Chassis',
+      header: isHindi ? 'आवंटित VIN / चेसिस' : 'Allocated VIN / Chassis',
       accessor: 'delivery',
       render: (r) => (
         <div>
           <div className="font-mono small font-semibold">
             {r.delivery?.chassisNo || r.delivery?.trackingNo || (
-              <span className="text-warning">Allocation Pending</span>
+              <span className="text-warning">{isHindi ? 'आवंटन लंबित' : 'Allocation Pending'}</span>
             )}
           </div>
           {r.delivery?.engineNo && (
-            <div className="muted small font-mono">Eng: {r.delivery.engineNo}</div>
+            <div className="muted small font-mono">{isHindi ? 'इंजन:' : 'Eng:'} {r.delivery.engineNo}</div>
           )}
         </div>
       ),
     },
     {
-      header: 'Order Value',
+      header: isHindi ? 'ऑर्डर मूल्य' : 'Order Value',
       accessor: 'amount',
       render: (r) => (
         <span className="font-mono font-medium text-slate-900">
@@ -81,21 +83,21 @@ export default function OemOrders() {
       ),
     },
     {
-      header: 'Fulfillment Status',
+      header: isHindi ? 'पूर्ति स्थिति' : 'Fulfillment Status',
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       render: (r) => (
         <div className="flex items-center gap-1">
           <Button size="sm" variant="outline" icon={Eye} onClick={() => navigate(`/oem/orders/${r._id}`)}>
-            View
+            {isHindi ? 'देखें' : 'View'}
           </Button>
           {r.status !== 'DELIVERED' && r.status !== 'CANCELLED' && (
             <Button size="sm" variant="primary" icon={Edit3} onClick={() => navigate(`/oem/orders/${r._id}`)}>
-              Update
+              {isHindi ? 'अपडेट करें' : 'Update'}
             </Button>
           )}
         </div>
@@ -106,11 +108,11 @@ export default function OemOrders() {
   return (
     <div className="oem-orders-page space-y-6">
       <PageHeader
-        title="OEM Supply Orders & Factory Dispatch Pipeline"
-        subtitle="Manage factory chassis allocation, commercial invoices, and dealership dispatch logistics"
+        title={isHindi ? 'OEM सप्लाई ऑर्डर एवं फ़ैक्टरी डिस्पैच पाइपलाइन' : 'OEM Supply Orders & Factory Dispatch Pipeline'}
+        subtitle={isHindi ? 'फ़ैक्टरी चेसिस आवंटन, वाणिज्यिक चालान और डीलरशिप डिस्पैच लॉजिस्टिक्स प्रबंधित करें' : 'Manage factory chassis allocation, commercial invoices, and dealership dispatch logistics'}
         breadcrumbs={[
-          { label: 'OEM Portal', href: '/oem/dashboard' },
-          { label: 'Supply Orders' },
+          { label: isHindi ? 'OEM पोर्टल' : 'OEM Portal', href: '/oem/dashboard' },
+          { label: isHindi ? 'सप्लाई ऑर्डर' : 'Supply Orders' },
         ]}
         actions={
           <Button
@@ -120,7 +122,7 @@ export default function OemOrders() {
             loading={isFetching}
             onClick={() => refetch()}
           >
-            Sync Orders
+            {isHindi ? 'ऑर्डर सिंक करें' : 'Sync Orders'}
           </Button>
         }
       />
@@ -133,7 +135,7 @@ export default function OemOrders() {
               <input
                 type="text"
                 className="form-control pl-9"
-                placeholder="Search by order no..."
+                placeholder={isHindi ? 'ऑर्डर सं. से खोजें...' : 'Search by order no...'}
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
@@ -149,11 +151,11 @@ export default function OemOrders() {
                 setPage(1);
               }}
             >
-              <option value="">All Statuses</option>
-              <option value="PLACED">Placed (Needs VIN)</option>
-              <option value="PROCESSING">Processing (VIN Stamped)</option>
-              <option value="DISPATCHED">Dispatched (In Transit)</option>
-              <option value="DELIVERED">Delivered</option>
+              <option value="">{isHindi ? 'सभी स्थितियां' : 'All Statuses'}</option>
+              <option value="PLACED">{isHindi ? 'दर्ज (VIN आवश्यक)' : 'Placed (Needs VIN)'}</option>
+              <option value="PROCESSING">{isHindi ? 'प्रक्रियाधीन (VIN अंकित)' : 'Processing (VIN Stamped)'}</option>
+              <option value="DISPATCHED">{isHindi ? 'प्रेषित (मार्ग में)' : 'Dispatched (In Transit)'}</option>
+              <option value="DELIVERED">{isHindi ? 'डिलीवर किया गया' : 'Delivered'}</option>
             </select>
           </div>
         </div>
@@ -176,8 +178,8 @@ export default function OemOrders() {
               setPage(1);
             },
           }}
-          emptyTitle="No supply orders found"
-          emptyText="No institutional orders matching your filter criteria were found."
+          emptyTitle={isHindi ? 'कोई सप्लाई ऑर्डर नहीं मिला' : 'No supply orders found'}
+          emptyText={isHindi ? 'आपके फ़िल्टर मानदंड से मेल खाने वाला कोई संस्थागत ऑर्डर नहीं मिला।' : 'No institutional orders matching your filter criteria were found.'}
         />
       </Card>
 

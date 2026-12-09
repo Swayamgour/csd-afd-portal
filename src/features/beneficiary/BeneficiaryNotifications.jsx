@@ -6,8 +6,10 @@ import Card from '../../components/common/Card.jsx';
 import Button from '../../components/common/Button.jsx';
 import { useGetNotificationsQuery, useMarkNotificationReadMutation, useMarkAllNotificationsReadMutation } from '../../redux/api/notificationApi.js';
 import { getErrorMessage } from '../../utils/apiError.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function BeneficiaryNotifications() {
+  const { t, locale, isHindi } = useTranslation();
   const {
     data: notifData,
     isLoading: loading,
@@ -43,13 +45,10 @@ export default function BeneficiaryNotifications() {
   return (
     <div className="beneficiary-notifs-page">
       <PageHeader
-        title="Notifications & Portal Alerts"
-        subtitle="Live alerts on demand status updates, cyber treasury receipts, and supply order dispatches"
+        title={isHindi ? 'सूचनाएं एवं पोर्टल अलर्ट' : 'Notifications & Portal Alerts'}
+        subtitle={isHindi ? 'मांग स्थिति, साइबर ट्रेज़री रसीद और सप्लाई ऑर्डर प्रेषण पर लाइव अलर्ट' : 'Live alerts on demand status updates, cyber treasury receipts, and supply order dispatches'}
         actions={
           <div className="flex gap-2">
-            {/* <Button size="sm" variant="outline" onClick={() => refetch()} title="Refresh">
-              <RefreshCw size={14} />
-            </Button> */}
             <Button
               size="sm"
               variant="outline"
@@ -57,7 +56,7 @@ export default function BeneficiaryNotifications() {
               onClick={markAllRead}
               disabled={isMarkingAll || notifications.length === 0}
             >
-              {isMarkingAll ? 'Marking...' : 'Mark all as read'}
+              {isMarkingAll ? (isHindi ? 'अपडेट हो रहा है...' : 'Marking...') : (isHindi ? 'सभी को पठित चिह्नित करें' : 'Mark all as read')}
             </Button>
           </div>
         }
@@ -67,10 +66,10 @@ export default function BeneficiaryNotifications() {
         <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-800 text-sm mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertCircle size={18} className="text-red-600" />
-            <span>{getErrorMessage(error, 'Failed to fetch notifications.')}</span>
+            <span>{getErrorMessage(error, isHindi ? 'सूचनाएं लाने में विफल।' : 'Failed to fetch notifications.')}</span>
           </div>
           <Button variant="outline" size="sm" onClick={() => refetch()}>
-            Retry
+            {t('common.retry')}
           </Button>
         </div>
       )}
@@ -79,8 +78,8 @@ export default function BeneficiaryNotifications() {
         {notifications.length === 0 ? (
           <div className="p-8 text-center text-slate-500 text-sm">
             <Bell className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-            <p className="font-semibold text-slate-700">No new notifications</p>
-            <p className="text-xs">You will receive live alerts when your demand or payment updates.</p>
+            <p className="font-semibold text-slate-700">{isHindi ? 'कोई नई सूचना नहीं है' : 'No new notifications'}</p>
+            <p className="text-xs">{isHindi ? 'जब आपकी मांग या भुगतान की स्थिति अपडेट होगी, तो आपको यहां लाइव अलर्ट प्राप्त होंगे।' : 'You will receive live alerts when your demand or payment updates.'}</p>
           </div>
         ) : (
           <div className="notifications-feed">
@@ -95,14 +94,14 @@ export default function BeneficiaryNotifications() {
                 <div>
                   <div className="row align-center gap-1 mb-1">
                     <span className="notif-type-tag notif-type-info font-bold text-xs">
-                      {item.event || 'CSD ALERT'}
+                      {item.event || (isHindi ? 'सीएसडी अलर्ट' : 'CSD ALERT')}
                     </span>
                     <span className="small muted">
-                      ● {new Date(item.createdAt).toLocaleString('en-IN')}
+                      ● {new Date(item.createdAt).toLocaleString(locale)}
                     </span>
                     {!item.readAt && (
                       <span className="text-xs bg-blue-100 text-blue-800 px-tight py-hair rounded font-semibold ml-2">
-                        Unread
+                        {isHindi ? 'अपठित' : 'Unread'}
                       </span>
                     )}
                   </div>

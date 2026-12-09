@@ -11,8 +11,10 @@ import { StatCard } from '../../components/common/StatCard.jsx';
 import { useGetUsersQuery, useUpdateUserStatusMutation } from '../../redux/api/adminApi.js';
 import { MASTER_ROLES, ROLE_LABELS } from '../../permissions/roles.js';
 import { Users, UserCheck, UserX, Clock, Eye, Edit2, Plus, Lock, Unlock, CheckCircle2 } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export const AdminUsers = () => {
+  const { isHindi } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
@@ -62,10 +64,10 @@ export const AdminUsers = () => {
     const nextStatus = user.status === 'Suspended' || user.status === 'Denied' ? 'Active' : 'Suspended';
     try {
       await updateUserStatus({ id: user.id, status: nextStatus === 'Active' ? 'ACTIVE' : 'LOCKED' }).unwrap();
-      showToast(`✓ Account ${user.username} is now ${nextStatus}.`);
+      showToast(isHindi ? `✓ खाता ${user.username} अब ${nextStatus === 'Active' ? 'सक्रिय' : 'निलंबित'} है।` : `✓ Account ${user.username} is now ${nextStatus}.`);
       fetchUsers();
     } catch (err) {
-      alert(err?.data?.message || err.message || 'Failed to toggle account lock state');
+      alert(err?.data?.message || err.message || (isHindi ? 'खाता लॉक स्थिति बदलने में विफल' : 'Failed to toggle account lock state'));
     }
   };
 
@@ -101,7 +103,7 @@ export const AdminUsers = () => {
 
   const columns = [
     {
-      header: 'User Identity',
+      header: isHindi ? 'उपयोगकर्ता पहचान' : 'User Identity',
       accessor: 'name',
       render: (u) => (
         <div className="row align-center gap-1">
@@ -118,7 +120,7 @@ export const AdminUsers = () => {
       )
     },
     {
-      header: 'Roles & Permissions',
+      header: isHindi ? 'भूमिकाएं एवं अनुमतियाँ' : 'Roles & Permissions',
       accessor: 'role',
       render: (u) => {
         const rObj = MASTER_ROLES.find((m) => m.code === u.role);
@@ -132,9 +134,9 @@ export const AdminUsers = () => {
             {otherCount > 0 && (
               <span
                 className="badge badge-other-roles-tag"
-                title={`Other roles: ${u.otherRoles.join(', ')}`}
+                title={`${isHindi ? 'अन्य भूमिकाएं:' : 'Other roles:'} ${u.otherRoles.join(', ')}`}
               >
-                +{otherCount} other{otherCount > 1 ? 's' : ''}
+                +{otherCount} {isHindi ? 'अन्य' : `other${otherCount > 1 ? 's' : ''}`}
               </span>
             )}
           </div>
@@ -142,20 +144,20 @@ export const AdminUsers = () => {
       }
     },
     {
-      header: 'Contact & Verification',
+      header: isHindi ? 'संपर्क एवं सत्यापन' : 'Contact & Verification',
       accessor: 'email',
       render: (u) => (
         <div>
           <div className="fs-sm font-medium">{u.email || 'N/A'}</div>
-          <div className="portal-subtext-muted fs-xs">{u.mobile || u.phone || 'No phone'}</div>
+          <div className="portal-subtext-muted fs-xs">{u.mobile || u.phone || (isHindi ? 'कोई फ़ोन नहीं' : 'No phone')}</div>
           <div className="portal-flex-wrap-gap-xs mt-xs">
             {u.isEmailVerified ? (
               <span className="badge badge-verified-xs">
-                ✓ Email Verified (OTP)
+                {isHindi ? '✓ ईमेल सत्यापित (OTP)' : '✓ Email Verified (OTP)'}
               </span>
             ) : (
               <span className="badge badge-unverified-xs">
-                Email Unverified
+                {isHindi ? 'ईमेल असत्यापित' : 'Email Unverified'}
               </span>
             )}
           </div>
@@ -163,12 +165,11 @@ export const AdminUsers = () => {
       )
     },
     {
-      header: 'Account & Approval',
+      header: isHindi ? 'खाता एवं अनुमोदन' : 'Account & Approval',
       accessor: 'status',
       render: (u) => {
         const isApproved = u.status === 'Active' || u.adminApproval === 'APPROVED' || u.verificationStatus === 'APPROVED' || u.verificationStatus === 'VERIFIED';
         const isRejected = u.status === 'Rejected' || u.adminApproval === 'REJECTED' || u.verificationStatus === 'REJECTED';
-        const isPending = !isApproved && !isRejected;
 
         return (
           <div>
@@ -187,17 +188,17 @@ export const AdminUsers = () => {
       }
     },
     {
-      header: 'Audit & Edits',
+      header: isHindi ? 'ऑडिट एवं संपादन' : 'Audit & Edits',
       accessor: 'userEditedCount',
       render: (u) => (
         <div className="portal-subtext-muted fs-xs">
-          <div>Edits: <strong>{u.userEditedCount || 0}</strong></div>
-          <div>Status Shifts: <strong>{u.statusChangeCount || 0}</strong></div>
+          <div>{isHindi ? 'संपादन:' : 'Edits:'} <strong>{u.userEditedCount || 0}</strong></div>
+          <div>{isHindi ? 'स्थिति बदलाव:' : 'Status Shifts:'} <strong>{u.statusChangeCount || 0}</strong></div>
         </div>
       )
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: 'actions',
       render: (u) => (
         <div className="flex-align-center-gap-xs flex-wrap">
@@ -205,16 +206,16 @@ export const AdminUsers = () => {
           {u.role === 'BENEFICIARY' && (u.status === 'Pending' || u.adminApproval === 'PENDING' || u.verificationStatus === 'PENDING') && (
             <span
               className="badge badge-pending-director-pill"
-              title="Awaiting review & approval by CS Director"
+              title={isHindi ? 'सीएस निदेशक द्वारा समीक्षा एवं अनुमोदन की प्रतीक्षा में' : 'Awaiting review & approval by CS Director'}
             >
-              Pending CS Director
+              {isHindi ? 'सीएस निदेशक लंबित' : 'Pending CS Director'}
             </span>
           )}
 
           <button
             type="button"
             className="header-icon-btn circle btn-size-30 text-slate-600"
-            title="Inspect Full User File"
+            title={isHindi ? 'पूर्ण उपयोगकर्ता फ़ाइल देखें' : 'Inspect Full User File'}
             onClick={() => navigate(`/admin/users/${u.id || u._id}`)}
           >
             <Eye size={15} />
@@ -223,7 +224,7 @@ export const AdminUsers = () => {
           <button
             type="button"
             className="header-icon-btn circle btn-size-30 text-brand"
-            title="Edit User Profile"
+            title={isHindi ? 'उपयोगकर्ता प्रोफ़ाइल संपादित करें' : 'Edit User Profile'}
             onClick={() => navigate(`/admin/users/${u.id || u._id}/edit`)}
           >
             <Edit2 size={15} />
@@ -232,7 +233,7 @@ export const AdminUsers = () => {
           <button
             type="button"
             className={`header-icon-btn circle btn-size-30 ${u.status === 'Suspended' || u.status === 'Denied' ? 'text-success' : 'text-danger'}`}
-            title={u.status === 'Suspended' || u.status === 'Denied' ? 'Unlock Account' : 'Quick Lock Account'}
+            title={u.status === 'Suspended' || u.status === 'Denied' ? (isHindi ? 'खाता अनलॉक करें' : 'Unlock Account') : (isHindi ? 'खाता त्वरित लॉक करें' : 'Quick Lock Account')}
             onClick={() => handleQuickToggleLock(u)}
           >
             {u.status === 'Suspended' || u.status === 'Denied' ? <Unlock size={15} /> : <Lock size={15} />}
@@ -245,11 +246,11 @@ export const AdminUsers = () => {
   return (
     <div className="admin-users-page">
       <PageHeader
-        title="Identity & Access Governance (IAM)"
-        subtitle="Manage user credentials, WordPress migrated profiles, RBAC role mappings, security lockouts, and enterprise audit trails"
+        title={isHindi ? 'पहचान एवं एक्सेस शासन (IAM)' : 'Identity & Access Governance (IAM)'}
+        subtitle={isHindi ? 'उपयोगकर्ता क्रेडेंशियल, RBAC भूमिका मैपिंग, सुरक्षा लॉकआउट और एंटरप्राइज़ ऑडिट ट्रेल प्रबंधित करें' : 'Manage user credentials, WordPress migrated profiles, RBAC role mappings, security lockouts, and enterprise audit trails'}
         breadcrumbs={[
-          { label: 'System Admin', href: '/admin/dashboard' },
-          { label: 'User Management' }
+          { label: isHindi ? 'सिस्टम एडमिन' : 'System Admin', href: '/admin/dashboard' },
+          { label: isHindi ? 'उपयोगकर्ता प्रबंधन' : 'User Management' }
         ]}
         actions={
           <div className="flex-gap-sm">
@@ -258,7 +259,7 @@ export const AdminUsers = () => {
               icon={Plus}
               onClick={() => navigate('/admin/users/new')}
             >
-              Add New User
+              {isHindi ? 'नया उपयोगकर्ता जोड़ें' : 'Add New User'}
             </Button>
           </div>
         }
@@ -275,27 +276,27 @@ export const AdminUsers = () => {
       {/* KPI METRIC CARDS */}
       <div className="kpi-grid mb-xl">
         <StatCard
-          title="Total User Accounts"
+          title={isHindi ? 'कुल उपयोगकर्ता खाते' : 'Total User Accounts'}
           value={totalCount}
-          subtitle="Enrolled directory identities"
+          subtitle={isHindi ? 'पंजीकृत निर्देशिका पहचान' : 'Enrolled directory identities'}
           icon={Users}
         />
         <StatCard
-          title="Active Accounts"
+          title={isHindi ? 'सक्रिय खाते' : 'Active Accounts'}
           value={activeCount}
-          subtitle="Authenticated & authorized"
+          subtitle={isHindi ? 'प्रमाणित और अधिकृत' : 'Authenticated & authorized'}
           icon={UserCheck}
         />
         <StatCard
-          title="Pending Verification"
+          title={isHindi ? 'लंबित सत्यापन' : 'Pending Verification'}
           value={pendingCount}
-          subtitle="Awaiting nodal clearance"
+          subtitle={isHindi ? 'नोडल स्वीकृति की प्रतीक्षा में' : 'Awaiting nodal clearance'}
           icon={Clock}
         />
         <StatCard
-          title="Locked / Suspended"
+          title={isHindi ? 'लॉक / निलंबित' : 'Locked / Suspended'}
           value={suspendedCount}
-          subtitle="Access denied or held"
+          subtitle={isHindi ? 'पहुंच अस्वीकृत या रोकी गई' : 'Access denied or held'}
           icon={UserX}
         />
       </div>
@@ -305,30 +306,30 @@ export const AdminUsers = () => {
         <FilterBar
           searchValue={search}
           onSearchChange={(e) => setSearch(e?.target ? e.target.value : e)}
-          searchPlaceholder="Search by username, name, email, mobile..."
+          searchPlaceholder={isHindi ? 'उपयोगकर्ता नाम, नाम, ईमेल, मोबाइल से खोजें...' : 'Search by username, name, email, mobile...'}
           filters={[
             {
               name: 'role',
-              label: 'Role',
+              label: isHindi ? 'भूमिका' : 'Role',
               value: roleFilter,
               onChange: (e) => setRoleFilter(e.target.value),
               options: [
-                { value: 'ALL', label: 'All Roles (Master List)' },
+                { value: 'ALL', label: isHindi ? 'सभी भूमिकाएं (मास्टर सूची)' : 'All Roles (Master List)' },
                 ...MASTER_ROLES.map((r) => ({ value: r.code, label: r.label }))
               ]
             },
             {
               name: 'status',
-              label: 'Status',
+              label: isHindi ? 'स्थिति' : 'Status',
               value: statusFilter,
               onChange: (e) => setStatusFilter(e.target.value),
               options: [
-                { value: 'ALL', label: 'All Account Statuses' },
-                { value: 'Active', label: 'Active' },
-                { value: 'Pending', label: 'Pending Verification' },
-                { value: 'Suspended', label: 'Suspended' },
-                { value: 'Denied', label: 'Denied' },
-                { value: 'Inactive', label: 'Inactive' }
+                { value: 'ALL', label: isHindi ? 'सभी खाता स्थितियां' : 'All Account Statuses' },
+                { value: 'Active', label: isHindi ? 'सक्रिय (Active)' : 'Active' },
+                { value: 'Pending', label: isHindi ? 'सत्यापन लंबित (Pending)' : 'Pending Verification' },
+                { value: 'Suspended', label: isHindi ? 'निलंबित (Suspended)' : 'Suspended' },
+                { value: 'Denied', label: isHindi ? 'अस्वीकृत (Denied)' : 'Denied' },
+                { value: 'Inactive', label: isHindi ? 'निष्क्रिय (Inactive)' : 'Inactive' }
               ]
             }
           ]}
@@ -338,8 +339,8 @@ export const AdminUsers = () => {
           columns={columns}
           data={filteredUsers}
           loading={loading}
-          emptyTitle="No matching users found"
-          emptyMessage="Try adjusting your search criteria or role filters to view portal accounts."
+          emptyTitle={isHindi ? 'कोई मेल खाने वाला उपयोगकर्ता नहीं मिला' : 'No matching users found'}
+          emptyMessage={isHindi ? 'पोर्टल खातों को देखने के लिए अपने खोज मानदंड या भूमिका फ़िल्टर को समायोजित करें।' : 'Try adjusting your search criteria or role filters to view portal accounts.'}
         />
       </Card>
     </div>

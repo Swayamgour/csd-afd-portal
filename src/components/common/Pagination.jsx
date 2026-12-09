@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 function getPageNumbers(currentPage, totalPages) {
   if (totalPages <= 7) {
@@ -15,12 +16,13 @@ function getPageNumbers(currentPage, totalPages) {
 }
 
 export default function Pagination({ page = 1, totalPages = 1, onPageChange }) {
+  const { isHindi } = useTranslation();
   if (totalPages <= 1) return null;
 
   const pageNumbers = getPageNumbers(page, totalPages);
 
   return (
-    <nav className="pagination-nav" aria-label="Table pagination">
+    <nav className="pagination-nav" aria-label={isHindi ? 'तालिका पृष्ठांकरण' : 'Table pagination'}>
       {/* First Page */}
       {totalPages > 4 && (
         <button
@@ -28,8 +30,8 @@ export default function Pagination({ page = 1, totalPages = 1, onPageChange }) {
           disabled={page <= 1}
           onClick={() => onPageChange(1)}
           className="pagination-btn icon-btn"
-          title="First page"
-          aria-label="First page"
+          title={isHindi ? 'पहला पृष्ठ' : 'First page'}
+          aria-label={isHindi ? 'पहला पृष्ठ' : 'First page'}
         >
           <ChevronsLeft size={15} />
         </button>
@@ -41,8 +43,8 @@ export default function Pagination({ page = 1, totalPages = 1, onPageChange }) {
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
         className="pagination-btn icon-btn"
-        title="Previous page"
-        aria-label="Previous page"
+        title={isHindi ? 'पिछला पृष्ठ' : 'Previous page'}
+        aria-label={isHindi ? 'पिछला पृष्ठ' : 'Previous page'}
       >
         <ChevronLeft size={16} />
       </button>
@@ -77,8 +79,8 @@ export default function Pagination({ page = 1, totalPages = 1, onPageChange }) {
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
         className="pagination-btn icon-btn"
-        title="Next page"
-        aria-label="Next page"
+        title={isHindi ? 'अगला पृष्ठ' : 'Next page'}
+        aria-label={isHindi ? 'अगला पृष्ठ' : 'Next page'}
       >
         <ChevronRight size={16} />
       </button>
@@ -90,8 +92,8 @@ export default function Pagination({ page = 1, totalPages = 1, onPageChange }) {
           disabled={page >= totalPages}
           onClick={() => onPageChange(totalPages)}
           className="pagination-btn icon-btn"
-          title="Last page"
-          aria-label="Last page"
+          title={isHindi ? 'अंतिम पृष्ठ' : 'Last page'}
+          aria-label={isHindi ? 'अंतिम पृष्ठ' : 'Last page'}
         >
           <ChevronsRight size={15} />
         </button>

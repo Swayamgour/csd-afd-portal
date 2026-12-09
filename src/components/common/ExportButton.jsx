@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download } from 'lucide-react';
 import Button from './Button.jsx';
 import { reportService } from '../../services/report.service.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export function ExportButton({
   filename = 'csd_afd_export',
@@ -9,10 +10,12 @@ export function ExportButton({
   rows = [],
   data,
   disabled = false,
-  label = 'Export CSV'
+  label
 }) {
+  const { t } = useTranslation();
   const [exporting, setExporting] = useState(false);
   const items = data || rows || [];
+  const resolvedLabel = label || t('common.exportCsv');
 
   const handleExport = () => {
     setExporting(true);
@@ -36,7 +39,7 @@ export function ExportButton({
       disabled={disabled || items.length === 0}
       onClick={handleExport}
     >
-      {label}
+      {resolvedLabel}
     </Button>
   );
 }

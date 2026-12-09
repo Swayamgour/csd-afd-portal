@@ -3,8 +3,10 @@ import { Landmark, AlertCircle, CheckCircle2, FileText } from 'lucide-react';
 import Button from './Button.jsx';
 import { useUploadFileMutation } from '../../redux/api/beneficiaryApi.js';
 import { useSubmitDirectTransferMutation } from '../../redux/api/paymentApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel }) {
+  const { t } = useTranslation();
   const isLoan = Boolean(demand?.hasLoan || demand?.loan?.isLoan);
   const demandLoanAmount = Number(demand?.loan?.loanAmount || demand?.loanAmount || 0);
   const totalAmount = Number(
@@ -226,7 +228,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
         ...(isLoan ? { loan: account(loanBank, loanHolder, loanAccount, loanIfsc, loanUtr, loanAmount, loanDate) } : {}),
       }).unwrap();
 
-      setSuccessMsg('Payment details submitted successfully! The depot will now verify the payment.');
+      setSuccessMsg(t('checkout.directPay.successMsg'));
       if (onPaymentSubmitted) {
         onPaymentSubmitted({
           demandId: targetDemandId,
@@ -248,15 +250,15 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
         <div>
           <h2 className="card-title flex items-center gap-2">
             <Landmark size={20} className="text-brand" />
-            Upload Payment Details & Bank Transfer UTR
+            {t('checkout.directPay.title')}
           </h2>
           <p className="card-subtitle">
-            Transfer funds from entitled beneficiary bank account directly to CSD AFD account and record UTR
+            {t('checkout.directPay.subtitle')}
           </p>
         </div>
         {onCancel && (
           <Button type="button" variant="outline" size="sm" onClick={onCancel}>
-            Close
+            {t('common.close')}
           </Button>
         )}
       </div>
@@ -280,11 +282,11 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
           {/* Beneficiary Self Account */}
           <div className="section mb-4 text-left">
             <h3 className="section-title text-sm uppercase tracking-wider text-slate-700 font-semibold mb-3 text-left">
-              1. Beneficiary Bank Transfer Details
+              {t('checkout.directPay.section1')}
             </h3>
             <div className="form-grid text-left">
               <div className="form-group">
-                <label className="form-label">Remitting Bank Name *</label>
+                <label className="form-label">{t('checkout.directPay.bankName')}</label>
                 <input
                   type="text"
                   placeholder="e.g. State Bank of India"
@@ -303,7 +305,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
               </div>
 
               <div className="form-group">
-                <label className="form-label">Name of First Account Holder *</label>
+                <label className="form-label">{t('checkout.directPay.holderName')}</label>
                 <input
                   type="text"
                   placeholder="Account holder name"
@@ -322,7 +324,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
               </div>
 
               <div className="form-group">
-                <label className="form-label">Bank Account Number *</label>
+                <label className="form-label">{t('checkout.directPay.accountNo')}</label>
                 <input
                   type="text"
                   placeholder="e.g. 10293847561"
@@ -341,7 +343,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
               </div>
 
               <div className="form-group">
-                <label className="form-label">Bank IFSC Code *</label>
+                <label className="form-label">{t('checkout.directPay.ifsc')}</label>
                 <input
                   type="text"
                   placeholder="e.g. SBIN0001234"
@@ -361,7 +363,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
               </div>
 
               <div className="form-group">
-                <label className="form-label">Bank UTR / Transaction No. *</label>
+                <label className="form-label">{t('checkout.directPay.utr')}</label>
                 <input
                   type="text"
                   placeholder="e.g. SBIN24012345678"
@@ -379,13 +381,13 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
                   </span>
                 ) : (
                   <span className="text-xs text-muted mt-1 block text-left">
-                    Mandatory 12-22 digit UTR provided by your bank receipt
+                    {t('checkout.directPayExtra.utrHelper')}
                   </span>
                 )}
               </div>
 
               <div className="form-group">
-                <label className="form-label">Amount Transferred (₹) *</label>
+                <label className="form-label">{t('checkout.directPay.amountTransferred')}</label>
                 <input
                   type="number"
                   min="1"
@@ -405,7 +407,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
               </div>
 
               <div className="form-group">
-                <label className="form-label">Transfer Date *</label>
+                <label className="form-label">{t('checkout.directPay.transferDate')}</label>
                 <input
                   type="date"
                   max={new Date().toISOString().split('T')[0]}
@@ -429,11 +431,11 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
           {isLoan && (
             <div className="section mb-4 pt-3 border-t text-left">
               <h3 className="section-title text-sm uppercase tracking-wider text-slate-700 font-semibold mb-3 text-left">
-                2. Bank Loan Disbursement Details
+                {t('checkout.directPayExtra.section2')}
               </h3>
               <div className="form-grid text-left">
                 <div className="form-group">
-                  <label className="form-label">Financing Bank Name *</label>
+                  <label className="form-label">{t('checkout.directPayExtra.financingBank')}</label>
                   <input
                     type="text"
                     placeholder="e.g. Punjab National Bank"
@@ -452,7 +454,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Account Holder Name *</label>
+                  <label className="form-label">{t('checkout.directPayExtra.loanHolder')}</label>
                   <input
                     type="text"
                     className={`form-control ${errors.loanHolder ? 'has-error' : ''}`}
@@ -470,7 +472,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Loan Bank IFSC *</label>
+                  <label className="form-label">{t('checkout.directPayExtra.loanIfsc')}</label>
                   <input
                     type="text"
                     placeholder="e.g. PUNB0123456"
@@ -490,7 +492,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Loan Account No. *</label>
+                  <label className="form-label">{t('checkout.directPayExtra.loanAccountNo')}</label>
                   <input
                     type="text"
                     placeholder="e.g. LA-9876543210"
@@ -509,7 +511,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Loan Bank UTR / RTGS Ref *</label>
+                  <label className="form-label">{t('checkout.directPayExtra.loanUtr')}</label>
                   <input
                     type="text"
                     placeholder="e.g. PUNBR5202409876"
@@ -529,7 +531,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Loan Amount Disbursed (₹) *</label>
+                  <label className="form-label">{t('checkout.directPayExtra.loanDisbursed')}</label>
                   <input
                     type="number"
                     min="1"
@@ -549,7 +551,7 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Disbursement Date *</label>
+                  <label className="form-label">{t('checkout.directPayExtra.disbursementDate')}</label>
                   <input
                     type="date"
                     max={new Date().toISOString().split('T')[0]}
@@ -573,10 +575,10 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
           {/* Payment Challan Receipt Upload */}
           <div className="section mb-4 pt-3 border-t text-left">
             <h3 className="section-title text-sm uppercase tracking-wider text-slate-700 font-semibold mb-2 text-left">
-              3. Bank Transfer Receipt *
+              {t('checkout.directPayExtra.section3')}
             </h3>
             <p className="text-xs text-muted mb-2 text-left">
-              Upload stamped bank deposit counterfoil or electronic RTGS/NEFT confirmation slip (PDF, JPG, PNG up to 5MB).
+              {t('checkout.directPayExtra.receiptHelper')}
             </p>
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-3">
@@ -607,11 +609,11 @@ export default function InlinePaymentCard({ demand, onPaymentSubmitted, onCancel
           <div className="card-footer form-actions pt-3 border-t flex justify-end gap-3">
             {onCancel && (
               <Button type="button" variant="outline" onClick={onCancel}>
-                Cancel
+                {t('common.cancel')}
               </Button>
             )}
             <Button type="submit" variant="primary" loading={isSubmitting}>
-              Submit Bank Transfer Details
+              {t('checkout.directPayExtra.submitBankDetails')}
             </Button>
           </div>
         </form>

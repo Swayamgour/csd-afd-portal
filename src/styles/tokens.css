@@ -29,8 +29,8 @@
   --sh-lg: 0 18px 44px rgba(12, 31, 71, .18);
 
   /* Typography & layout */
-  --f: Arial, Helvetica, sans-serif;
-  --fd: 'Fraunces', Georgia, serif;
+  --f: 'Noto Sans', Arial, Helvetica, sans-serif;
+  --fd: 'Fraunces', 'Noto Sans', Georgia, serif;
   --hdr-h: 0px;
   --portal-font-scale: 100%;
   --portal-font-zoom: 1;
@@ -89,4 +89,14 @@
   --color-indigo-hover: #4f46e5;
   --color-lime: #84cc16;
   --color-lime-dark: #1a2e05;
+}
+
+html[lang="hi"] {
+  --f: 'Noto Sans Devanagari', 'Noto Sans', Arial, Helvetica, sans-serif;
+  --fd: 'Noto Sans Devanagari', 'Fraunces', Georgia, serif;
+}
+
+html[lang="en"] {
+  --f: 'Noto Sans', Arial, Helvetica, sans-serif;
+  --fd: 'Fraunces', 'Noto Sans', Georgia, serif;
 }

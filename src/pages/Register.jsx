@@ -18,6 +18,7 @@ import {
   EMPLOYMENT_OPTIONS,
 } from "../components/register";
 import Loader from '../components/common/Loader.jsx';
+import { useTranslation } from '../i18n/index.js';
 
 const INIT = {
   name: "",
@@ -57,10 +58,10 @@ function getPasswordStrength(pw) {
 
 // ---- password rules: must match the backend (auth.routes.js) -------------------
 export const PW_RULES = [
-  { key: "len", label: "At least 8 characters", need: "at least 8 characters", test: (p) => p.length >= 8 },
-  { key: "upper", label: "One uppercase letter (A-Z)", need: "an uppercase letter (A-Z)", test: (p) => /[A-Z]/.test(p) },
-  { key: "lower", label: "One lowercase letter (a-z)", need: "a lowercase letter (a-z)", test: (p) => /[a-z]/.test(p) },
-  { key: "digit", label: "One number (0-9)", need: "a number (0-9)", test: (p) => /\d/.test(p) },
+  { key: "len", label: "At least 8 characters", labelHi: "कम से कम 8 वर्ण", need: "at least 8 characters", test: (p) => p.length >= 8 },
+  { key: "upper", label: "One uppercase letter (A-Z)", labelHi: "एक बड़ा अक्षर (A-Z)", need: "an uppercase letter (A-Z)", test: (p) => /[A-Z]/.test(p) },
+  { key: "lower", label: "One lowercase letter (a-z)", labelHi: "एक छोटा अक्षर (a-z)", need: "a lowercase letter (a-z)", test: (p) => /[a-z]/.test(p) },
+  { key: "digit", label: "One number (0-9)", labelHi: "एक अंक (0-9)", need: "a number (0-9)", test: (p) => /\d/.test(p) },
 ];
 const passwordError = (pw) => {
   const missing = PW_RULES.filter((r) => !r.test(pw || ""));
@@ -202,6 +203,7 @@ export default function Register() {
     [registeredUser, setRegisteredUser] = useState(null),
     go = useNavigate();
 
+  const { t, isHindi } = useTranslation();
   const pwStrength = getPasswordStrength(f.pw);
 
   // live validation: errors show after a field is left, and the submit button stays disabled until everything is valid
@@ -479,8 +481,8 @@ export default function Register() {
     return (
       <div className="wrap auth reg">
         <AuthArt
-          title="Registration Completed!"
-          text="Your email address has been verified. Your account is currently pending administrator verification."
+          title={isHindi ? "पंजीकरण पूर्ण हुआ!" : "Registration Completed!"}
+          text={isHindi ? "आपका ईमेल पता सत्यापित हो गया है। आपका खाता वर्तमान में व्यवस्थापक सत्यापन के लिए लंबित है।" : "Your email address has been verified. Your account is currently pending administrator verification."}
         />
         <RegisterSuccessCard registeredUser={registeredUser} f={f} />
       </div>
@@ -490,8 +492,8 @@ export default function Register() {
   return (
     <div className="wrap auth reg">
       <AuthArt
-        title="Create your CSD AFD account."
-        text="Register with your grocery canteen card details."
+        title={isHindi ? "अपना सीएसडी एएफडी खाता बनाएं।" : "Create your CSD AFD account."}
+        text={isHindi ? "अपने ग्रॉसरी कैंटीन कार्ड विवरण के साथ पंजीकरण करें।" : "Register with your grocery canteen card details."}
       />
 
       <form
@@ -503,32 +505,32 @@ export default function Register() {
       >
         <div className="between">
           <Link to="/login" className="vli">
-            Already registered? Login
+            {isHindi ? "पहले से पंजीकृत हैं? लॉगिन करें" : "Already registered? Login"}
           </Link>
           <button
             type="button"
             className="circle"
-            aria-label="Go back"
+            aria-label={t('common.back')}
             onClick={() => go(-1)}
           >
             <ArrowLeft />
           </button>
         </div>
 
-        <h1 id="rh">Register</h1>
+        <h1 id="rh">{t('auth.register.title')}</h1>
         <p className="reg-warn">
-          Canteen card holders are requested not to use service number / service
-          particulars like rank etc while filling up the Sign up request and
-          check out forms. Your login/AFD Demand will be rejected/cancelled if
-          service particulars are used.
+          {isHindi
+            ? "कैंटीन कार्डधारकों से अनुरोध है कि साइन-अप अनुरोध और चेकआउट फॉर्म भरते समय सेवा संख्या / रैंक आदि का उपयोग न करें। सेवा विवरण का उपयोग करने पर आपका लॉगिन/एएफडी मांग अस्वीकृत/रद्द कर दी जाएगी।"
+            : "Canteen card holders are requested not to use service number / service particulars like rank etc while filling up the Sign up request and check out forms. Your login/AFD Demand will be rejected/cancelled if service particulars are used."}
         </p>
 
         {/* Faster route: identity verified through DigiLocker, then only card & service details */}
         <div className="reg-digilocker mb-3">
           <DigiLockerButton mode="REGISTER" />
           <p className="small hint" style={{ textAlign: "center", marginTop: ".4rem" }}>
-            Verify your identity with DigiLocker, then add your card details. Your Aadhaar number is not stored.
-            Or fill the form below.
+            {isHindi
+              ? "डिजिलॉकर से अपनी पहचान सत्यापित करें, फिर कार्ड विवरण जोड़ें। आपका आधार नंबर संग्रहीत नहीं किया जाता है। या नीचे दिया फॉर्म भरें।"
+              : "Verify your identity with DigiLocker, then add your card details. Your Aadhaar number is not stored. Or fill the form below."}
           </p>
         </div>
 
@@ -551,7 +553,7 @@ export default function Register() {
             <div className="row align-center gap-1" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               <AlertCircle size={20} className="flex-shrink-0" style={{ color: "#dc2626" }} />
               <strong style={{ fontSize: "0.95rem", color: "#991b1b" }}>
-                Form Submission Blocked: Please resolve the following errors:
+                {isHindi ? "फ़ॉर्म सबमिशन अवरुद्ध: कृपया निम्नलिखित त्रुटियों को सुधारें:" : "Form Submission Blocked: Please resolve the following errors:"}
               </strong>
             </div>
             <p style={{ margin: "0.15rem 0", fontSize: "0.88rem", color: "#7f1d1d" }}>
@@ -624,15 +626,19 @@ export default function Register() {
         />
 
         <label className="inline agree">
-          <input type="checkbox" checked={f.agree} onChange={set("agree")} /> I
-          agree with <Link to="/info/terms">terms of use and privacy</Link>
+          <input type="checkbox" checked={f.agree} onChange={set("agree")} />{' '}
+          {isHindi ? (
+            <>मैं <Link to="/info/terms">उपयोग की शर्तों और गोपनीयता नीति</Link> से सहमत हूँ</>
+          ) : (
+            <>I agree with <Link to="/info/terms">terms of use and privacy</Link></>
+          )}
         </label>
         <p className="err" role={errs.agree ? "alert" : undefined}>
           {errs.agree && `⚠ ${errs.agree}`}
         </p>
 
         <label htmlFor="cap">
-          Captcha <span aria-hidden>*</span>
+          {t('auth.login.captchaLabel')} <span aria-hidden>*</span>
         </label>
         <div className="captcha-row">
           <span
@@ -644,7 +650,7 @@ export default function Register() {
           <button
             type="button"
             className="icon sm"
-            aria-label="Refresh captcha"
+            aria-label={t('auth.login.refreshCaptcha')}
             onClick={refreshCaptcha}
           >
             <RefreshCw size={18} />
@@ -656,7 +662,7 @@ export default function Register() {
             id="cap"
             autoComplete="off"
             maxLength={5}
-            placeholder="Type the captcha text displayed above"
+            placeholder={t('auth.login.captchaPlaceholder')}
             value={capIn}
             onChange={(e) => setCapIn(e.target.value)}
             aria-invalid={!!errs.cap}
@@ -677,21 +683,24 @@ export default function Register() {
           className="btn big wide row align-center justify-center gap-1"
           type="submit"
           disabled={!canSubmit || isRegistering || isDispatchingOtp}
-          title={!canSubmit ? `${missingCount} required item(s) still pending` : undefined}
+          title={!canSubmit ? (isHindi ? `${missingCount} आवश्यक विवरण अभी लंबित हैं` : `${missingCount} required item(s) still pending`) : undefined}
           style={{ display: "flex" }}
         >
           {(isDispatchingOtp || isRegistering) && <Loader variant="inline" size="sm" />}
           <span>
             {isDispatchingOtp
-              ? "Validating & Sending Email OTP..."
+              ? (isHindi ? "सत्यापन और ईमेल OTP भेजा जा रहा है..." : "Validating & Sending Email OTP...")
               : isRegistering
-                ? "Finalizing Registration..."
-                : "Register & Verify Email via OTP"}
+                ? (isHindi ? "पंजीकरण पूर्ण किया जा रहा है..." : "Finalizing Registration...")
+                : (isHindi ? "पंजीकरण करें और OTP से ईमेल सत्यापित करें" : "Register & Verify Email via OTP")}
           </span>
         </button>
         {!canSubmit && (
           <p className="reg-submit-hint" role="status">
-            <AlertCircle size={14} aria-hidden /> Complete all required fields correctly ({missingCount} pending) to enable registration.
+            <AlertCircle size={14} aria-hidden />{' '}
+            {isHindi
+              ? `पंजीकरण सक्षम करने के लिए सभी आवश्यक फ़ील्ड सही ढंग से भरें (${missingCount} शेष)।`
+              : `Complete all required fields correctly (${missingCount} pending) to enable registration.`}
           </p>
         )}
       </form>

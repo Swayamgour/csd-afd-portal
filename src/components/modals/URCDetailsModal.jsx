@@ -1,7 +1,9 @@
 import React from 'react';
 import { X, Store } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export function URCDetailsModal({ isOpen, onClose, urc }) {
+  const { t, isHindi } = useTranslation();
   if (!isOpen || !urc) return null;
 
   return (
@@ -11,13 +13,13 @@ export function URCDetailsModal({ isOpen, onClose, urc }) {
         <div className="csd-modal-header">
           <div className="row align-center gap-1">
             <Store size={20} color="#0f766e" />
-            <h3 className="csd-modal-title">URC Details</h3>
+            <h3 className="csd-modal-title">{isHindi ? 'यूआरसी (URC) विवरण' : 'URC Details'}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="csd-modal-close-btn"
-            aria-label="Close"
+            aria-label={t('common.close')}
           >
             <X size={18} />
           </button>
@@ -26,7 +28,7 @@ export function URCDetailsModal({ isOpen, onClose, urc }) {
         {/* Content matching Fig. 8 */}
         <div className="csd-modal-body">
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">URC Code:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'यूआरसी कोड:' : 'URC Code:'}</label>
             <input
               type="text"
               readOnly
@@ -36,7 +38,7 @@ export function URCDetailsModal({ isOpen, onClose, urc }) {
           </div>
 
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">Name of URC:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'यूआरसी का नाम:' : 'Name of URC:'}</label>
             <input
               type="text"
               readOnly
@@ -46,7 +48,7 @@ export function URCDetailsModal({ isOpen, onClose, urc }) {
           </div>
 
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">URC's Address:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'यूआरसी का पता:' : "URC's Address:"}</label>
             <textarea
               readOnly
               rows={3}
@@ -56,7 +58,7 @@ export function URCDetailsModal({ isOpen, onClose, urc }) {
           </div>
 
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">Contact Person Name:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'संपर्क व्यक्ति का नाम:' : 'Contact Person Name:'}</label>
             <input
               type="text"
               readOnly
@@ -66,7 +68,7 @@ export function URCDetailsModal({ isOpen, onClose, urc }) {
           </div>
 
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">Mobile Number:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'मोबाइल संख्या:' : 'Mobile Number:'}</label>
             <input
               type="text"
               readOnly
@@ -76,7 +78,7 @@ export function URCDetailsModal({ isOpen, onClose, urc }) {
           </div>
 
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">Email:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'ईमेल:' : 'Email:'}</label>
             <input
               type="text"
               readOnly
@@ -92,7 +94,7 @@ export function URCDetailsModal({ isOpen, onClose, urc }) {
             onClick={onClose}
             className="btn btn-primary btn-sm"
           >
-            Close
+            {t('common.close')}
           </button>
         </div>
       </div>

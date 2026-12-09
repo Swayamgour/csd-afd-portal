@@ -1,14 +1,17 @@
 import React, { useRef, useState } from 'react';
 import { UploadCloud, FileText, Trash2, AlertCircle } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function FileUpload({
   label,
   accept = '.pdf,.jpg,.jpeg,.png',
   maxSizeMb = 5,
-  helperText = 'PDF, JPG up to 5MB',
+  helperText,
   onFileSelect,
   required = false
 }) {
+  const { isHindi } = useTranslation();
+  const resolvedHelperText = helperText ?? (isHindi ? `${maxSizeMb}MB तक PDF, JPG` : `PDF, JPG up to ${maxSizeMb}MB`);
   const [file, setFile] = useState(null);
   const [error, setError] = useState('');
   const inputRef = useRef(null);
@@ -18,7 +21,7 @@ export default function FileUpload({
     if (!selected) return;
 
     if (selected.size > maxSizeMb * 1024 * 1024) {
-      setError(`File size exceeds ${maxSizeMb}MB limit.`);
+      setError(isHindi ? `फ़ाइल का आकार ${maxSizeMb}MB सीमा से अधिक है।` : `File size exceeds ${maxSizeMb}MB limit.`);
       return;
     }
 
@@ -60,8 +63,8 @@ export default function FileUpload({
             className="sr"
           />
           <UploadCloud size={28} className="text-brand mb-1" aria-hidden="true" />
-          <p className="dropzone-text small font-medium">Click to upload or drag & drop</p>
-          <span className="muted small">{helperText}</span>
+          <p className="dropzone-text small font-medium">{isHindi ? 'अपलोड करने के लिए क्लिक करें या खींचकर छोड़ें' : 'Click to upload or drag & drop'}</p>
+          <span className="muted small">{resolvedHelperText}</span>
         </div>
       ) : (
         <div className="file-preview-card panel between">
@@ -70,7 +73,7 @@ export default function FileUpload({
             <div>
               <p className="file-name font-medium small mb-0">{file.name}</p>
               <span className="file-size muted small">
-                {(file.size / (1024 * 1024)).toFixed(2)} MB · Ready
+                {(file.size / (1024 * 1024)).toFixed(2)} MB · {isHindi ? 'तैयार' : 'Ready'}
               </span>
             </div>
           </div>
@@ -78,7 +81,7 @@ export default function FileUpload({
             type="button"
             className="icon-btn text-danger"
             onClick={removeFile}
-            aria-label="Remove uploaded file"
+            aria-label={isHindi ? 'अपलोड की गई फ़ाइल हटाएं' : 'Remove uploaded file'}
           >
             <Trash2 size={16} />
           </button>

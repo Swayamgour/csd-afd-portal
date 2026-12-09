@@ -1,6 +1,7 @@
 import React from "react";
 import { IdCard, Eye, EyeOff } from "lucide-react";
 import { Field, Section } from "./RegisterField.jsx";
+import { useTranslation } from "../../i18n/index.js";
 
 export function RegisterIdentitySection({
   f,
@@ -13,10 +14,11 @@ export function RegisterIdentitySection({
   showPanC,
   setShowPanC,
 }) {
+  const { isHindi } = useTranslation();
   return (
-    <Section n="3" title="Identity">
+    <Section n="3" title={isHindi ? "पहचान विवरण" : "Identity"}>
       <div className="reg-grid">
-        <Field id="pan" label="PAN number" req err={shown("pan")}>
+        <Field id="pan" label={isHindi ? "पैन नंबर (PAN)" : "PAN number"} req err={shown("pan")}>
           <div className="fld has-eye">
             <IdCard size={18} aria-hidden />
             <input
@@ -32,7 +34,7 @@ export function RegisterIdentitySection({
             <button
               type="button"
               className="eye"
-              aria-label={showPan ? "Hide PAN number" : "Show PAN number"}
+              aria-label={showPan ? (isHindi ? "पैन नंबर छिपाएं" : "Hide PAN number") : (isHindi ? "पैन नंबर दिखाएं" : "Show PAN number")}
               onClick={() => setShowPan(!showPan)}
             >
               {showPan ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -41,9 +43,9 @@ export function RegisterIdentitySection({
         </Field>
         <Field
           id="panC"
-          label="Confirm PAN number"
+          label={isHindi ? "पैन नंबर की पुष्टि करें" : "Confirm PAN number"}
           err={shown("panC")}
-          hint="( Copy paste is not allowed )"
+          hint={isHindi ? "(कॉपी-पेस्ट की अनुमति नहीं है)" : "( Copy paste is not allowed )"}
         >
           <div className="fld has-eye">
             <IdCard size={18} aria-hidden />
@@ -62,7 +64,7 @@ export function RegisterIdentitySection({
               type="button"
               className="eye"
               aria-label={
-                showPanC ? "Hide Confirm PAN number" : "Show Confirm PAN number"
+                showPanC ? (isHindi ? "पुनः दर्ज पैन छिपाएं" : "Hide Confirm PAN number") : (isHindi ? "पुनः दर्ज पैन दिखाएं" : "Show Confirm PAN number")
               }
               onClick={() => setShowPanC(!showPanC)}
             >

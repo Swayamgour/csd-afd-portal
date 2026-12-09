@@ -12,8 +12,10 @@ import { useImportOemProductsExcelMutation } from '../../redux/api/oemApi.js';
 import { useDownloadFirstAvailableMutation } from '../../redux/api/fileApi.js';
 import { useImportProductsExcelMutation } from '../../redux/api/productApi.js';
 import Loader, { LoaderIcon } from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function OemExcelImportPage() {
+  const { isHindi, locale } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const isOem = location.pathname.startsWith('/oem');
@@ -38,14 +40,14 @@ export default function OemExcelImportPage() {
   
   const breadcrumbs = isOem
     ? [
-        { label: 'OEM Portal', href: '/oem/dashboard' },
-        { label: 'Product Catalog', href: '/oem/products' },
-        { label: 'Excel Import' },
+        { label: isHindi ? 'OEM पोर्टल' : 'OEM Portal', href: '/oem/dashboard' },
+        { label: isHindi ? 'उत्पाद कैटलॉग' : 'Product Catalog', href: '/oem/products' },
+        { label: isHindi ? 'एक्सेल आयात' : 'Excel Import' },
       ]
     : [
-        { label: 'Portal Administration', href: '/csd/dashboard' },
-        { label: 'Product Catalogue', href: '/csd/products' },
-        { label: 'Excel Import' },
+        { label: isHindi ? 'पोर्टल प्रशासन' : 'Portal Administration', href: '/csd/dashboard' },
+        { label: isHindi ? 'उत्पाद कैटलॉग' : 'Product Catalogue', href: '/csd/products' },
+        { label: isHindi ? 'एक्सेल आयात' : 'Excel Import' },
       ];
 
   const handleFileChange = (e) => {
@@ -69,7 +71,7 @@ export default function OemExcelImportPage() {
 
   const handleUpload = async () => {
     if (!file) {
-      setError('Please select an Excel (.xlsx, .xls) or CSV file.');
+      setError(isHindi ? 'कृपया एक Excel (.xlsx, .xls) या CSV फ़ाइल चुनें।' : 'Please select an Excel (.xlsx, .xls) or CSV file.');
       return;
     }
 
@@ -83,7 +85,7 @@ export default function OemExcelImportPage() {
       const data = res?.data || res;
       setResult(data);
     } catch (err) {
-      setError(err?.data?.message || err?.message || 'Failed to import file. Please check sheet format.');
+      setError(err?.data?.message || err?.message || (isHindi ? 'फ़ाइल आयात करने में विफल। कृपया शीट प्रारूप जांचें।' : 'Failed to import file. Please check sheet format.'));
     } finally {
       setLoading(false);
     }
@@ -101,7 +103,7 @@ export default function OemExcelImportPage() {
       }).unwrap();
     } catch (err) {
       console.error('Template download failed:', err);
-      setError('Unable to download template. Please verify backend service is running.');
+      setError(isHindi ? 'टेम्पलेट डाउनलोड करने में असमर्थ। कृपया जांचें कि बैकएंड सेवा चल रही है।' : 'Unable to download template. Please verify backend service is running.');
     } finally {
       setDownloading(false);
     }
@@ -119,8 +121,8 @@ export default function OemExcelImportPage() {
   return (
     <div className="space-y-6" style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '40px' }}>
       <PageHeader
-        title="Product Excel Import"
-        subtitle="Sale Price / Base Price + Tax Class · Price to beneficiary is calculated automatically"
+        title={isHindi ? 'उत्पाद एक्सेल आयात' : 'Product Excel Import'}
+        subtitle={isHindi ? 'विक्रय मूल्य / मूल मूल्य + कर वर्ग · लाभार्थी के लिए मूल्य की गणना स्वतः होती है' : 'Sale Price / Base Price + Tax Class · Price to beneficiary is calculated automatically'}
         breadcrumbs={breadcrumbs}
         actions={
           <div className="flex items-center gap-2">
@@ -131,10 +133,10 @@ export default function OemExcelImportPage() {
               loading={downloading}
               onClick={handleDownloadTemplate}
             >
-              Download Sample Template
+              {isHindi ? 'नमूना टेम्पलेट डाउनलोड करें' : 'Download Sample Template'}
             </Button>
             <Button variant="outline" size="sm" icon={ArrowLeft} onClick={() => navigate(backUrl)}>
-              Back to Catalog
+              {isHindi ? 'कैटलॉग पर वापस जाएं' : 'Back to Catalog'}
             </Button>
           </div>
         }
@@ -146,11 +148,14 @@ export default function OemExcelImportPage() {
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-slate-800 font-semibold text-base">
               <ShieldCheck className="text-emerald-600" size={20} />
-              <span>Excel Format</span>
+              <span>{isHindi ? 'एक्सेल प्रारूप' : 'Excel Format'}</span>
             </div>
             <p className="text-sm text-slate-600 lh-relaxed maxw-3xl">
-              Upload one Excel sheet with one row per product. Price rule: the <b>Sale Price</b> is used; if it is empty the <b>Base Price</b> is used.
-              GST (CSD) and incidental charges are then added as per the product's <b>Tax Class</b> (TCS 1% above ₹10 Lakh), and that final amount is shown to the beneficiary.
+              {isHindi ? (
+                <>प्रति उत्पाद एक पंक्ति वाली एक Excel शीट अपलोड करें। मूल्य नियम: <b>Sale Price</b> का उपयोग होता है; यदि वह खाली है तो <b>Base Price</b> का उपयोग होता है। फिर उत्पाद के <b>Tax Class</b> के अनुसार GST (सीएसडी) और प्रासंगिक शुल्क जोड़े जाते हैं (₹10 लाख से ऊपर 1% TCS), और वह अंतिम राशि लाभार्थी को दिखाई जाती है।</>
+              ) : (
+                <>Upload one Excel sheet with one row per product. Price rule: the <b>Sale Price</b> is used; if it is empty the <b>Base Price</b> is used. GST (CSD) and incidental charges are then added as per the product&apos;s <b>Tax Class</b> (TCS 1% above ₹10 Lakh), and that final amount is shown to the beneficiary.</>
+              )}
             </p>
           </div>
           <Button
@@ -161,7 +166,7 @@ export default function OemExcelImportPage() {
             onClick={handleDownloadTemplate}
             className="flex-shrink-0"
           >
-            Download Template (.xlsx)
+            {isHindi ? 'टेम्पलेट डाउनलोड करें (.xlsx)' : 'Download Template (.xlsx)'}
           </Button>
         </div>
 
@@ -169,7 +174,7 @@ export default function OemExcelImportPage() {
           <div className="p-3 bg-info-soft border border-info-soft rounded-lg text-xs space-y-1">
             <div className="font-semibold text-info-strong flex items-center gap-tight">
               <Package size={14} className="text-info" />
-              <span>Columns</span>
+              <span>{isHindi ? 'कॉलम' : 'Columns'}</span>
             </div>
             <p className="text-blue-800">
               <b>Index</b>, <b>Nomenclature</b>, <b>Category</b>, <b>Firm Code</b>, <b>Name of firm</b>, <b>Engine Capacity (in CC)</b>, <b>Fuel Type</b>, <b>HSN Code</b>, <b>Color</b>,
@@ -181,7 +186,7 @@ export default function OemExcelImportPage() {
 
       {/* Main Upload / Results Area */}
       {!result ? (
-        <Card title="Upload Excel Workbook">
+        <Card title={isHindi ? 'एक्सेल कार्यपुस्तिका अपलोड करें' : 'Upload Excel Workbook'}>
           <div className="space-y-4">
             {/* Dropzone */}
             <div
@@ -202,16 +207,16 @@ export default function OemExcelImportPage() {
               />
               <FileSpreadsheet className={file ? 'text-emerald-600' : 'text-slate-400'} size={48} />
               <p className="mt-3 font-semibold text-slate-800 text-base">
-                {file ? file.name : 'Click to select or drag and drop Excel (.xlsx) / CSV file here'}
+                {file ? file.name : (isHindi ? 'Excel (.xlsx) / CSV फ़ाइल चुनने के लिए क्लिक करें या यहां खींचें व छोड़ें' : 'Click to select or drag and drop Excel (.xlsx) / CSV file here')}
               </p>
               <p className="text-xs text-slate-500 mt-1">
-                {file ? `${(file.size / 1024).toFixed(1)} KB` : 'Maximum file size: 20 MB · Supports Excel (.xlsx, .xls) and CSV'}
+                {file ? `${(file.size / 1024).toFixed(1)} KB` : (isHindi ? 'अधिकतम फ़ाइल आकार: 20 MB · Excel (.xlsx, .xls) और CSV समर्थित' : 'Maximum file size: 20 MB · Supports Excel (.xlsx, .xls) and CSV')}
               </p>
 
               {file && (
                 <div className="mt-4 flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 px-3 py-1 bg-ok-soft text-emerald-800 text-xs font-semibold pill">
-                    <Check size={13} /> Ready to process
+                    <Check size={13} /> {isHindi ? 'प्रोसेस करने के लिए तैयार' : 'Ready to process'}
                   </span>
                   <button
                     type="button"
@@ -221,7 +226,7 @@ export default function OemExcelImportPage() {
                     }}
                     className="text-xs text-red-600 hover-text-bad link-underline px-2 py-1"
                   >
-                    Remove file
+                    {isHindi ? 'फ़ाइल हटाएं' : 'Remove file'}
                   </button>
                 </div>
               )}
@@ -231,9 +236,9 @@ export default function OemExcelImportPage() {
               <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl text-info-strong text-sm flex items-center gap-3">
                 <Loader variant="inline" size="md" />
                 <div>
-                  <div className="font-semibold text-info-strong">Processing workbook...</div>
+                  <div className="font-semibold text-info-strong">{isHindi ? 'कार्यपुस्तिका प्रोसेस हो रही है...' : 'Processing workbook...'}</div>
                   <div className="text-xs text-info mt-hair">
-                    Validating columns, applying Tax Class and calculating the price to beneficiary.
+                    {isHindi ? 'कॉलम सत्यापित किए जा रहे हैं, कर वर्ग लागू हो रहा है और लाभार्थी मूल्य की गणना की जा रही है।' : 'Validating columns, applying Tax Class and calculating the price to beneficiary.'}
                   </div>
                 </div>
               </div>
@@ -248,7 +253,7 @@ export default function OemExcelImportPage() {
 
             <div className="flex items-center justify-end gap-3 pt-2">
               <Button variant="outline" onClick={handleReset} disabled={!file || loading}>
-                Clear
+                {isHindi ? 'साफ़ करें' : 'Clear'}
               </Button>
               <Button
                 variant="primary"
@@ -257,7 +262,9 @@ export default function OemExcelImportPage() {
                 disabled={!file}
                 onClick={handleUpload}
               >
-                {loading ? 'Processing & Running Scrutiny...' : 'Upload & Run Automated Scrutiny'}
+                {loading
+                  ? (isHindi ? 'प्रोसेस व जांच जारी है...' : 'Processing & Running Scrutiny...')
+                  : (isHindi ? 'अपलोड करें और स्वचालित जांच चलाएं' : 'Upload & Run Automated Scrutiny')}
               </Button>
             </div>
           </div>
@@ -270,18 +277,18 @@ export default function OemExcelImportPage() {
             <div className="flex items-center gap-3">
               <CheckCircle2 size={36} className="text-emerald-600 flex-shrink-0" />
               <div>
-                <h3 className="font-bold text-lg">Excel Workbook Successfully Processed</h3>
+                <h3 className="font-bold text-lg">{isHindi ? 'Excel कार्यपुस्तिका सफलतापूर्वक प्रोसेस हुई' : 'Excel Workbook Successfully Processed'}</h3>
                 <p className="text-xs text-emerald-700 mt-hair">
-                  Manufacturer / OEM: <b>{result.oemName || 'Identified OEM'}</b> · All products synchronized.
+                  {isHindi ? 'निर्माता / OEM:' : 'Manufacturer / OEM:'} <b>{result.oemName || (isHindi ? 'पहचाना गया OEM' : 'Identified OEM')}</b> · {isHindi ? 'सभी उत्पाद सिंक हो गए।' : 'All products synchronized.'}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 px-3 py-tight bg-ok-soft text-emerald-800 text-xs font-bold pill">
-                <ShieldCheck size={16} /> Import Complete
+                <ShieldCheck size={16} /> {isHindi ? 'आयात पूर्ण' : 'Import Complete'}
               </span>
               <Button variant="outline" size="sm" icon={RefreshCw} onClick={handleReset}>
-                Import Another File
+                {isHindi ? 'अन्य फ़ाइल आयात करें' : 'Import Another File'}
               </Button>
             </div>
           </div>
@@ -289,11 +296,11 @@ export default function OemExcelImportPage() {
           {/* Metric Stats Grid */}
           <div className="grid grid-cols-2 gap-4">
             <div className="p-4 bg-white border border-slate-200 rounded-xl shadow-sm text-center">
-              <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Products Created</p>
+              <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">{isHindi ? 'निर्मित उत्पाद' : 'Products Created'}</p>
               <p className="text-2xl font-bold text-slate-900 mt-1">{result.productsCreated || 0}</p>
             </div>
             <div className="p-4 bg-white border border-slate-200 rounded-xl shadow-sm text-center">
-              <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Products Updated</p>
+              <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">{isHindi ? 'अपडेट किए गए उत्पाद' : 'Products Updated'}</p>
               <p className="text-2xl font-bold text-slate-900 mt-1">{result.productsUpdated || 0}</p>
             </div>
           </div>
@@ -303,9 +310,9 @@ export default function OemExcelImportPage() {
             <div className="border-b border-slate-200 pb-2 mb-4">
               <Tabs
                 tabs={[
-                  { id: 'summary', label: 'Import Summary & Next Actions' },
-                  { id: 'scrutiny', label: `Automated Checks (${scrutiny?.checks?.length || 8})` },
-                  ...(result.products?.length ? [{ id: 'preview', label: `Imported Products (${result.products.length})` }] : []),
+                  { id: 'summary', label: isHindi ? 'आयात सारांश व अगली कार्रवाइयां' : 'Import Summary & Next Actions' },
+                  { id: 'scrutiny', label: isHindi ? `स्वचालित जांच (${scrutiny?.checks?.length || 8})` : `Automated Checks (${scrutiny?.checks?.length || 8})` },
+                  ...(result.products?.length ? [{ id: 'preview', label: isHindi ? `आयातित उत्पाद (${result.products.length})` : `Imported Products (${result.products.length})` }] : []),
                 ]}
                 activeTab={activeTab}
                 onChange={setActiveTab}
@@ -317,7 +324,11 @@ export default function OemExcelImportPage() {
               <div className="stack-lg">
                 {scrutiny?.invalidTaxClasses?.length > 0 && (
                   <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-warn">
-                    <b>{scrutiny.invalidTaxClasses.length}</b> product(s) have a missing / unknown Tax Class, so no tax was added: {scrutiny.invalidTaxClasses.slice(0, 10).map((t) => t.index).join(', ')}
+                    {isHindi ? (
+                      <><b>{scrutiny.invalidTaxClasses.length}</b> उत्पाद(ों) में कर वर्ग अनुपस्थित / अज्ञात है, इसलिए कोई कर नहीं जोड़ा गया: {scrutiny.invalidTaxClasses.slice(0, 10).map((t) => t.index).join(', ')}</>
+                    ) : (
+                      <><b>{scrutiny.invalidTaxClasses.length}</b> product(s) have a missing / unknown Tax Class, so no tax was added: {scrutiny.invalidTaxClasses.slice(0, 10).map((t) => t.index).join(', ')}</>
+                    )}
                   </div>
                 )}
                 {result.errors?.length > 0 && (
@@ -328,7 +339,7 @@ export default function OemExcelImportPage() {
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <Button variant="primary" icon={Package} onClick={() => navigate(backUrl)}>
-                    View in Product Catalog
+                    {isHindi ? 'उत्पाद कैटलॉग में देखें' : 'View in Product Catalog'}
                   </Button>
                 </div>
               </div>
@@ -338,8 +349,10 @@ export default function OemExcelImportPage() {
             {activeTab === 'scrutiny' && (
               <div className="space-y-4">
                 <div className="p-3 bg-info-soft border border-blue-200 rounded-lg text-xs text-info-strong">
-                  <span className="font-semibold">Automated checks:</span>{' '}
-                  All rules are automatically applied during file intake to prevent pricing discrepancies, formula breaks, and duplicate rows.
+                  <span className="font-semibold">{isHindi ? 'स्वचालित जांच:' : 'Automated checks:'}</span>{' '}
+                  {isHindi
+                    ? 'मूल्य विसंगतियों, फ़ॉर्मूला त्रुटियों और डुप्लिकेट पंक्तियों को रोकने के लिए फ़ाइल इनटेक के दौरान सभी नियम स्वतः लागू होते हैं।'
+                    : 'All rules are automatically applied during file intake to prevent pricing discrepancies, formula breaks, and duplicate rows.'}
                 </div>
 
                 <div className="grid grid-cols-1 cols-md-2 gap-3">
@@ -374,7 +387,9 @@ export default function OemExcelImportPage() {
                   <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-warn flex items-center gap-2">
                     <AlertTriangle size={16} className="flex-shrink-0 text-amber-600" />
                     <span>
-                      Cleaned <b>{scrutiny.formulaErrorsCleaned}</b> formula error cells (#REF!, #VALUE!, #N/A) automatically.
+                      {isHindi
+                        ? <>स्वतः <b>{scrutiny.formulaErrorsCleaned}</b> फ़ॉर्मूला त्रुटि कक्ष (#REF!, #VALUE!, #N/A) साफ़ किए गए।</>
+                        : <>Cleaned <b>{scrutiny.formulaErrorsCleaned}</b> formula error cells (#REF!, #VALUE!, #N/A) automatically.</>}
                     </span>
                   </div>
                 )}
@@ -387,11 +402,11 @@ export default function OemExcelImportPage() {
                 <table className="w-full text-left text-xs table-collapse">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                      <th className="py-snug px-3">Index No</th>
-                      <th className="py-snug px-3">Vehicle Model / Variant</th>
-                      <th className="py-snug px-3">Category</th>
-                      <th className="py-snug px-3 text-right">Price (Sale / Base)</th>
-                      <th className="py-snug px-3 text-right">Price to Beneficiary</th>
+                      <th className="py-snug px-3">{isHindi ? 'इंडेक्स सं.' : 'Index No'}</th>
+                      <th className="py-snug px-3">{isHindi ? 'वाहन मॉडल / वेरिएंट' : 'Vehicle Model / Variant'}</th>
+                      <th className="py-snug px-3">{isHindi ? 'श्रेणी' : 'Category'}</th>
+                      <th className="py-snug px-3 text-right">{isHindi ? 'मूल्य (विक्रय / मूल)' : 'Price (Sale / Base)'}</th>
+                      <th className="py-snug px-3 text-right">{isHindi ? 'लाभार्थी मूल्य' : 'Price to Beneficiary'}</th>
                     </tr>
                   </thead>
                   <tbody className="rows-divided text-slate-800">
@@ -401,10 +416,10 @@ export default function OemExcelImportPage() {
                         <td className="py-2 px-3">{p.name}</td>
                         <td className="py-2 px-3">{p.category || 'CAR'}</td>
                         <td className="py-2 px-3 text-right font-medium">
-                          {p.price ? `₹${Number(p.price).toLocaleString('en-IN')}` : '—'}
+                          {p.price ? `₹${Number(p.price).toLocaleString(locale)}` : '—'}
                         </td>
                         <td className="py-2 px-3 text-right font-bold">
-                          {p.priceToCustomer ? `₹${Number(p.priceToCustomer).toLocaleString('en-IN')}` : '—'}
+                          {p.priceToCustomer ? `₹${Number(p.priceToCustomer).toLocaleString(locale)}` : '—'}
                         </td>
                       </tr>
                     ))}

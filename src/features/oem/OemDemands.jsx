@@ -9,8 +9,10 @@ import Button from '../../components/common/Button.jsx';
 import { formatCurrency } from '../../utils/formatters.js';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useGetOemDemandsQuery } from '../../redux/api/oemApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function OemDemands() {
+  const { isHindi } = useTranslation();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 400);
@@ -41,14 +43,14 @@ export default function OemDemands() {
 
   const columns = [
     {
-      header: 'Demand Reference',
+      header: isHindi ? 'मांग संदर्भ' : 'Demand Reference',
       accessor: 'demandNo',
       render: (r) => (
         <span className="font-semibold text-brand font-mono">{r.demandNo || r._id}</span>
       ),
     },
     {
-      header: 'Model Requested',
+      header: isHindi ? 'अनुरोधित मॉडल' : 'Model Requested',
       accessor: 'productSnapshot',
       render: (r) => (
         <div>
@@ -62,7 +64,7 @@ export default function OemDemands() {
       ),
     },
     {
-      header: 'Allotted Showroom',
+      header: isHindi ? 'आवंटित शोरूम' : 'Allotted Showroom',
       accessor: 'dealerId',
       render: (r) => (
         <div>
@@ -72,12 +74,12 @@ export default function OemDemands() {
       ),
     },
     {
-      header: 'Regional Depot',
+      header: isHindi ? 'क्षेत्रीय डिपो' : 'Regional Depot',
       accessor: 'depotId',
       render: (r) => r.depotId?.name || '—',
     },
     {
-      header: 'Sanction Value',
+      header: isHindi ? 'स्वीकृत मूल्य' : 'Sanction Value',
       accessor: 'totalAmount',
       render: (r) => (
         <span className="font-mono font-medium text-slate-900">
@@ -86,7 +88,7 @@ export default function OemDemands() {
       ),
     },
     {
-      header: 'Fulfillment Status',
+      header: isHindi ? 'पूर्ति स्थिति' : 'Fulfillment Status',
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
@@ -112,11 +114,11 @@ export default function OemDemands() {
   return (
     <div className="oem-demands-page space-y-6">
       <PageHeader
-        title="OEM Institutional Demand Pipeline"
-        subtitle="Defence personnel sanctioned demands under OEM rate contract prior to supply order issue"
+        title={isHindi ? 'OEM संस्थागत मांग पाइपलाइन' : 'OEM Institutional Demand Pipeline'}
+        subtitle={isHindi ? 'सप्लाई ऑर्डर जारी होने से पहले OEM दर अनुबंध के तहत रक्षा कर्मियों की स्वीकृत मांगें' : 'Defence personnel sanctioned demands under OEM rate contract prior to supply order issue'}
         breadcrumbs={[
-          { label: 'OEM Portal', href: '/oem/dashboard' },
-          { label: 'Demands' },
+          { label: isHindi ? 'OEM पोर्टल' : 'OEM Portal', href: '/oem/dashboard' },
+          { label: isHindi ? 'मांगें' : 'Demands' },
         ]}
         actions={
           <Button
@@ -126,7 +128,7 @@ export default function OemDemands() {
             loading={isFetching}
             onClick={() => refetch()}
           >
-            Sync Pipeline
+            {isHindi ? 'पाइपलाइन सिंक करें' : 'Sync Pipeline'}
           </Button>
         }
       />
@@ -139,7 +141,7 @@ export default function OemDemands() {
               <input
                 type="text"
                 className="form-control pl-9"
-                placeholder="Search by demand no..."
+                placeholder={isHindi ? 'मांग सं. से खोजें...' : 'Search by demand no...'}
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
@@ -155,13 +157,13 @@ export default function OemDemands() {
                 setPage(1);
               }}
             >
-              <option value="">All Statuses</option>
-              <option value="CREATED">Created</option>
-              <option value="PAYMENT_PENDING">Payment Pending</option>
-              <option value="APPROVED">Approved</option>
-              <option value="SUPPLY_ORDER_ISSUED">Supply Order Issued</option>
-              <option value="PROCESSING">Processing</option>
-              <option value="COMPLETED">Completed</option>
+              <option value="">{isHindi ? 'सभी स्थितियां' : 'All Statuses'}</option>
+              <option value="CREATED">{isHindi ? 'निर्मित' : 'Created'}</option>
+              <option value="PAYMENT_PENDING">{isHindi ? 'भुगतान लंबित' : 'Payment Pending'}</option>
+              <option value="APPROVED">{isHindi ? 'स्वीकृत' : 'Approved'}</option>
+              <option value="SUPPLY_ORDER_ISSUED">{isHindi ? 'सप्लाई ऑर्डर जारी' : 'Supply Order Issued'}</option>
+              <option value="PROCESSING">{isHindi ? 'प्रक्रियाधीन' : 'Processing'}</option>
+              <option value="COMPLETED">{isHindi ? 'पूर्ण' : 'Completed'}</option>
             </select>
           </div>
         </div>
@@ -185,8 +187,8 @@ export default function OemDemands() {
               setPage(1);
             },
           }}
-          emptyTitle="No demands found"
-          emptyText="No defence demands matching your query were found."
+          emptyTitle={isHindi ? 'कोई मांग नहीं मिली' : 'No demands found'}
+          emptyText={isHindi ? 'आपकी खोज से मेल खाने वाली कोई रक्षा मांग नहीं मिली।' : 'No defence demands matching your query were found.'}
         />
       </Card>
     </div>

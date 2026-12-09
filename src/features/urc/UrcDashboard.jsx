@@ -12,8 +12,10 @@ import Button from '../../components/common/Button.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useGetOrdersQuery, useGetDemandsQuery } from '../../redux/api/demandApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function UrcDashboard() {
+  const { t, locale, isHindi } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -53,7 +55,7 @@ export default function UrcDashboard() {
 
   const orderColumns = [
     {
-      header: 'Order Number',
+      header: t('beneficiary.orders.orderNo'),
       accessor: 'orderNo',
       render: (r) => (
         <span className="portal-text-brand font-semibold">
@@ -62,7 +64,7 @@ export default function UrcDashboard() {
       ),
     },
     {
-      header: 'Demand Number',
+      header: t('beneficiary.demands.demandNo'),
       accessor: 'demandId',
       render: (r) => (
         <span className="portal-text-slate font-semibold">
@@ -71,12 +73,12 @@ export default function UrcDashboard() {
       ),
     },
     {
-      header: 'Beneficiary',
+      header: isHindi ? 'लाभार्थी' : 'Beneficiary',
       accessor: 'beneficiary',
       render: (r) => (
         <div>
           <span className="portal-profile-name font-semibold">
-            {r.beneficiaryId?.name || 'Authorized Beneficiary'}
+            {r.beneficiaryId?.name || (isHindi ? 'अधिकृत लाभार्थी' : 'Authorized Beneficiary')}
           </span>
           <span className="portal-subtext-muted fs-xs">
             {r.beneficiaryId?.serviceNumber || ''}
@@ -85,51 +87,51 @@ export default function UrcDashboard() {
       ),
     },
     {
-      header: 'Product',
+      header: t('beneficiary.demands.product'),
       accessor: 'product',
       render: (r) => (
         <div className="truncate-max-w-160">
-          {r.productId?.name || 'AFD Vehicle/Item'}
+          {r.productId?.name || (isHindi ? 'AFD वाहन/आइटम' : 'AFD Vehicle/Item')}
         </div>
       ),
     },
     {
-      header: 'Quantity',
+      header: isHindi ? 'मात्रा' : 'Quantity',
       accessor: 'quantity',
       render: (r) => r.quantity || 1,
     },
     {
-      header: 'Dealer',
+      header: isHindi ? 'डीलर' : 'Dealer',
       accessor: 'dealer',
-      render: (r) => r.dealerId?.name || 'Authorized Dealership',
+      render: (r) => r.dealerId?.name || t('checkout.summary.authorizedDealerFallback'),
     },
     {
-      header: 'Depot',
+      header: isHindi ? 'डिपो' : 'Depot',
       accessor: 'depot',
-      render: (r) => r.depotId?.name || 'Regional Depot',
+      render: (r) => r.depotId?.name || (isHindi ? 'क्षेत्रीय डिपो' : 'Regional Depot'),
     },
     {
-      header: 'Amount',
+      header: t('common.amount'),
       accessor: 'totalAmount',
-      render: (r) => `₹ ${Number(r.totalAmount || 0).toLocaleString('en-IN')}`,
+      render: (r) => `₹ ${Number(r.totalAmount || 0).toLocaleString(locale)}`,
     },
     {
-      header: 'Status',
+      header: t('common.status'),
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
     {
-      header: 'Date',
+      header: t('common.date'),
       accessor: 'createdAt',
-      render: (r) => (r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-IN') : 'Recent'),
+      render: (r) => (r.createdAt ? new Date(r.createdAt).toLocaleDateString(locale) : (isHindi ? 'हाल ही में' : 'Recent')),
     },
   ];
 
   return (
     <div className="dashboard-page urc-dashboard-page pb-3xl">
       <PageHeader
-        title={`Unit Run Canteen (URC) Operations · ${user?.urc || 'Delhi Cantt Station URC'}`}
-        subtitle={`Officer-in-Charge: ${user?.name || 'URC Official'} · Local Station Delivery & Handover Desk`}
+        title={`${t('portals.urc.dashboardTitle')} · ${user?.urc || (isHindi ? 'दिल्ली कैंट स्टेशन URC' : 'Delhi Cantt Station URC')}`}
+        subtitle={`${isHindi ? 'प्रभारी अधिकारी:' : 'Officer-in-Charge:'} ${user?.name || (isHindi ? 'यूआरसी अधिकारी' : 'URC Official')} · ${isHindi ? 'स्थानीय स्टेशन डिलीवरी एवं हैंडओवर डेस्क' : 'Local Station Delivery & Handover Desk'}`}
         actions={
           <div className="portal-flex-align-center-gap-sm">
             <Button
@@ -142,11 +144,11 @@ export default function UrcDashboard() {
               disabled={fetchingOrders}
             >
               {fetchingOrders ? <Loader variant="inline" size="sm" className="mr-xs" /> : <RefreshCw size={14} className="mr-xs" />}
-              {fetchingOrders ? 'Syncing...' : 'Sync Orders'}
+              {fetchingOrders ? (isHindi ? 'सिंक हो रहा है...' : 'Syncing...') : (isHindi ? 'ऑर्डर सिंक करें' : 'Sync Orders')}
             </Button>
             <Link to="/urc/orders">
               <Button variant="primary" size="sm">
-                View All Orders ({receivedOrdersCount})
+                {isHindi ? `सभी ऑर्डर देखें (${receivedOrdersCount})` : `View All Orders (${receivedOrdersCount})`}
               </Button>
             </Link>
           </div>
@@ -158,41 +160,41 @@ export default function UrcDashboard() {
       {/* 5 SCOPED URC SUMMARY CARDS */}
       <div className="kpi-grid">
         <StatCard
-          title="Received Orders"
+          title={isHindi ? 'प्राप्त ऑर्डर' : 'Received Orders'}
           value={String(receivedOrdersCount)}
-          subtext="Assigned to this URC"
+          subtext={isHindi ? 'इस यूआरसी को आवंटित' : 'Assigned to this URC'}
           icon={Truck}
           variant="primary"
           onClick={() => navigate('/urc/orders')}
         />
         <StatCard
-          title="Processing"
+          title={isHindi ? 'प्रक्रियाधीन' : 'Processing'}
           value={String(processingCount)}
-          subtext="Under Dealer Allocation"
+          subtext={isHindi ? 'डीलर आवंटन के अंतर्गत' : 'Under Dealer Allocation'}
           icon={Clock}
           variant="warning"
           onClick={() => navigate('/urc/orders')}
         />
         <StatCard
-          title="Ready for Handover"
+          title={isHindi ? 'हैंडओवर हेतु तैयार' : 'Ready for Handover'}
           value={String(readyCount)}
-          subtext="At Dealership Showroom"
+          subtext={isHindi ? 'डीलर शोरूम पर' : 'At Dealership Showroom'}
           icon={Package}
           variant="success"
           onClick={() => navigate('/urc/orders')}
         />
         <StatCard
-          title="Completed Orders"
+          title={isHindi ? 'पूर्ण ऑर्डर' : 'Completed Orders'}
           value={String(completedCount)}
-          subtext="Delivered to Beneficiary"
+          subtext={isHindi ? 'लाभार्थी को वितरित' : 'Delivered to Beneficiary'}
           icon={CheckCircle2}
           variant="success"
           onClick={() => navigate('/urc/orders')}
         />
         <StatCard
-          title="Pending Allocation"
+          title={isHindi ? 'आवंटन लंबित' : 'Pending Allocation'}
           value={String(pendingCount)}
-          subtext="Awaiting Dealer Action"
+          subtext={isHindi ? 'डीलर कार्रवाई प्रतीक्षित' : 'Awaiting Dealer Action'}
           icon={FileText}
           variant="default"
           onClick={() => navigate('/urc/orders')}
@@ -201,11 +203,11 @@ export default function UrcDashboard() {
 
       {/* URC ORDER TABLE */}
       <Card
-        title="Station Order Processing Queue"
-        subtitle="Operational supply orders routed through your designated CSD Depot"
+        title={isHindi ? 'स्टेशन ऑर्डर प्रसंस्करण कतार' : 'Station Order Processing Queue'}
+        subtitle={isHindi ? 'आपके निर्धारित सीएसडी डिपो से भेजे गए परिचालन सप्लाई ऑर्डर' : 'Operational supply orders routed through your designated CSD Depot'}
         actions={
           <Link to="/urc/orders" className="portal-link-brand font-semibold">
-            Full Order Registry →
+            {isHindi ? 'संपूर्ण ऑर्डर पंजी →' : 'Full Order Registry →'}
           </Link>
         }
       >
@@ -213,7 +215,7 @@ export default function UrcDashboard() {
           columns={orderColumns}
           data={orders}
           loading={loading}
-          emptyText="No active supply orders assigned to your URC station."
+          emptyText={isHindi ? 'आपके यूआरसी स्टेशन पर कोई सक्रिय सप्लाई ऑर्डर आवंटित नहीं है।' : 'No active supply orders assigned to your URC station.'}
         />
       </Card>
     </div>

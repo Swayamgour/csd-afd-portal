@@ -12,8 +12,10 @@ import { gatewayLabel } from '../../utils/gatewayCheckout.js';
 import { getErrorMessage } from '../../utils/apiError.js';
 import { useGetPaymentsQuery, useReverifyGatewayPaymentMutation } from '../../redux/api/paymentApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function CsdPayments() {
+  const { isHindi } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const navigate = useNavigate();
@@ -42,12 +44,12 @@ export default function CsdPayments() {
     const pending = payments.filter((p) => p.status === 'INITIATED' || p.status === 'PENDING').length;
 
     return [
-      { title: 'Total Transactions', value: total, subtitle: 'All Payment Gateways' },
-      { title: 'Realized & Reconciled', value: success, subtitle: `${total > 0 ? Math.round((success / total) * 100) : 0}% Realization Rate` },
-      { title: 'Treasury Volume', value: formatCurrency(totalAmt, 2), subtitle: 'Verified Receipts' },
-      { title: 'Pending Settlement', value: pending, subtitle: 'In Clearance' },
+      { title: isHindi ? 'कुल लेनदेन' : 'Total Transactions', value: total, subtitle: isHindi ? 'सभी भुगतान गेटवे' : 'All Payment Gateways' },
+      { title: isHindi ? 'प्राप्त व समायोजित' : 'Realized & Reconciled', value: success, subtitle: isHindi ? `${total > 0 ? Math.round((success / total) * 100) : 0}% प्राप्ति दर` : `${total > 0 ? Math.round((success / total) * 100) : 0}% Realization Rate` },
+      { title: isHindi ? 'कोषागार राशि' : 'Treasury Volume', value: formatCurrency(totalAmt, 2), subtitle: isHindi ? 'सत्यापित रसीदें' : 'Verified Receipts' },
+      { title: isHindi ? 'निपटान लंबित' : 'Pending Settlement', value: pending, subtitle: isHindi ? 'समाशोधन में' : 'In Clearance' },
     ];
-  }, [payments]);
+  }, [payments, isHindi]);
 
   const showNotice = (type, text) => {
     setNotice({ type, text });
@@ -58,24 +60,34 @@ export default function CsdPayments() {
     try {
       const out = await reverifyPayment(payment._id || payment.id).unwrap();
       if (out?.verifyUnavailable || out?.result === 'VERIFY_UNAVAILABLE') {
-        showNotice('error', `Gateway status verification unavailable right now for ${payment.paymentNo || payment._id}. Check gateway query configuration or retry later.`);
+        showNotice(
+          'error',
+          isHindi
+            ? `${payment.paymentNo || payment._id} के लिए गेटवे स्थिति सत्यापन अभी अनुपलब्ध है। गेटवे क्वेरी कॉन्फ़िगरेशन जांचें या बाद में पुनः प्रयास करें।`
+            : `Gateway status verification unavailable right now for ${payment.paymentNo || payment._id}. Check gateway query configuration or retry later.`
+        );
       } else {
-        showNotice('success', `Transaction ${payment.paymentNo || payment._id} verified with gateway (${out?.status || 'UPDATED'}).`);
+        showNotice(
+          'success',
+          isHindi
+            ? `लेनदेन ${payment.paymentNo || payment._id} गेटवे से सत्यापित हो गया (${out?.status || 'UPDATED'})।`
+            : `Transaction ${payment.paymentNo || payment._id} verified with gateway (${out?.status || 'UPDATED'}).`
+        );
       }
       refetch();
     } catch (err) {
-      showNotice('error', getErrorMessage(err, 'Failed to verify gateway transaction.'));
+      showNotice('error', getErrorMessage(err, isHindi ? 'गेटवे लेनदेन सत्यापित करने में विफल।' : 'Failed to verify gateway transaction.'));
     }
   };
 
   const columns = [
     {
-      header: 'Receipt / Payment No',
+      header: isHindi ? 'रसीद / भुगतान सं.' : 'Receipt / Payment No',
       accessor: 'paymentNo',
       render: (row) => <span className="font-mono font-bold text-brand">{row.paymentNo || row._id?.slice(-8)}</span>,
     },
     {
-      header: 'Demand Ref',
+      header: isHindi ? 'मांग संदर्भ' : 'Demand Ref',
       accessor: 'demandId',
       render: (row) => (
         <span className="font-mono text-xs font-semibold text-slate-700">
@@ -84,12 +96,12 @@ export default function CsdPayments() {
       ),
     },
     {
-      header: 'Beneficiary',
+      header: isHindi ? 'लाभार्थी' : 'Beneficiary',
       accessor: 'beneficiaryId',
       render: (row) => (
         <div>
           <span className="font-semibold text-xs block text-ink">
-            {row.beneficiaryId?.name || row.beneficiaryId?.fullName || 'Applicant'}
+            {row.beneficiaryId?.name || row.beneficiaryId?.fullName || (isHindi ? 'आवेदक' : 'Applicant')}
           </span>
           <span className="text-tiny text-muted font-mono">
             {row.beneficiaryId?.cardId || row.beneficiaryId?.serviceNumber || ''}
@@ -98,7 +110,7 @@ export default function CsdPayments() {
       ),
     },
     {
-      header: 'Amount Realized',
+      header: isHindi ? 'प्राप्त राशि' : 'Amount Realized',
       accessor: 'amount',
       render: (row) => (
         <span className="font-bold font-mono text-xs text-green-700">
@@ -107,7 +119,7 @@ export default function CsdPayments() {
       ),
     },
     {
-      header: 'Channel & Gateway Ref',
+      header: isHindi ? 'चैनल व गेटवे संदर्भ' : 'Channel & Gateway Ref',
       accessor: 'method',
       render: (row) => (
         <div>
@@ -115,23 +127,23 @@ export default function CsdPayments() {
             {row.provider ? gatewayLabel(row.provider) : row.method || 'ONLINE'}
           </span>
           <div className="text-tiny font-mono text-slate-500 mt-hair">
-            {row.transferDetails?.self?.utrNumber || row.gatewayTxnId || row.gatewayOrderId || 'Direct Treasury'}
+            {row.transferDetails?.self?.utrNumber || row.gatewayTxnId || row.gatewayOrderId || (isHindi ? 'प्रत्यक्ष कोषागार' : 'Direct Treasury')}
           </div>
           {row.gatewayOrderId && row.gatewayTxnId && (
             <div className="text-tiny font-mono text-slate-400">
-              Ord: {row.gatewayOrderId}
+              {isHindi ? 'ऑर्डर:' : 'Ord:'} {row.gatewayOrderId}
             </div>
           )}
         </div>
       ),
     },
     {
-      header: 'Transaction Date',
+      header: isHindi ? 'लेनदेन दिनांक' : 'Transaction Date',
       accessor: 'createdAt',
       render: (row) => <span className="text-xs text-muted font-mono">{formatDate(row.paidAt || row.createdAt)}</span>,
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (row) => (
         <Badge variant={row.status === 'SUCCESS' || row.status === 'VERIFIED' ? 'success' : row.status === 'FAILED' ? 'danger' : row.status === 'REFUNDED' || row.status === 'PARTIALLY_REFUNDED' ? 'info' : 'warning'}>
@@ -140,7 +152,7 @@ export default function CsdPayments() {
       ),
     },
     {
-      header: 'Reconciliation',
+      header: isHindi ? 'समायोजन' : 'Reconciliation',
       accessor: '_id',
       render: (row) => (
         <div className="csd-action-row">
@@ -148,13 +160,13 @@ export default function CsdPayments() {
             type="button"
             className="csd-btn-action-view"
             onClick={() => navigate(`/csd/payments/${row._id || row.id}`)}
-            title="Inspect Payment Details"
+            title={isHindi ? 'भुगतान विवरण देखें' : 'Inspect Payment Details'}
           >
-            <Eye size={13} /> View
+            <Eye size={13} /> {isHindi ? 'देखें' : 'View'}
           </button>
           {['SUCCESS', 'VERIFIED'].includes(row.status) ? (
             <span className="csd-badge-active" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-              <CheckCircle2 size={13} /> Reconciled
+              <CheckCircle2 size={13} /> {isHindi ? 'समायोजित' : 'Reconciled'}
             </span>
           ) : ['REFUNDED', 'PARTIALLY_REFUNDED'].includes(row.status) ? (
             <span className="text-tiny text-slate-600 font-medium">{row.status.replace('_', ' ')}</span>
@@ -164,13 +176,13 @@ export default function CsdPayments() {
               className="csd-btn-action-edit"
               onClick={() => handleVerify(row)}
               disabled={isVerifying}
-              title="Verify & Reconcile against Gateway"
+              title={isHindi ? 'गेटवे से सत्यापित व समायोजित करें' : 'Verify & Reconcile against Gateway'}
             >
               {isVerifying ? <Loader variant="inline" size="sm" /> : <RotateCcw size={13} />}
-              <span>Verify & Reconcile</span>
+              <span>{isHindi ? 'सत्यापित व समायोजित करें' : 'Verify & Reconcile'}</span>
             </button>
           ) : (
-            <span className="text-tiny text-muted font-medium">Awaiting Depot</span>
+            <span className="text-tiny text-muted font-medium">{isHindi ? 'डिपो प्रतीक्षित' : 'Awaiting Depot'}</span>
           )}
         </div>
       ),
@@ -180,11 +192,11 @@ export default function CsdPayments() {
   return (
     <div className="csd-payments-page space-y-6">
       <PageHeader
-        title="National Treasury & Cyber Payment Directorate"
-        subtitle="Daily automated reconciliation of Bharatkosh, Cyber Treasury, and institutional defense remittances."
+        title={isHindi ? 'राष्ट्रीय कोषागार एवं साइबर भुगतान निदेशालय' : 'National Treasury & Cyber Payment Directorate'}
+        subtitle={isHindi ? 'भारतकोश, साइबर कोषागार और संस्थागत रक्षा प्रेषणों का दैनिक स्वचालित समायोजन।' : 'Daily automated reconciliation of Bharatkosh, Cyber Treasury, and institutional defense remittances.'}
         breadcrumbs={[
-          { label: 'Portal Administration', href: '/admin/dashboard' },
-          { label: 'Payment Registry' },
+          { label: isHindi ? 'पोर्टल प्रशासन' : 'Portal Administration', href: '/admin/dashboard' },
+          { label: isHindi ? 'भुगतान रजिस्ट्री' : 'Payment Registry' },
         ]}
         actions={
           <Button
@@ -192,10 +204,10 @@ export default function CsdPayments() {
             size="sm"
             onClick={() => refetch()}
             disabled={isFetching}
-            title="Refresh Transactions"
+            title={isHindi ? 'लेनदेन ताज़ा करें' : 'Refresh Transactions'}
           >
             {isFetching ? <Loader variant="inline" size="sm" className="mr-xs" /> : <RefreshCw size={14} className="mr-xs" />}
-            {isFetching ? 'Syncing...' : 'Sync Payments'}
+            {isFetching ? (isHindi ? 'सिंक हो रहा है...' : 'Syncing...') : (isHindi ? 'भुगतान सिंक करें' : 'Sync Payments')}
           </Button>
         }
       />
@@ -233,7 +245,7 @@ export default function CsdPayments() {
             <Search className="absolute left-3 icon-center-y h-4 w-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by Payment No, Demand, or UTR..."
+              placeholder={isHindi ? 'भुगतान सं., मांग या UTR से खोजें...' : 'Search by Payment No, Demand, or UTR...'}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="form-control pl-9"
@@ -246,12 +258,12 @@ export default function CsdPayments() {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="form-control"
             >
-              <option value="">All Payment Statuses</option>
-              <option value="SUCCESS">Success / Verified</option>
-              <option value="INITIATED">Initiated</option>
-              <option value="PENDING">Pending</option>
-              <option value="FAILED">Failed</option>
-              <option value="REFUNDED">Refunded</option>
+              <option value="">{isHindi ? 'सभी भुगतान स्थितियां' : 'All Payment Statuses'}</option>
+              <option value="SUCCESS">{isHindi ? 'सफल / सत्यापित' : 'Success / Verified'}</option>
+              <option value="INITIATED">{isHindi ? 'प्रारंभित' : 'Initiated'}</option>
+              <option value="PENDING">{isHindi ? 'लंबित' : 'Pending'}</option>
+              <option value="FAILED">{isHindi ? 'विफल' : 'Failed'}</option>
+              <option value="REFUNDED">{isHindi ? 'वापस (रिफंड)' : 'Refunded'}</option>
             </select>
 
             {(statusFilter || searchTerm) && (
@@ -262,7 +274,7 @@ export default function CsdPayments() {
                 }}
                 className="text-xs text-rose-600 hover-text-bad font-medium px-2 py-1 rounded"
               >
-                Reset Filters
+                {isHindi ? 'फ़िल्टर रीसेट करें' : 'Reset Filters'}
               </button>
             )}
           </div>
@@ -270,14 +282,17 @@ export default function CsdPayments() {
       </Card>
 
       {/* Main Table */}
-      <Card title="Payment & Treasury Transactions" subtitle={`Showing ${payments.length} transactions from database`}>
+      <Card
+        title={isHindi ? 'भुगतान व कोषागार लेनदेन' : 'Payment & Treasury Transactions'}
+        subtitle={isHindi ? `डेटाबेस से ${payments.length} लेनदेन प्रदर्शित` : `Showing ${payments.length} transactions from database`}
+      >
         {isLoading ? (
-          <Loader label="Loading transactions from server" />
+          <Loader label={isHindi ? 'सर्वर से लेनदेन लोड हो रहे हैं' : 'Loading transactions from server'} />
         ) : payments.length === 0 ? (
           <div className="p-12 text-center text-slate-400">
             <CreditCard className="w-12 h-12 mx-auto mb-2 text-slate-300" />
-            <p className="font-semibold text-sm text-slate-600">No payment transactions match filter</p>
-            <p className="text-xs text-slate-400 mt-1">Try clearing your filters</p>
+            <p className="font-semibold text-sm text-slate-600">{isHindi ? 'फ़िल्टर से कोई भुगतान लेनदेन मेल नहीं खाता' : 'No payment transactions match filter'}</p>
+            <p className="text-xs text-slate-400 mt-1">{isHindi ? 'अपने फ़िल्टर साफ़ करने का प्रयास करें' : 'Try clearing your filters'}</p>
           </div>
         ) : (
           <DataTable columns={columns} data={payments} />

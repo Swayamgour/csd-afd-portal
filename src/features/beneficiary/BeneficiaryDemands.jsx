@@ -10,9 +10,11 @@ import { useGetDemandsQuery } from '../../redux/api/demandApi.js';
 import { getErrorMessage } from '../../utils/apiError.js';
 import { isPayable } from '../../utils/demandStatus.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 const isAwaitingApproval = (d) => (d.status || '').toUpperCase() === 'CREATED';
 
 export function BeneficiaryDemands() {
+  const { t, locale, isHindi } = useTranslation();
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
@@ -215,23 +217,13 @@ export function BeneficiaryDemands() {
     <div className="beneficiary-demands-page">
       {/* 1. Header Bar */}
       <PageHeader
-        title="My AFD Demands"
-        subtitle="Track your demands from depot approval and payment to supply order and delivery."
+        title={t('beneficiary.demands.title')}
+        subtitle={t('beneficiary.demands.subtitle')}
         actions={
           <div className="flex items-center gap-2">
-            {/* <Button
-              variant="outline"
-              size="sm"
-              onClick={() => refetch()}
-              disabled={isFetching}
-              title="Refresh demands data from backend"
-            >
-              {isFetching ? <Loader variant="inline" size="sm" /> : <RefreshCw size={14} />}
-              <span className="show-sm-inline">Refresh</span>
-            </Button> */}
             <Link to="/products" className="btn btn-primary font-bold">
               <PlusCircle size={15} />
-              <span>New Demand</span>
+              <span>{isHindi ? 'नई मांग' : 'New Demand'}</span>
             </Link>
           </div>
         }
@@ -241,40 +233,40 @@ export function BeneficiaryDemands() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <div className="panel p-3 bg-white border border-slate-200 rounded-lg shadow-sm">
           <div className="row between align-center mb-1">
-            <span className="small muted font-medium">Total AFD Demands</span>
+            <span className="small muted font-medium">{isHindi ? 'कुल AFD मांगें' : 'Total AFD Demands'}</span>
             <FileText size={18} className="text-blue-500" />
           </div>
           <div className="h2 text-ink font-bold">{allDemands.length}</div>
-          <span className="micro muted">All Lifetime Submitted Demands</span>
+          <span className="micro muted">{isHindi ? 'सभी जमा की गई मांगें' : 'All Lifetime Submitted Demands'}</span>
         </div>
 
         <div className="panel p-3 bg-white border border-slate-200 rounded-lg shadow-sm">
           <div className="row between align-center mb-1">
-            <span className="small muted font-medium">Approved · Payment Due</span>
+            <span className="small muted font-medium">{isHindi ? 'स्वीकृत · भुगतान देय' : 'Approved · Payment Due'}</span>
             <CreditCard size={18} className="text-emerald-600" />
           </div>
           <div className="h2 text-emerald-600 font-bold">{sanctionedCount}</div>
           <span className="micro text-emerald-700 font-medium">
-            {sanctionedCount > 0 ? 'Action Required · Complete payment' : 'No payment due'}
+            {sanctionedCount > 0 ? (isHindi ? 'कार्रवाई आवश्यक · भुगतान पूरा करें' : 'Action Required · Complete payment') : (isHindi ? 'कोई भुगतान बकाया नहीं' : 'No payment due')}
           </span>
         </div>
 
         <div className="panel p-3 bg-white border border-slate-200 rounded-lg shadow-sm">
           <div className="row between align-center mb-1">
-            <span className="small muted font-medium">Pending at Depot</span>
+            <span className="small muted font-medium">{isHindi ? 'डिपो पर लंबित' : 'Pending at Depot'}</span>
             <Clock size={18} className="text-amber-500" />
           </div>
           <div className="h2 text-ink font-bold">{underReviewCount}</div>
-          <span className="micro muted">Payment done · depot verifying</span>
+          <span className="micro muted">{isHindi ? 'भुगतान पूर्ण · डिपो सत्यापन जारी' : 'Payment done · depot verifying'}</span>
         </div>
 
         <div className="panel p-3 bg-white border border-slate-200 rounded-lg shadow-sm">
           <div className="row between align-center mb-1">
-            <span className="small muted font-medium">Supply Orders / Delivered</span>
+            <span className="small muted font-medium">{isHindi ? 'सप्लाई ऑर्डर / वितरित' : 'Supply Orders / Delivered'}</span>
             <CheckCircle2 size={18} className="text-info" />
           </div>
           <div className="h2 text-ink font-bold">{completedCount}</div>
-          <span className="micro muted">Supply order issued to URC or delivered</span>
+          <span className="micro muted">{isHindi ? 'यूआरसी को सप्लाई ऑर्डर जारी या डिलीवरी पूर्ण' : 'Supply order issued to URC or delivered'}</span>
         </div>
       </div>
 
@@ -285,10 +277,14 @@ export function BeneficiaryDemands() {
             <ShieldCheck size={24} className="text-emerald-600 flex-shrink-0" />
             <div>
               <span className="font-bold text-emerald-900 block small">
-                {sanctionedCount} Demand{sanctionedCount > 1 ? 's' : ''} approved by depot — payment enabled
+                {isHindi
+                  ? `${sanctionedCount} मांगें डिपो द्वारा स्वीकृत — भुगतान सक्रिय`
+                  : `${sanctionedCount} Demand${sanctionedCount > 1 ? 's' : ''} approved by depot — payment enabled`}
               </span>
               <span className="micro text-emerald-800">
-                Click "Pay Now" to pay online or submit direct bank transfer details. The depot will then verify the payment and issue the Supply Order.
+                {isHindi
+                  ? 'ऑनलाइन भुगतान करने या बैंक ट्रांसफर विवरण जमा करने के लिए "अभी भुगतान करें" पर क्लिक करें।'
+                  : 'Click "Pay Now" to pay online or submit direct bank transfer details. The depot will then verify the payment and issue the Supply Order.'}
               </span>
             </div>
           </div>
@@ -298,7 +294,7 @@ export function BeneficiaryDemands() {
             style={{ background: '#16a34a', borderColor: '#16a34a', color: '#fff' }}
           >
             <CreditCard size={14} />
-            <span>Pay Now</span>
+            <span>{t('checkout.demands.payNow')}</span>
           </Link>
         </div>
       )}
@@ -310,7 +306,7 @@ export function BeneficiaryDemands() {
           <input
             type="text"
             className="form-control"
-            placeholder="Search by demand no, vehicle name, depot, or color..."
+            placeholder={t('beneficiary.demands.searchPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -319,7 +315,7 @@ export function BeneficiaryDemands() {
               type="button"
               onClick={() => setSearchTerm('')}
               className="text-slate-400 hover-text-ink cursor-pointer"
-              title="Clear search"
+              title={isHindi ? 'खोज साफ़ करें' : 'Clear search'}
             >
               <X size={14} />
             </button>
@@ -333,15 +329,15 @@ export function BeneficiaryDemands() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <option value="All">All Statuses ({allDemands.length})</option>
-            <option value="CREATED">Pending depot approval</option>
-            <option value="APPROVED">Approved (payment enabled)</option>
-            <option value="PROCESSING">Pending at depot (payment verification)</option>
-            <option value="SUPPLY_ORDER_ISSUED">Supply order issued (URC)</option>
-            <option value="COMPLETED">Delivery completed</option>
-            <option value="CANCELLED">Cancelled</option>
-            <option value="REJECTED">Rejected</option>
-            <option value="REFUNDED">Refunded</option>
+            <option value="All">{t('beneficiary.demands.allStatuses')} ({allDemands.length})</option>
+            <option value="CREATED">{isHindi ? 'डिपो अनुमोदन लंबित' : 'Pending depot approval'}</option>
+            <option value="APPROVED">{isHindi ? 'स्वीकृत (भुगतान सक्रिय)' : 'Approved (payment enabled)'}</option>
+            <option value="PROCESSING">{isHindi ? 'डिपो पर लंबित (भुगतान सत्यापन)' : 'Pending at depot (payment verification)'}</option>
+            <option value="SUPPLY_ORDER_ISSUED">{isHindi ? 'सप्लाई ऑर्डर जारी (URC)' : 'Supply order issued (URC)'}</option>
+            <option value="COMPLETED">{isHindi ? 'डिलीवरी पूर्ण' : 'Delivery completed'}</option>
+            <option value="CANCELLED">{isHindi ? 'रद्द' : 'Cancelled'}</option>
+            <option value="REJECTED">{isHindi ? 'अस्वीकृत' : 'Rejected'}</option>
+            <option value="REFUNDED">{isHindi ? 'रिफंड किया गया' : 'Refunded'}</option>
           </select>
 
           {(statusFilter !== 'All' || searchTerm) && (
@@ -352,10 +348,10 @@ export function BeneficiaryDemands() {
                 setSearchTerm('');
               }}
               className="btn xs ghost text-slate-600 cursor-pointer row align-center gap-0-25"
-              title="Reset all filters"
+              title={isHindi ? 'सभी फ़िल्टर रीसेट करें' : 'Reset all filters'}
             >
               <RotateCcw size={12} />
-              <span>Reset</span>
+              <span>{t('common.reset')}</span>
             </button>
           )}
         </div>
@@ -366,28 +362,28 @@ export function BeneficiaryDemands() {
         <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-800 text-sm mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertCircle size={18} className="text-red-600" />
-            <span>{getErrorMessage(error, 'Failed to fetch demands list.')}</span>
+            <span>{getErrorMessage(error, isHindi ? 'मांग सूची लाने में विफल।' : 'Failed to fetch demands list.')}</span>
           </div>
           <Button variant="outline" size="sm" onClick={() => refetch()}>
-            Retry
+            {t('common.retry')}
           </Button>
         </div>
       )}
 
       {/* 6. DataTable Register Card */}
       <Card
-        title="Demands Register"
-        subtitle={`Showing ${filteredDemands.length} of ${allDemands.length} demands with the depot`}
+        title={isHindi ? 'मांग पंजी' : 'Demands Register'}
+        subtitle={isHindi ? `डिपो में ${allDemands.length} में से ${filteredDemands.length} मांगें दिखाई जा रही हैं` : `Showing ${filteredDemands.length} of ${allDemands.length} demands with the depot`}
       >
         <DataTable
           columns={columns}
           data={filteredDemands}
           loading={isLoading}
-          emptyTitle="No demands found"
+          emptyTitle={t('checkout.demands.noDemandsTitle')}
           emptyText={
             searchTerm || statusFilter !== 'All'
-              ? 'No demands match the current search or filter criteria. Try resetting filters.'
-              : 'You have not submitted any AFD vehicle demands yet. Browse the catalogue to initiate your demand.'
+              ? (isHindi ? 'वर्तमान खोज या फ़िल्टर मानदंड से कोई मांग मेल नहीं खाती।' : 'No demands match the current search or filter criteria. Try resetting filters.')
+              : t('checkout.demands.noDemandsText')
           }
         />
       </Card>

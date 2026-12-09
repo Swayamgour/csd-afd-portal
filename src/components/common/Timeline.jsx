@@ -1,7 +1,9 @@
 import React from 'react';
 import { Check, Clock } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export function Timeline({ items = [], className = '' }) {
+  const { isHindi } = useTranslation();
   return (
     <div className={`enterprise-timeline ${className}`}>
       {items.map((item, index) => {
@@ -34,7 +36,7 @@ export function Timeline({ items = [], className = '' }) {
                 <h4 className="timeline-title">{item.step || item.title}</h4>
                 {(item.date || item.time) && <span className="timeline-date small muted">{item.date || item.time}</span>}
               </div>
-              {item.by && <p className="timeline-by small font-medium">By: {item.by}</p>}
+              {item.by && <p className="timeline-by small font-medium">{isHindi ? 'द्वारा:' : 'By:'} {item.by}</p>}
               {(item.note || item.desc) && <p className="timeline-note small muted">{item.note || item.desc}</p>}
             </div>
           </div>

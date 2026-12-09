@@ -9,8 +9,10 @@ import Button from '../../components/common/Button.jsx';
 import Tabs from '../../components/common/Tabs.jsx';
 import { useGetDealerRequestsQuery } from '../../redux/api/dealerRequestApi.js';
 import { statusMeta, fmtDateTime } from './dealerRequestUtils.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs, onNew, newLabel = 'New dealer request', showOem = false, showDepot = false, detailBasePath }) {
+  const { isHindi } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const basePath = (detailBasePath || pathname).replace(/\/$/, '');
@@ -37,7 +39,7 @@ export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs
 
   const columns = [
     {
-      header: 'Request',
+      header: isHindi ? 'अनुरोध' : 'Request',
       accessor: 'requestNo',
       render: (r) => (
         <div>
@@ -47,7 +49,7 @@ export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs
       ),
     },
     {
-      header: 'Proposed Dealer',
+      header: isHindi ? 'प्रस्तावित डीलर' : 'Proposed Dealer',
       accessor: 'dealer',
       render: (r) => (
         <div>
@@ -58,21 +60,21 @@ export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs
       ),
     },
     ...(showOem ? [{ header: 'OEM', accessor: 'oemId', render: (r) => r.oemId?.name || '—' }] : []),
-    ...(showDepot ? [{ header: 'Depot', accessor: 'depotId', render: (r) => r.depotId?.name || '—' }] : []),
+    ...(showDepot ? [{ header: isHindi ? 'डिपो' : 'Depot', accessor: 'depotId', render: (r) => r.depotId?.name || '—' }] : []),
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (r) => {
         const m = statusMeta(r.status);
         return (
           <div>
-            <Badge variant={m.variant}>{m.label}</Badge>
+            <Badge variant={m.variant}>{isHindi ? m.labelHi || m.label : m.label}</Badge>
           </div>
         );
       },
     },
     {
-      header: 'Action',
+      header: isHindi ? 'कार्रवाई' : 'Action',
       accessor: '_id',
       render: (r) => (
         <Button
@@ -84,7 +86,7 @@ export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs
             openDetail(r);
           }}
         >
-          Open
+          {isHindi ? 'खोलें' : 'Open'}
         </Button>
       ),
     },
@@ -110,18 +112,18 @@ export default function DealerRequestsBoard({ title, subtitle, breadcrumbs, tabs
           <Search size={16} className="fld-icon" aria-hidden />
           <input
             type="search"
-            placeholder="Search request no, dealer name, city…"
+            placeholder={isHindi ? 'अनुरोध सं., डीलर नाम, शहर खोजें…' : 'Search request no, dealer name, city…'}
             value={q}
             onChange={(e) => { setQ(e.target.value); setPage(1); }}
-            aria-label="Search dealer requests"
+            aria-label={isHindi ? 'डीलर अनुरोध खोजें' : 'Search dealer requests'}
           />
         </div>
         <DataTable
           columns={columns}
           data={items}
           loading={isLoading}
-          emptyTitle="No dealer requests"
-          emptyText="Nothing to show in this tab."
+          emptyTitle={isHindi ? 'कोई डीलर अनुरोध नहीं' : 'No dealer requests'}
+          emptyText={isHindi ? 'इस टैब में दिखाने के लिए कुछ नहीं है।' : 'Nothing to show in this tab.'}
           onRowClick={openDetail}
           pagination={{ page: meta.page || page, totalPages: meta.pages || 1, totalItems: meta.total, onPageChange: setPage }}
         />

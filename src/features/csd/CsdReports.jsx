@@ -12,8 +12,10 @@ import {
   useGetPaymentsReportQuery,
 } from '../../redux/api/adminApi.js';
 import { useGetHelpdeskMisQuery } from '../../redux/api/ticketApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function CsdReports() {
+  const { isHindi, locale } = useTranslation();
   const [activeReport, setActiveReport] = useState('demands');
 
   const {
@@ -45,10 +47,10 @@ export default function CsdReports() {
   } = useGetHelpdeskMisQuery(undefined, { skip: activeReport !== 'helpdesk' });
 
   const tabs = [
-    { id: 'demands', label: 'AFD Demand Volume', icon: FileSpreadsheet },
-    { id: 'orders', label: 'OEM Supply Orders & Delivery', icon: FileSpreadsheet },
-    { id: 'payments', label: 'Treasury Collections & Gateways', icon: FileSpreadsheet },
-    { id: 'helpdesk', label: 'Helpdesk SLA Performance', icon: FileSpreadsheet },
+    { id: 'demands', label: isHindi ? 'AFD मांग मात्रा' : 'AFD Demand Volume', icon: FileSpreadsheet },
+    { id: 'orders', label: isHindi ? 'OEM सप्लाई ऑर्डर व डिलीवरी' : 'OEM Supply Orders & Delivery', icon: FileSpreadsheet },
+    { id: 'payments', label: isHindi ? 'कोषागार संग्रह व गेटवे' : 'Treasury Collections & Gateways', icon: FileSpreadsheet },
+    { id: 'helpdesk', label: isHindi ? 'हेल्पडेस्क SLA प्रदर्शन' : 'Helpdesk SLA Performance', icon: FileSpreadsheet },
   ];
 
   const handleRefresh = () => {
@@ -67,45 +69,45 @@ export default function CsdReports() {
   if (activeReport === 'demands') {
     reportRows = Array.isArray(demandsData) ? demandsData : (Array.isArray(demandsData?.items) ? demandsData.items : []);
     columns = [
-      { header: 'Demand No', accessor: 'demandNo', render: (r) => <span className="font-semibold text-brand">{r.demandNo || r._id}</span> },
-      { header: 'Beneficiary', accessor: 'beneficiaryId', render: (r) => r.beneficiaryId?.fullName || r.beneficiaryId?.name || 'Applicant' },
-      { header: 'Product', accessor: 'productSnapshot', render: (r) => r.productSnapshot?.name || 'AFD Product' },
-      { header: 'Depot', accessor: 'depotId', render: (r) => r.depotId?.name || 'Depot' },
-      { header: 'Total Amount', accessor: 'totalAmount', render: (r) => `₹ ${(r.totalAmount || 0).toLocaleString('en-IN')}` },
-      { header: 'Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
+      { header: isHindi ? 'मांग सं.' : 'Demand No', accessor: 'demandNo', render: (r) => <span className="font-semibold text-brand">{r.demandNo || r._id}</span> },
+      { header: isHindi ? 'लाभार्थी' : 'Beneficiary', accessor: 'beneficiaryId', render: (r) => r.beneficiaryId?.fullName || r.beneficiaryId?.name || (isHindi ? 'आवेदक' : 'Applicant') },
+      { header: isHindi ? 'उत्पाद' : 'Product', accessor: 'productSnapshot', render: (r) => r.productSnapshot?.name || (isHindi ? 'AFD उत्पाद' : 'AFD Product') },
+      { header: isHindi ? 'डिपो' : 'Depot', accessor: 'depotId', render: (r) => r.depotId?.name || (isHindi ? 'डिपो' : 'Depot') },
+      { header: isHindi ? 'कुल राशि' : 'Total Amount', accessor: 'totalAmount', render: (r) => `₹ ${(r.totalAmount || 0).toLocaleString(locale)}` },
+      { header: isHindi ? 'स्थिति' : 'Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
     ];
   } else if (activeReport === 'orders') {
     reportRows = Array.isArray(ordersData) ? ordersData : (Array.isArray(ordersData?.items) ? ordersData.items : []);
     columns = [
-      { header: 'Order No', accessor: 'orderNo', render: (r) => <span className="font-semibold text-brand">{r.orderNo || r._id}</span> },
-      { header: 'Item Model', accessor: 'items', render: (r) => r.items?.[0]?.name || 'AFD Product' },
-      { header: 'Dealership', accessor: 'dealerId', render: (r) => r.dealerId?.name || 'Dealer' },
-      { header: 'Depot', accessor: 'depotId', render: (r) => r.depotId?.name || 'Depot' },
-      { header: 'Amount', accessor: 'amount', render: (r) => `₹ ${(r.amount || 0).toLocaleString('en-IN')}` },
-      { header: 'Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
+      { header: isHindi ? 'ऑर्डर सं.' : 'Order No', accessor: 'orderNo', render: (r) => <span className="font-semibold text-brand">{r.orderNo || r._id}</span> },
+      { header: isHindi ? 'मॉडल' : 'Item Model', accessor: 'items', render: (r) => r.items?.[0]?.name || (isHindi ? 'AFD उत्पाद' : 'AFD Product') },
+      { header: isHindi ? 'डीलरशिप' : 'Dealership', accessor: 'dealerId', render: (r) => r.dealerId?.name || (isHindi ? 'डीलर' : 'Dealer') },
+      { header: isHindi ? 'डिपो' : 'Depot', accessor: 'depotId', render: (r) => r.depotId?.name || (isHindi ? 'डिपो' : 'Depot') },
+      { header: isHindi ? 'राशि' : 'Amount', accessor: 'amount', render: (r) => `₹ ${(r.amount || 0).toLocaleString(locale)}` },
+      { header: isHindi ? 'स्थिति' : 'Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
     ];
   } else if (activeReport === 'payments') {
     reportRows = Array.isArray(paymentsData) ? paymentsData : (Array.isArray(paymentsData?.items) ? paymentsData.items : []);
     columns = [
-      { header: 'Payment Ref', accessor: 'paymentNo', render: (r) => <span className="font-semibold">{r.paymentNo || r._id}</span> },
-      { header: 'Amount', accessor: 'amount', render: (r) => <span className="font-bold text-ink">₹ {(r.amount || 0).toLocaleString('en-IN')}</span> },
-      { header: 'Payment Method', accessor: 'method', render: (r) => r.method || 'Online Gateway' },
-      { header: 'Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
-      { header: 'Timestamp', accessor: 'createdAt', render: (r) => r.createdAt ? new Date(r.createdAt).toLocaleString('en-IN') : '-' },
+      { header: isHindi ? 'भुगतान संदर्भ' : 'Payment Ref', accessor: 'paymentNo', render: (r) => <span className="font-semibold">{r.paymentNo || r._id}</span> },
+      { header: isHindi ? 'राशि' : 'Amount', accessor: 'amount', render: (r) => <span className="font-bold text-ink">₹ {(r.amount || 0).toLocaleString(locale)}</span> },
+      { header: isHindi ? 'भुगतान विधि' : 'Payment Method', accessor: 'method', render: (r) => r.method || (isHindi ? 'ऑनलाइन गेटवे' : 'Online Gateway') },
+      { header: isHindi ? 'स्थिति' : 'Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
+      { header: isHindi ? 'समयरेखा' : 'Timestamp', accessor: 'createdAt', render: (r) => r.createdAt ? new Date(r.createdAt).toLocaleString(locale) : '-' },
     ];
   } else if (activeReport === 'helpdesk') {
     reportRows = Array.isArray(helpdeskData?.commonComplaints) ? helpdeskData.commonComplaints : [];
     columns = [
-      { header: 'Grievance Category', accessor: 'category', render: (r) => <span className="font-semibold">{r.category}</span> },
-      { header: 'Cases Registered', accessor: 'count', render: (r) => <span className="font-bold">{r.count}</span> },
+      { header: isHindi ? 'शिकायत श्रेणी' : 'Grievance Category', accessor: 'category', render: (r) => <span className="font-semibold">{r.category}</span> },
+      { header: isHindi ? 'पंजीकृत मामले' : 'Cases Registered', accessor: 'count', render: (r) => <span className="font-bold">{r.count}</span> },
     ];
   }
 
   return (
     <div className="csd-reports-page">
       <PageHeader
-        title="CSD National Directorate MIS & Regulatory Audit"
-        subtitle="Authoritative operational and financial reconciliations from live database registers"
+        title={isHindi ? 'सीएसडी राष्ट्रीय निदेशालय MIS एवं नियामक ऑडिट' : 'CSD National Directorate MIS & Regulatory Audit'}
+        subtitle={isHindi ? 'लाइव डेटाबेस रजिस्टरों से आधिकारिक परिचालन और वित्तीय समायोजन' : 'Authoritative operational and financial reconciliations from live database registers'}
         actions={
           <Button
             variant="outline"
@@ -114,7 +116,7 @@ export default function CsdReports() {
             loading={isFetching}
             onClick={handleRefresh}
           >
-            Refresh
+            {isHindi ? 'रीफ़्रेश करें' : 'Refresh'}
           </Button>
         }
       />
@@ -123,7 +125,7 @@ export default function CsdReports() {
 
       <Card
         title={tabs.find((t) => t.id === activeReport)?.label}
-        subtitle="Live dynamic report synchronized with backend MongoDB aggregates"
+        subtitle={isHindi ? 'बैकएंड MongoDB एग्रीगेट्स के साथ सिंक्रनाइज़ लाइव डायनामिक रिपोर्ट' : 'Live dynamic report synchronized with backend MongoDB aggregates'}
       >
         <DataTable columns={columns} data={reportRows} loading={loading} />
       </Card>

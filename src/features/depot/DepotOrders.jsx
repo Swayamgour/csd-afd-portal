@@ -6,8 +6,10 @@ import DataTable from '../../components/common/DataTable.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
 import Button from '../../components/common/Button.jsx';
 import { useGetOrdersQuery } from '../../redux/api/demandApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function DepotOrders() {
+  const { t, isHindi } = useTranslation();
   const { data: ordersData, isLoading: loading, isFetching, refetch } = useGetOrdersQuery();
 
   const orders = Array.isArray(ordersData?.items)
@@ -18,17 +20,17 @@ export default function DepotOrders() {
 
   const columns = [
     {
-      header: 'Supply Order No.',
+      header: t('beneficiary.orders.orderNo'),
       accessor: 'orderNo',
       render: (row) => <span className="font-semibold text-brand">{row.orderNo || row._id}</span>,
     },
     {
-      header: 'Applicant',
+      header: isHindi ? 'आवेदक' : 'Applicant',
       accessor: 'beneficiaryId',
       render: (row) => (
         <div>
           <span className="font-semibold block">
-            {row.beneficiaryId?.name || row.beneficiaryId?.fullName || row.userId?.name || 'Applicant'}
+            {row.beneficiaryId?.name || row.beneficiaryId?.fullName || row.userId?.name || (isHindi ? 'आवेदक' : 'Applicant')}
           </span>
           <span className="micro muted font-mono">
             {row.beneficiaryId?.cardId || row.beneficiaryId?.serviceNumber || ''}
@@ -37,40 +39,40 @@ export default function DepotOrders() {
       ),
     },
     {
-      header: 'Vehicle / Product',
+      header: isHindi ? 'वाहन / उत्पाद' : 'Vehicle / Product',
       accessor: 'items',
       render: (row) => row.items?.[0]?.name || row.productName || 'AFD Product',
     },
     {
-      header: 'Dealership',
+      header: isHindi ? 'डीलरशिप' : 'Dealership',
       accessor: 'dealerId',
-      render: (row) => row.dealerId?.name || row.dealer || 'Authorized Dealership',
+      render: (row) => row.dealerId?.name || row.dealer || t('checkout.summary.authorizedDealerFallback'),
     },
     {
-      header: 'Chassis / VIN',
+      header: isHindi ? 'चेसिस / VIN' : 'Chassis / VIN',
       accessor: 'delivery',
       render: (row) => (
         <span className="font-mono small">
-          {row.delivery?.trackingNo || row.chassisNumber || 'In Allocation'}
+          {row.delivery?.trackingNo || row.chassisNumber || (isHindi ? 'आवंटन प्रक्रिया में' : 'In Allocation')}
         </span>
       ),
     },
     {
-      header: 'Status',
+      header: t('common.status'),
       accessor: 'status',
       render: (row) => <StatusBadge status={row.status} />,
     },
     {
-      header: 'Supply Order PDF',
+      header: isHindi ? 'सप्लाई ऑर्डर PDF' : 'Supply Order PDF',
       accessor: '_id',
       render: (row) => (
         <button
           type="button"
           className="btn sm out"
-          onClick={() => alert(`Certified Depot Supply Order: ${row.orderNo || row._id}`)}
+          onClick={() => alert(`${isHindi ? 'प्रमाणित डिपो सप्लाई ऑर्डर:' : 'Certified Depot Supply Order:'} ${row.orderNo || row._id}`)}
         >
           <Download size={13} />
-          <span>Download</span>
+          <span>{t('common.download')}</span>
         </button>
       ),
     },
@@ -79,8 +81,8 @@ export default function DepotOrders() {
   return (
     <div className="depot-orders-page">
       <PageHeader
-        title="Regional Depot Supply Orders"
-        subtitle="Monitor vehicle dispatches, showroom delivery status, and chassis allocation records"
+        title={t('portals.depot.ordersTitle')}
+        subtitle={isHindi ? 'वाहन प्रेषण, शोरूम डिलीवरी स्थिति और चेसिस आवंटन अभिलेखों की निगरानी करें' : 'Monitor vehicle dispatches, showroom delivery status, and chassis allocation records'}
         actions={
           <Button
             variant="outline"
@@ -89,7 +91,7 @@ export default function DepotOrders() {
             loading={isFetching}
             onClick={() => refetch()}
           >
-            Refresh
+            {t('common.refresh')}
           </Button>
         }
       />

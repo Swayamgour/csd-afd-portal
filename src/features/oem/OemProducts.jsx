@@ -14,8 +14,10 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useGetCategoriesQuery } from '../../redux/api/productApi.js';
 import { useGetOemProductsQuery, useResubmitOemProductMutation, useImportOemProductsExcelMutation } from '../../redux/api/oemApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function OemProducts() {
+  const { isHindi } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
@@ -78,21 +80,25 @@ export default function OemProducts() {
   const handleResubmit = async (product) => {
     try {
       await resubmitProduct(product._id).unwrap();
-      setToastMessage(`Product "${product.name}" resubmitted for CSD HO approval.`);
+      setToastMessage(
+        isHindi
+          ? `उत्पाद "${product.name}" सीएसडी मुख्यालय अनुमोदन के लिए पुनः सबमिट किया गया।`
+          : `Product "${product.name}" resubmitted for CSD HO approval.`
+      );
       setTimeout(() => setToastMessage(null), 5000);
     } catch (err) {
-      setFormError(err?.data?.message || err?.message || 'Failed to resubmit product.');
+      setFormError(err?.data?.message || err?.message || (isHindi ? 'उत्पाद पुनः सबमिट करने में विफल।' : 'Failed to resubmit product.'));
     }
   };
 
   const columns = [
     {
-      header: 'Vehicle Model',
+      header: isHindi ? 'वाहन मॉडल' : 'Vehicle Model',
       accessor: 'name',
       render: (r) => <ProductCell product={r} />,
     },
     {
-      header: 'CSD Index / SKU',
+      header: isHindi ? 'सीएसडी इंडेक्स / SKU' : 'CSD Index / SKU',
       accessor: 'sku',
       render: (r) => (
         <div>
@@ -102,21 +108,21 @@ export default function OemProducts() {
       ),
     },
     {
-      header: 'Variant / Fuel',
+      header: isHindi ? 'वेरिएंट / ईंधन' : 'Variant / Fuel',
       accessor: 'variant',
       render: (r) => (
         <span className="small text-slate-700">
-          {r.variant || 'Standard'} {r.fuelType ? `· ${r.fuelType}` : ''}
+          {r.variant || (isHindi ? 'मानक' : 'Standard')} {r.fuelType ? `· ${r.fuelType}` : ''}
         </span>
       ),
     },
     {
-      header: 'CSD Rate',
+      header: isHindi ? 'सीएसडी दर' : 'CSD Rate',
       accessor: 'price',
       render: (r) => <PriceCell product={r} />,
     },
     {
-      header: 'Civilian MRP',
+      header: isHindi ? 'नागरिक MRP' : 'Civilian MRP',
       accessor: 'mrp',
       render: (r) => (
         <span className="small font-mono text-slate-400 line-through">
@@ -125,7 +131,7 @@ export default function OemProducts() {
       ),
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (r) => {
         const ap = r.approval;
@@ -134,12 +140,14 @@ export default function OemProducts() {
           const ch = ap.pendingChanges || {};
           return (
             <div>
-              <span className="badge status-badge">Draft</span>
+              <span className="badge status-badge">{isHindi ? 'प्रारूप' : 'Draft'}</span>
               <span className="micro muted block">
-                {isUpd ? 'Update waiting for CSD HO verification' : 'New product waiting for CSD HO approval'}
+                {isUpd
+                  ? (isHindi ? 'सीएसडी मुख्यालय सत्यापन की प्रतीक्षा में अपडेट' : 'Update waiting for CSD HO verification')
+                  : (isHindi ? 'सीएसडी मुख्यालय अनुमोदन की प्रतीक्षा में नया उत्पाद' : 'New product waiting for CSD HO approval')}
               </span>
               {isUpd && ch.price !== undefined && (
-                <span className="micro block">New price: {formatCurrency(ch.price)}</span>
+                <span className="micro block">{isHindi ? 'नया मूल्य:' : 'New price:'} {formatCurrency(ch.price)}</span>
               )}
             </div>
           );
@@ -147,7 +155,9 @@ export default function OemProducts() {
         if (ap?.status === 'REJECTED') {
           return (
             <div>
-              <span className="badge status-badge status-rejected">{ap.type === 'UPDATE' ? 'Update rejected' : 'Rejected'}</span>
+              <span className="badge status-badge status-rejected">
+                {ap.type === 'UPDATE' ? (isHindi ? 'अपडेट अस्वीकृत' : 'Update rejected') : (isHindi ? 'अस्वीकृत' : 'Rejected')}
+              </span>
               {ap.remarks && <span className="micro muted block">{ap.remarks}</span>}
             </div>
           );
@@ -156,7 +166,7 @@ export default function OemProducts() {
       },
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       render: (r) => (
         <div className="flex items-center gap-1">
@@ -165,9 +175,9 @@ export default function OemProducts() {
             variant="outline"
             icon={Edit3}
             onClick={() => handleOpenEdit(r)}
-            title="Update price and images"
+            title={isHindi ? 'मूल्य और छवियां अपडेट करें' : 'Update price and images'}
           >
-            Edit
+            {isHindi ? 'संपादित करें' : 'Edit'}
           </Button>
           {r.approval?.status === 'REJECTED' && r.approval?.type === 'NEW' && (
             <Button
@@ -176,9 +186,9 @@ export default function OemProducts() {
               icon={Send}
               loading={isResubmitting}
               onClick={() => handleResubmit(r)}
-              title="Send the corrected product to CSD HO again"
+              title={isHindi ? 'सुधारे गए उत्पाद को पुनः सीएसडी मुख्यालय भेजें' : 'Send the corrected product to CSD HO again'}
             >
-              Resubmit
+              {isHindi ? 'पुनः सबमिट करें' : 'Resubmit'}
             </Button>
           )}
         </div>
@@ -189,30 +199,21 @@ export default function OemProducts() {
   return (
     <div className="oem-products-page space-y-6">
       <PageHeader
-        title="OEM Catalog Lineup & Empaneled Products"
-        subtitle="Manage automobile variants, CSD index rates, and rate contract empanelment status"
+        title={isHindi ? 'OEM कैटलॉग श्रृंखला व सूचीबद्ध उत्पाद' : 'OEM Catalog Lineup & Empaneled Products'}
+        subtitle={isHindi ? 'वाहन वेरिएंट, सीएसडी इंडेक्स दरें और दर अनुबंध सूचीबद्ध स्थिति प्रबंधित करें' : 'Manage automobile variants, CSD index rates, and rate contract empanelment status'}
         breadcrumbs={[
-          { label: 'OEM Portal', href: '/oem/dashboard' },
-          { label: 'Product Catalog' },
+          { label: isHindi ? 'OEM पोर्टल' : 'OEM Portal', href: '/oem/dashboard' },
+          { label: isHindi ? 'उत्पाद कैटलॉग' : 'Product Catalog' },
         ]}
         actions={
           <div className="flex items-center gap-2">
-            {/* <Button
-              variant="outline"
-              size="sm"
-              icon={RefreshCw}
-              loading={isFetching}
-              onClick={() => refetch()}
-            >
-              Sync
-            </Button> */}
             <Button
               variant="outline"
               size="sm"
               icon={FileSpreadsheet}
               onClick={() => navigate('/oem/excel-import')}
             >
-              Upload Excel
+              {isHindi ? 'एक्सेल अपलोड करें' : 'Upload Excel'}
             </Button>
             <Button
               variant="primary"
@@ -220,7 +221,7 @@ export default function OemProducts() {
               icon={PlusCircle}
               onClick={handleOpenCreate}
             >
-              Add New Product
+              {isHindi ? 'नया उत्पाद जोड़ें' : 'Add New Product'}
             </Button>
           </div>
         }
@@ -265,14 +266,14 @@ export default function OemProducts() {
             setSearchTerm(e.target.value);
             setPage(1);
           }}
-          searchPlaceholder="Search catalog by model name, SKU, or index..."
+          searchPlaceholder={isHindi ? 'मॉडल नाम, SKU या इंडेक्स से कैटलॉग खोजें...' : 'Search catalog by model name, SKU, or index...'}
           category={categoryFilter}
           onCategoryChange={(val) => {
             setCategoryFilter(val);
             setPage(1);
           }}
           categories={categories}
-          allLabel="All Categories"
+          allLabel={isHindi ? 'सभी श्रेणियां' : 'All Categories'}
           onRefresh={() => refetch()}
           refreshing={isFetching}
           filterIcon={Filter}
@@ -280,11 +281,11 @@ export default function OemProducts() {
 
         <div className="flex gap-1 mb-2 px-2">
           {[
-            { key: '', label: 'All' },
-            { key: 'approval:PENDING', label: 'Waiting for approval' },
-            { key: 'approval:REJECTED', label: 'Rejected' },
-            { key: 'ACTIVE', label: 'Active' },
-            { key: 'INACTIVE', label: 'Inactive' },
+            { key: '', label: isHindi ? 'सभी' : 'All' },
+            { key: 'approval:PENDING', label: isHindi ? 'अनुमोदन प्रतीक्षित' : 'Waiting for approval' },
+            { key: 'approval:REJECTED', label: isHindi ? 'अस्वीकृत' : 'Rejected' },
+            { key: 'ACTIVE', label: isHindi ? 'सक्रिय' : 'Active' },
+            { key: 'INACTIVE', label: isHindi ? 'निष्क्रिय' : 'Inactive' },
           ].map((chip) => (
             <button
               key={chip.key}
@@ -318,8 +319,8 @@ export default function OemProducts() {
               setPage(1);
             },
           }}
-          emptyTitle="No products in catalog"
-          emptyText="No products matched your search or filter criteria."
+          emptyTitle={isHindi ? 'कैटलॉग में कोई उत्पाद नहीं' : 'No products in catalog'}
+          emptyText={isHindi ? 'आपकी खोज या फ़िल्टर मानदंड से कोई उत्पाद मेल नहीं खाता।' : 'No products matched your search or filter criteria.'}
         />
       </Card>
 
@@ -331,7 +332,7 @@ export default function OemProducts() {
         }}
         onImport={importOemProductsExcel}
         templateUrl="/api/v1/oem/products/import-template"
-        title="OEM Product & State Pricing Excel Import"
+        title={isHindi ? 'OEM उत्पाद एवं राज्य मूल्य एक्सेल आयात' : 'OEM Product & State Pricing Excel Import'}
       />
     </div>
   );

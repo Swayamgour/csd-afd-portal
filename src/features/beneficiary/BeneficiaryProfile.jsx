@@ -12,8 +12,10 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useGetMyProfileQuery, useUpdateMyProfileMutation, useUploadBeneficiaryDocumentMutation, useUploadFileMutation } from '../../redux/api/beneficiaryApi.js';
 import { getErrorMessage } from '../../utils/apiError.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export function BeneficiaryProfile() {
+  const { t, isHindi } = useTranslation();
   const { user: authUser } = useAuth();
   const [activeTab, setActiveTab] = useState('personal');
   const [editing, setEditing] = useState(false);
@@ -83,10 +85,9 @@ export function BeneficiaryProfile() {
   }, [profileData]);
 
   const tabs = [
-    { id: 'personal', label: 'Personal & Service Records', icon: User },
-    { id: 'contact', label: 'Contact & Residential Address', icon: MapPin },
-    // { id: 'eligibility', label: 'AFD Entitlement & Pay Matrix', icon: ShieldCheck },
-    { id: 'documents', label: 'Uploaded Documents', icon: FileCheck },
+    { id: 'personal', label: isHindi ? 'व्यक्तिगत एवं सेवा अभिलेख' : 'Personal & Service Records', icon: User },
+    { id: 'contact', label: isHindi ? 'संपर्क एवं आवासीय पता' : 'Contact & Residential Address', icon: MapPin },
+    { id: 'documents', label: isHindi ? 'अपलोड किए गए दस्तावेज़' : 'Uploaded Documents', icon: FileCheck },
   ];
 
   const showToast = (type, message) => {
@@ -123,9 +124,9 @@ export function BeneficiaryProfile() {
 
       await updateProfile(payload).unwrap();
       setEditing(false);
-      showToast('success', 'Profile and service credentials updated successfully.');
+      showToast('success', isHindi ? 'प्रोफ़ाइल और सेवा विवरण सफलतापूर्वक अपडेट किए गए।' : 'Profile and service credentials updated successfully.');
     } catch (err) {
-      showToast('error', getErrorMessage(err, 'Failed to update profile.'));
+      showToast('error', getErrorMessage(err, isHindi ? 'प्रोफ़ाइल अपडेट करने में विफल।' : 'Failed to update profile.'));
     }
   };
 
@@ -148,16 +149,16 @@ export function BeneficiaryProfile() {
         fileUrl,
       }).unwrap();
 
-      showToast('success', `Document "${file.name}" uploaded and attached successfully.`);
+      showToast('success', isHindi ? `दस्तावेज़ "${file.name}" सफलतापूर्वक अपलोड और संलग्न किया गया।` : `Document "${file.name}" uploaded and attached successfully.`);
       refetchProfile();
     } catch (err) {
-      showToast('error', getErrorMessage(err, 'Failed to upload document.'));
+      showToast('error', getErrorMessage(err, isHindi ? 'दस्तावेज़ अपलोड करने में विफल।' : 'Failed to upload document.'));
     }
   };
 
   if (isProfileLoading) {
     return (
-      <Loader variant="page" label="Loading verified beneficiary profile" />
+      <Loader variant="page" label={isHindi ? 'सत्यापित लाभार्थी प्रोफ़ाइल लोड हो रही है' : 'Loading verified beneficiary profile'} />
     );
   }
 
@@ -167,13 +168,13 @@ export function BeneficiaryProfile() {
         <div className="bg-red-50 border border-red-200 rounded-lg p-5 text-red-800 flex items-start gap-4">
           <AlertCircle className="w-6 h-6 flex-shrink-0 text-red-600" />
           <div className="flex-1">
-            <h3 className="font-bold text-lg mb-1">Failed to Load Profile</h3>
+            <h3 className="font-bold text-lg mb-1">{isHindi ? 'प्रोफ़ाइल लोड करने में विफल' : 'Failed to Load Profile'}</h3>
             <p className="text-sm mb-3">{getErrorMessage(profileError)}</p>
             <button
               onClick={() => refetchProfile()}
               className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover-bg-bad-strong text-white rounded font-medium text-sm transition"
             >
-              <RefreshCw size={14} /> Retry
+              <RefreshCw size={14} /> {t('common.retry')}
             </button>
           </div>
         </div>
@@ -187,17 +188,17 @@ export function BeneficiaryProfile() {
   return (
     <div className="beneficiary-profile-page">
       <PageHeader
-        title="Beneficiary Profile & Service Records"
-        subtitle="Manage verified defence credentials, registered contact address, and CSD entitlement proofs."
+        title={t('beneficiary.profile.title')}
+        subtitle={t('beneficiary.profile.subtitle')}
         actions={
           activeTab === 'personal' || activeTab === 'contact' ? (
             editing ? (
               <div className="row gap-1">
                 <Button variant="outline" onClick={() => setEditing(false)} disabled={isUpdating}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button variant="primary" icon={Save} onClick={handleSave} disabled={isUpdating}>
-                  {isUpdating ? 'Saving...' : 'Save Changes'}
+                  {isUpdating ? (isHindi ? 'सहेजा जा रहा है...' : 'Saving...') : t('beneficiary.profile.saveChanges')}
                 </Button>
               </div>
             ) : (
@@ -240,18 +241,14 @@ export function BeneficiaryProfile() {
                 </span>
               </div>
               <p className="small muted mb-1">
-                Service No: <b>{beneficiary.serviceNumber || 'Not Set'}</b> · PAN: <b>{beneficiary.pan || 'Not Set'}</b> · Card ID: <b>{beneficiary.cardId || 'Not Set'}</b>
+                {isHindi ? 'सेवा संख्या:' : 'Service No:'} <b>{beneficiary.serviceNumber || (isHindi ? 'निर्धारित नहीं' : 'Not Set')}</b> · {isHindi ? 'पैन:' : 'PAN:'} <b>{beneficiary.pan || (isHindi ? 'निर्धारित नहीं' : 'Not Set')}</b> · {isHindi ? 'कार्ड आईडी:' : 'Card ID:'} <b>{beneficiary.cardId || (isHindi ? 'निर्धारित नहीं' : 'Not Set')}</b>
               </p>
-              {/* <p className={`small font-medium mb-0 ${isVerified ? 'text-green' : 'text-amber-600'}`}>
-                ● Verification Status: <b>{beneficiary.verificationStatus || 'PENDING'}</b>
-                {userAccount.isEmailVerified && ' (Email Verified ✓)'}
-              </p> */}
             </div>
           </div>
 
           <div className="profile-completion-box panel">
             <div className="between small mb-1">
-              <span className="font-semibold">Account Status</span>
+              <span className="font-semibold">{isHindi ? 'खाता स्थिति' : 'Account Status'}</span>
               <span className="font-bold text-brand">{beneficiary.verificationStatus || 'PENDING'}</span>
             </div>
             <div className="progress-bar-track">
@@ -261,8 +258,8 @@ export function BeneficiaryProfile() {
             </div>
             <span className="micro muted mt-1 block">
               {isVerified
-                ? 'All mandatory service proofs approved by CSD'
-                : 'Under verification by administrator'}
+                ? (isHindi ? 'सीएसडी द्वारा सभी अनिवार्य सेवा प्रमाण स्वीकृत' : 'All mandatory service proofs approved by CSD')
+                : (isHindi ? 'व्यवस्थापक द्वारा सत्यापन के अधीन' : 'Under verification by administrator')}
             </span>
           </div>
         </div>
@@ -274,10 +271,10 @@ export function BeneficiaryProfile() {
       {/* Tab 1: Personal & Service Information */}
       {activeTab === 'personal' && (
         <div className="grid-2-col gap-2">
-          <Card title="Personal Information">
+          <Card title={isHindi ? 'व्यक्तिगत जानकारी' : 'Personal Information'}>
             <div className="info-kv-list">
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Full Name:</span>
+                <span className="muted">{isHindi ? 'पूरा नाम:' : 'Full Name:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -289,7 +286,7 @@ export function BeneficiaryProfile() {
                 )}
               </div>
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Service Number:</span>
+                <span className="muted">{isHindi ? 'सेवा संख्या:' : 'Service Number:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -297,11 +294,11 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, serviceNumber: e.target.value })}
                   />
                 ) : (
-                  <span className="font-mono font-semibold">{beneficiary.serviceNumber || 'Not set'}</span>
+                  <span className="font-mono font-semibold">{beneficiary.serviceNumber || (isHindi ? 'निर्धारित नहीं' : 'Not set')}</span>
                 )}
               </div>
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Permanent Account Number (PAN):</span>
+                <span className="muted">{isHindi ? 'स्थायी खाता संख्या (PAN):' : 'Permanent Account Number (PAN):'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -309,11 +306,11 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, pan: e.target.value.toUpperCase() })}
                   />
                 ) : (
-                  <span className="font-mono font-semibold">{beneficiary.pan || 'Not set'}</span>
+                  <span className="font-mono font-semibold">{beneficiary.pan || (isHindi ? 'निर्धारित नहीं' : 'Not set')}</span>
                 )}
               </div>
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Smart Card ID:</span>
+                <span className="muted">{isHindi ? 'स्मार्ट कार्ड आईडी:' : 'Smart Card ID:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -321,11 +318,11 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, cardId: e.target.value })}
                   />
                 ) : (
-                  <span className="font-mono font-semibold">{beneficiary.cardId || 'Not set'}</span>
+                  <span className="font-mono font-semibold">{beneficiary.cardId || (isHindi ? 'निर्धारित नहीं' : 'Not set')}</span>
                 )}
               </div>
               <div className="kv-row between small py-1">
-                <span className="muted">PPO Number (if retired):</span>
+                <span className="muted">{isHindi ? 'पीपीओ संख्या (यदि सेवानिवृत्त):' : 'PPO Number (if retired):'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -333,16 +330,16 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, ppo: e.target.value })}
                   />
                 ) : (
-                  <span className="font-mono font-semibold">{beneficiary.ppo || 'N/A (Serving)'}</span>
+                  <span className="font-mono font-semibold">{beneficiary.ppo || (isHindi ? 'लागू नहीं (सेवारत)' : 'N/A (Serving)')}</span>
                 )}
               </div>
             </div>
           </Card>
 
-          <Card title="Military Service Information">
+          <Card title={isHindi ? 'सैन्य सेवा विवरण' : 'Military Service Information'}>
             <div className="info-kv-list">
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Service Branch / Org:</span>
+                <span className="muted">{isHindi ? 'सेवा शाखा / संगठन:' : 'Service Branch / Org:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -354,7 +351,7 @@ export function BeneficiaryProfile() {
                 )}
               </div>
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Serving Unit:</span>
+                <span className="muted">{isHindi ? 'कार्यरत यूनिट:' : 'Serving Unit:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -362,11 +359,11 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
                   />
                 ) : (
-                  <span className="font-semibold">{beneficiary.unit || 'Not set'}</span>
+                  <span className="font-semibold">{beneficiary.unit || (isHindi ? 'निर्धारित नहीं' : 'Not set')}</span>
                 )}
               </div>
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Rank / Grade:</span>
+                <span className="muted">{isHindi ? 'रैंक / ग्रेड:' : 'Rank / Grade:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -374,11 +371,11 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, rank: e.target.value })}
                   />
                 ) : (
-                  <span className="font-semibold">{beneficiary.rank || 'Not set'}</span>
+                  <span className="font-semibold">{beneficiary.rank || (isHindi ? 'निर्धारित नहीं' : 'Not set')}</span>
                 )}
               </div>
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Pay Level (7th CPC):</span>
+                <span className="muted">{isHindi ? 'वेतन स्तर (7वां CPC):' : 'Pay Level (7th CPC):'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -387,11 +384,11 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, payLevel: e.target.value })}
                   />
                 ) : (
-                  <span className="font-bold text-brand">{beneficiary.payLevel || 'Not set'}</span>
+                  <span className="font-bold text-brand">{beneficiary.payLevel || (isHindi ? 'निर्धारित नहीं' : 'Not set')}</span>
                 )}
               </div>
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Employment Status:</span>
+                <span className="muted">{t('checkout.beneficiaryCard.employmentStatus')}:</span>
                 {editing ? (
                   <select
                     className="form-control"
@@ -407,7 +404,7 @@ export function BeneficiaryProfile() {
                 )}
               </div>
               <div className="kv-row between small py-1">
-                <span className="muted">Entitlement Class:</span>
+                <span className="muted">{t('checkout.beneficiaryCard.entitlementCategory')}:</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -427,10 +424,10 @@ export function BeneficiaryProfile() {
       {/* Tab 2: Contact Information & Address */}
       {activeTab === 'contact' && (
         <div className="grid-2-col gap-2">
-          <Card title="Contact Communication">
+          <Card title={isHindi ? 'संपर्क विवरण' : 'Contact Communication'}>
             <div className="info-kv-list">
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Mobile Number:</span>
+                <span className="muted">{t('checkout.beneficiaryCard.mobileNo')}:</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -438,11 +435,11 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
                   />
                 ) : (
-                  <span className="font-semibold">{userAccount.mobile || 'Not set'}</span>
+                  <span className="font-semibold">{userAccount.mobile || (isHindi ? 'निर्धारित नहीं' : 'Not set')}</span>
                 )}
               </div>
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Registered Email:</span>
+                <span className="muted">{isHindi ? 'पंजीकृत ईमेल:' : 'Registered Email:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -454,18 +451,18 @@ export function BeneficiaryProfile() {
                 )}
               </div>
               <div className="kv-row between small py-1">
-                <span className="muted">Email Verification:</span>
+                <span className="muted">{isHindi ? 'ईमेल सत्यापन:' : 'Email Verification:'}</span>
                 <span className={userAccount.isEmailVerified ? 'text-green font-semibold' : 'text-amber-600 font-semibold'}>
-                  {userAccount.isEmailVerified ? '● Verified ✓' : '● Verification Pending'}
+                  {userAccount.isEmailVerified ? (isHindi ? '● सत्यापित ✓' : '● Verified ✓') : (isHindi ? '● सत्यापन लंबित' : '● Verification Pending')}
                 </span>
               </div>
             </div>
           </Card>
 
-          <Card title="Residential Address">
+          <Card title={isHindi ? 'आवासीय पता' : 'Residential Address'}>
             <div className="info-kv-list">
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Address Line 1:</span>
+                <span className="muted">{isHindi ? 'पता पंक्ति 1:' : 'Address Line 1:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -473,11 +470,11 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, line1: e.target.value })}
                   />
                 ) : (
-                  <span>{beneficiary.address?.line1 || 'Not set'}</span>
+                  <span>{beneficiary.address?.line1 || (isHindi ? 'निर्धारित नहीं' : 'Not set')}</span>
                 )}
               </div>
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">Address Line 2:</span>
+                <span className="muted">{isHindi ? 'पता पंक्ति 2:' : 'Address Line 2:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -489,7 +486,7 @@ export function BeneficiaryProfile() {
                 )}
               </div>
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">City:</span>
+                <span className="muted">{isHindi ? 'शहर:' : 'City:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -497,11 +494,11 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   />
                 ) : (
-                  <span className="font-medium">{beneficiary.address?.city || 'Not set'}</span>
+                  <span className="font-medium">{beneficiary.address?.city || (isHindi ? 'निर्धारित नहीं' : 'Not set')}</span>
                 )}
               </div>
               <div className="kv-row between small py-1 border-bottom">
-                <span className="muted">State:</span>
+                <span className="muted">{isHindi ? 'राज्य:' : 'State:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -509,11 +506,11 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, state: e.target.value })}
                   />
                 ) : (
-                  <span className="font-medium">{beneficiary.address?.state || 'Not set'}</span>
+                  <span className="font-medium">{beneficiary.address?.state || (isHindi ? 'निर्धारित नहीं' : 'Not set')}</span>
                 )}
               </div>
               <div className="kv-row between small py-1">
-                <span className="muted">Pincode:</span>
+                <span className="muted">{isHindi ? 'पिनकोड:' : 'Pincode:'}</span>
                 {editing ? (
                   <input
                     className="form-control"
@@ -521,7 +518,7 @@ export function BeneficiaryProfile() {
                     onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
                   />
                 ) : (
-                  <span className="font-medium">{beneficiary.address?.pincode || 'Not set'}</span>
+                  <span className="font-medium">{beneficiary.address?.pincode || (isHindi ? 'निर्धारित नहीं' : 'Not set')}</span>
                 )}
               </div>
             </div>
@@ -529,80 +526,40 @@ export function BeneficiaryProfile() {
         </div>
       )}
 
-      {/* Tab 3: Entitlement & Pay Matrix */}
-      {/* {activeTab === 'eligibility' && (
-        <Card title="CSD AFD Entitlement Matrix (As per Ministry of Defence Guidelines)">
-          <div className="eligibility-cards-grid row gap-2 mb-3">
-            <div className="panel p-3 border-left-brand flex-1">
-              <span className="small muted block">Four-Wheeler (Car) Category</span>
-              <p className="h3 text-brand my-1">
-                {beneficiary.payLevel || 'Level 3 - Level 18'}
-              </p>
-              <p className="small muted mb-1">
-                Periodicity: Subject to minimum 5 years service & rank quota rule
-              </p>
-              <span className={`badge-pill ${isVerified ? 'badge-success' : 'badge-primary'} badge-sm`}>
-                {isVerified ? 'Eligible for Booking' : 'Pending Verification'}
-              </span>
-            </div>
-
-            <div className="panel p-3 border-left-green flex-1">
-              <span className="small muted block">Two-Wheeler Quota</span>
-              <p className="h3 text-green my-1">All AFD-I Two-Wheelers</p>
-              <p className="small muted mb-1">Periodicity: Once every 2-3 years</p>
-              <span className={`badge-pill ${isVerified ? 'badge-success' : 'badge-primary'} badge-sm`}>
-                {isVerified ? 'Eligible for Booking' : 'Pending Verification'}
-              </span>
-            </div>
-
-            <div className="panel p-3 border-left-saffron flex-1">
-              <span className="small muted block">White Goods & Appliances</span>
-              <p className="h3 text-saffron my-1">AFD-II Quota</p>
-              <p className="small muted mb-1">Annual quota up to 4 appliances per financial year</p>
-              <span className="badge-pill badge-success badge-sm">Eligible</span>
-            </div>
-          </div>
-
-          <p className="small muted mb-0">
-            *Note: Concessional pricing is evaluated excluding commercial state VAT/local duties as per Army Order 11/2020 and revised MoD notifications.
-          </p>
-        </Card>
-      )} */}
-
       {/* Tab 4: Documents */}
       {activeTab === 'documents' && (
         <Card
-          title="Verified Documents on File"
-          subtitle="All documents uploaded for AFD procurement are digitally archived in CSD secure storage."
+          title={isHindi ? 'अभिलेख में सत्यापित दस्तावेज़' : 'Verified Documents on File'}
+          subtitle={isHindi ? 'AFD खरीद के लिए अपलोड किए गए सभी दस्तावेज़ सीएसडी के सुरक्षित स्टोरेज में संग्रहीत हैं।' : 'All documents uploaded for AFD procurement are digitally archived in CSD secure storage.'}
         >
           {documents.length > 0 ? (
             <div className="doc-list-grid mb-3">
               {documents.map((doc, idx) => (
                 <DocumentViewer
                   key={idx}
-                  name={doc.type || `Document-${idx + 1}`}
-                  size="Archived"
-                  status={doc.fileUrl ? 'Stored on File' : 'Pending'}
+                  name={doc.type || `${isHindi ? 'दस्तावेज़' : 'Document'}-${idx + 1}`}
+                  size={isHindi ? 'संग्रहीत' : 'Archived'}
+                  status={doc.fileUrl ? (isHindi ? 'अभिलेख में सुरक्षित' : 'Stored on File') : (isHindi ? 'लंबित' : 'Pending')}
                 />
               ))}
             </div>
           ) : (
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg text-center mb-3">
-              <p className="text-slate-600 text-sm">No service documents uploaded yet.</p>
+              <p className="text-slate-600 text-sm">{isHindi ? 'अभी तक कोई सेवा दस्तावेज़ अपलोड नहीं किया गया है।' : 'No service documents uploaded yet.'}</p>
             </div>
           )}
 
           <div className="upload-new-box p-3 panel bg-bg">
-            <h4 className="small font-semibold mb-2">Upload Additional / Renewal Document</h4>
+            <h4 className="small font-semibold mb-2">{isHindi ? 'अतिरिक्त / नवीनीकृत दस्तावेज़ अपलोड करें' : 'Upload Additional / Renewal Document'}</h4>
             <FileUpload
-              label="Select Document File (Salary Slip, Service Book, PPO, or Availment Cert)"
-              helperText="PDF or scanned image up to 10MB"
+              label={isHindi ? 'दस्तावेज़ फ़ाइल चुनें (वेतन पर्ची, सर्विस बुक, PPO, या उपलब्धता प्रमाणपत्र)' : 'Select Document File (Salary Slip, Service Book, PPO, or Availment Cert)'}
+              helperText={isHindi ? '10MB तक PDF या स्कैन की गई छवि' : 'PDF or scanned image up to 10MB'}
               onFileSelect={handleDocumentUpload}
               disabled={isUploadingFile || isAttachingDoc}
             />
             {(isUploadingFile || isAttachingDoc) && (
               <p className="text-brand text-xs mt-2 flex items-center gap-1 font-medium">
-                <Loader variant="inline" size="sm" label="Uploading and attaching to profile..." />
+                <Loader variant="inline" size="sm" label={isHindi ? 'प्रोफ़ाइल से अपलोड और संलग्न किया जा रहा है...' : 'Uploading and attaching to profile...'} />
               </p>
             )}
           </div>

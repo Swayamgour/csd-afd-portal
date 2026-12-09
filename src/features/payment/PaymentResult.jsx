@@ -14,25 +14,21 @@ import {
 import { readPendingPayment, clearPendingPayment, gatewayLabel } from '../../utils/gatewayCheckout.js';
 import { getErrorMessage } from '../../utils/apiError.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
-/**
- * Payment Result Page: /payments/result?paymentId=... (legacy: ?paymentNo=...)
- * The `status` query parameter from browser redirect is only informational — never trusted for money.
- * Authoritative state is always fetched and polled from GET /api/v1/payments/:paymentId/status.
- */
 const POLL_MS = 4000;
-const MAX_POLLS = 30; // ~2 minutes
+const MAX_POLLS = 30;
 const TERMINAL_STATUSES = ['SUCCESS', 'FAILED', 'CANCELLED', 'REFUNDED', 'PARTIALLY_REFUNDED'];
 
 export default function PaymentResult() {
   const [params] = useSearchParams();
+  const { t, locale } = useTranslation();
   const urlStatus = String(params.get('status') || '').toUpperCase();
   const pending = readPendingPayment();
 
   const directPaymentId = params.get('paymentId') || pending?.paymentId || '';
   const urlPaymentNo = params.get('paymentNo') || pending?.paymentNo || '';
 
-  // Legacy fallback only when old redirect URL lacks paymentId
   const { data: legacyList, isLoading: loadingLegacy } = useGetPaymentsQuery(undefined, {
     skip: Boolean(directPaymentId) || !urlPaymentNo,
   });
@@ -95,13 +91,13 @@ export default function PaymentResult() {
     try {
       const res = await reverify(paymentId).unwrap();
       if (res?.verifyUnavailable || res?.result === 'VERIFY_UNAVAILABLE') {
-        setManualError('Gateway status verification is temporarily unavailable. Please try again in a moment.');
+        setManualError(t('checkout.result.descriptions.unavailable'));
       }
       setPolls(0);
       setIsTerminal(false);
       await refetch();
     } catch (e) {
-      setManualError(getErrorMessage(e, 'Could not verify payment status right now. Please try again shortly.'));
+      setManualError(getErrorMessage(e, t('checkout.result.descriptions.unavailable')));
     }
   };
 
@@ -113,7 +109,6 @@ export default function PaymentResult() {
   const amount = Number(live?.amount ?? legacyMatch?.amount ?? 0);
   const txnDate = live?.paidAt || live?.initiatedAt || legacyMatch?.createdAt || null;
 
-  // Determine 5 explicit states strictly from backend status (never URL status=SUCCESS)
   let uiState = 'initiated';
   if (!paymentId && !loadingLegacy && urlStatus === 'ERROR') {
     uiState = 'failed';
@@ -134,40 +129,40 @@ export default function PaymentResult() {
   }
 
   const stateTitle = {
-    success: 'Payment successful',
-    failed: isFailed ? 'Payment failed' : 'We could not read the gateway response',
-    refunded: 'Payment refunded',
-    unavailable: 'Payment verification temporarily unavailable',
-    pending: shouldPoll ? 'Payment verification pending…' : 'Payment verification taking longer than usual',
-    initiated: shouldPoll ? 'Payment initiated — confirming with gateway…' : 'Payment initiated — confirmation pending',
+    success: t('checkout.result.titles.success'),
+    failed: isFailed ? t('checkout.result.titles.failed') : t('checkout.result.titles.failedUnreadable'),
+    refunded: t('checkout.result.titles.refunded'),
+    unavailable: t('checkout.result.titles.unavailable'),
+    pending: shouldPoll ? t('checkout.result.titles.pendingPolling') : t('checkout.result.titles.pendingIdle'),
+    initiated: shouldPoll ? t('checkout.result.titles.initiatedPolling') : t('checkout.result.titles.initiatedIdle'),
   }[uiState];
 
   const stateDescription = {
-    success: 'The gateway has confirmed your payment. Your demand has moved to the depot, which will review and issue the Supply Order.',
+    success: t('checkout.result.descriptions.success'),
     failed: isFailed
       ? live?.failureReason && live.failureReason !== 'SUPERSEDED'
-        ? `Gateway reported: ${live.failureReason}. No amount is captured for this demand; if debited, it will be reversed by your bank. You may retry payment.`
-        : 'The payment did not complete. If any money was debited, it will be refunded automatically by your bank. You may try again.'
-      : 'We could not verify this callback response. Do not pay again immediately — check your payment history first.',
-    refunded: 'This payment has been refunded.',
-    unavailable: 'We could not reach the gateway status service right now. Do not pay again — click "Check status now" in a minute or check Payment History.',
-    pending: shouldPoll
-      ? 'We are polling the payment gateway to verify this transaction. Please stay on this page and do not pay again.'
-      : 'The gateway is still processing confirmation. Our reconciliation job will update your payment automatically — please do not pay again.',
-    initiated: shouldPoll
-      ? 'Your payment request has been initiated. Checking with the payment gateway now — please wait.'
-      : 'Payment status is still awaiting confirmation from the gateway. Do not pay again; check status shortly.',
+        ? t('checkout.result.descriptions.failedWithReason', { reason: live.failureReason })
+        : t('checkout.result.descriptions.failedGeneric')
+      : t('checkout.result.descriptions.failedUnreadable'),
+    refunded: t('checkout.result.descriptions.refunded'),
+    unavailable: t('checkout.result.descriptions.unavailable'),
+    pending: shouldPoll ? t('checkout.result.descriptions.pendingPolling') : t('checkout.result.descriptions.pendingIdle'),
+    initiated: shouldPoll ? t('checkout.result.descriptions.initiatedPolling') : t('checkout.result.descriptions.initiatedIdle'),
   }[uiState];
+
+  const statusLabel = status
+    ? (t(`common.statuses.${status}`) !== `common.statuses.${status}` ? t(`common.statuses.${status}`) : status)
+    : '';
 
   return (
     <div className="payment-result-page">
       <PageHeader
-        title="Payment status"
-        subtitle="Authoritative status is confirmed directly with the payment gateway."
+        title={t('checkout.result.pageTitle')}
+        subtitle={t('checkout.result.pageSubtitle')}
         breadcrumbs={[
-          { label: 'Beneficiary', href: '/beneficiary/dashboard' },
-          { label: 'Payments', href: '/beneficiary/payments' },
-          { label: 'Status' },
+          { label: t('common.roles.beneficiary'), href: '/beneficiary/dashboard' },
+          { label: t('common.sidebar.payments'), href: '/beneficiary/payments' },
+          { label: t('checkout.result.pageTitle') },
         ]}
       />
 
@@ -189,7 +184,7 @@ export default function PaymentResult() {
           </p>
 
           {loadingStatus && !live && paymentId && (
-            <div className="mb-3"><Loader variant="inline" size="sm" label="Fetching verified status…" /></div>
+            <div className="mb-3"><Loader variant="inline" size="sm" label={t('checkout.result.fetching')} /></div>
           )}
 
           {(paymentNo || demandNo || amount > 0 || gateway || status || gatewayTxnId || txnDate) && (
@@ -197,22 +192,22 @@ export default function PaymentResult() {
               className="kv-list small"
               style={{ display: 'inline-grid', gridTemplateColumns: 'auto auto', gap: '.35rem 1.25rem', textAlign: 'left', marginBottom: '1rem' }}
             >
-              {paymentNo && (<><dt className="muted">Payment no.</dt><dd className="font-mono m-0">{paymentNo}</dd></>)}
+              {paymentNo && (<><dt className="muted">{t('checkout.result.paymentNo')}</dt><dd className="font-mono m-0">{paymentNo}</dd></>)}
               {(demandNo || demandId) && (
-                <><dt className="muted">Demand</dt><dd className="font-mono m-0">{demandNo || demandId}</dd></>
+                <><dt className="muted">{t('checkout.result.demand')}</dt><dd className="font-mono m-0">{demandNo || demandId}</dd></>
               )}
-              {gateway && (<><dt className="muted">Gateway</dt><dd className="m-0">{gatewayLabel(gateway)}</dd></>)}
-              {amount > 0 && (<><dt className="muted">Amount</dt><dd className="m-0 font-semibold">₹ {amount.toLocaleString('en-IN')}</dd></>)}
+              {gateway && (<><dt className="muted">{t('checkout.result.gateway')}</dt><dd className="m-0">{gatewayLabel(gateway)}</dd></>)}
+              {amount > 0 && (<><dt className="muted">{t('checkout.result.amount')}</dt><dd className="m-0 font-semibold">₹ {amount.toLocaleString(locale)}</dd></>)}
               {gatewayTxnId && (
-                <><dt className="muted">Gateway Txn Ref</dt><dd className="font-mono m-0">{gatewayTxnId}</dd></>
+                <><dt className="muted">{t('checkout.result.gatewayTxnRef')}</dt><dd className="font-mono m-0">{gatewayTxnId}</dd></>
               )}
               {txnDate && (
                 <>
-                  <dt className="muted">Date</dt>
-                  <dd className="m-0">{new Date(txnDate).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</dd>
+                  <dt className="muted">{t('checkout.result.date')}</dt>
+                  <dd className="m-0">{new Date(txnDate).toLocaleString(locale, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</dd>
                 </>
               )}
-              {status && (<><dt className="muted">Verified Status</dt><dd className="font-mono m-0">{status}</dd></>)}
+              {status && (<><dt className="muted">{t('checkout.result.verifiedStatus')}</dt><dd className="font-mono m-0">{statusLabel}</dd></>)}
             </dl>
           )}
 
@@ -223,28 +218,28 @@ export default function PaymentResult() {
           )}
           {statusError && !manualError && (
             <div className="alert-banner warning small mb-2 row align-center justify-center gap-1" role="alert">
-              <AlertCircle size={16} /> <span>{getErrorMessage(statusError, 'Unable to reach status endpoint.')}</span>
+              <AlertCircle size={16} /> <span>{getErrorMessage(statusError, t('checkout.result.descriptions.unavailable'))}</span>
             </div>
           )}
           {!loadingLegacy && !paymentId && (
-            <p className="small muted">No payment ID was found for this session. Open Payments to review your transaction history.</p>
+            <p className="small muted">{t('checkout.result.noPaymentId')}</p>
           )}
 
           <div className="row gap-1 justify-center flex-wrap mt-2">
             {!settled && paymentId && (
               <Button variant="outline" onClick={checkNow} loading={reverifying} icon={RefreshCw}>
-                Check status now
+                {t('checkout.result.checkNow')}
               </Button>
             )}
             {isFailed && demandId && (
-              <Link to={`/beneficiary/demands/${demandId}`} className="btn">Retry payment</Link>
+              <Link to={`/beneficiary/demands/${demandId}`} className="btn">{t('checkout.result.retryPayment')}</Link>
             )}
             {demandId && (
               <Link to={`/beneficiary/demands/${demandId}`} className={isSuccess ? 'btn' : 'btn out'}>
-                View demand
+                {t('checkout.result.viewDemand')}
               </Link>
             )}
-            <Link to="/beneficiary/payments" className="btn out">Go to Payments</Link>
+            <Link to="/beneficiary/payments" className="btn out">{t('checkout.result.goPayments')}</Link>
           </div>
         </div>
       </Card>

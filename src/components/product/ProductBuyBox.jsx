@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Lock, ArrowRight, AlertCircle } from "lucide-react";
 import PriceLock from "../PriceLock.jsx";
 import { inr } from "../../data/utils.js";
+import { useTranslation } from "../../i18n/index.js";
 
 export function ProductBuyBox({
   p,
@@ -37,20 +38,22 @@ export function ProductBuyBox({
   checkingEligibility,
   handleCheckoutClick,
 }) {
+  const { t, locale, isHindi } = useTranslation();
+
   return (
     <div className="pdp-spec-form">
       {/* Color Dropdown (only when the server provides colours) */}
       {p?.colors?.length > 0 && (
         <div>
           <label className="form-label font-semibold pdp-form-label">
-            Color <span className="pdp-req-star">*</span>
+            {isHindi ? "रंग" : "Color"} <span className="pdp-req-star">*</span>
           </label>
           <select
             value={color}
             onChange={(e) => setColor(e.target.value)}
             className={`select-input pdp-form-select ${checkoutErrors?.color ? "has-error" : ""}`}
           >
-            <option value="">-- Select Color --</option>
+            <option value="">{isHindi ? "-- रंग चुनें --" : "-- Select Color --"}</option>
             {p.colors.map((cName) => (
               <option key={cName} value={cName}>
                 {cName}
@@ -69,10 +72,10 @@ export function ProductBuyBox({
       <div>
         <div className="between pdp-form-label">
           <label className="form-label font-semibold pdp-form-label-inline">
-            State <span className="pdp-req-star">*</span>
+            {isHindi ? "राज्य" : "State"} <span className="pdp-req-star">*</span>
           </label>
           <span className="badge pdp-count-badge">
-            Count: {availableStates?.length || 0}
+            {isHindi ? "संख्या:" : "Count:"} {availableStates?.length || 0}
           </span>
         </div>
         <select
@@ -80,7 +83,7 @@ export function ProductBuyBox({
           onChange={(e) => handleStateChange(e.target.value)}
           className={`select-input pdp-form-select ${checkoutErrors?.state ? "has-error" : ""}`}
         >
-          <option value="">-- Select State --</option>
+          <option value="">{isHindi ? "-- राज्य चुनें --" : "-- Select State --"}</option>
           {(availableStates || []).map((st) => {
             const stName = st?.state || st;
             return (
@@ -100,7 +103,7 @@ export function ProductBuyBox({
       {/* Dealer Dropdown + View Dealer Button */}
       <div>
         <label className="form-label font-semibold pdp-form-label">
-          Dealer <span className="pdp-req-star">*</span>
+          {isHindi ? "डीलर" : "Dealer"} <span className="pdp-req-star">*</span>
         </label>
         <div className="pdp-input-action-row">
           <select
@@ -111,8 +114,8 @@ export function ProductBuyBox({
           >
             <option value="">
               {!selectedState
-                ? "-- Select State First --"
-                : "-- Select Dealer --"}
+                ? (isHindi ? "-- पहले राज्य चुनें --" : "-- Select State First --")
+                : (isHindi ? "-- डीलर चुनें --" : "-- Select Dealer --")}
             </option>
             {(availableDealers || []).map((d) => (
               <option key={d._id} value={d._id}>
@@ -126,14 +129,16 @@ export function ProductBuyBox({
             disabled={!currentDealer}
             className="btn-view-dealer"
           >
-            View Dealer
+            {isHindi ? "डीलर देखें" : "View Dealer"}
           </button>
         </div>
         {selectedState &&
           !loadingDealers &&
           availableDealers?.length === 0 && (
             <p className="micro text-danger mt-1">
-              No authorized dealer available for this product in {selectedState}.
+              {isHindi
+                ? `${selectedState} में इस उत्पाद के लिए कोई अधिकृत डीलर उपलब्ध नहीं है।`
+                : `No authorized dealer available for this product in ${selectedState}.`}
             </p>
           )}
         {checkoutErrors?.dealer && (
@@ -146,7 +151,7 @@ export function ProductBuyBox({
       {/* Depot Dropdown */}
       <div>
         <label className="form-label font-semibold pdp-form-label">
-          Depot <span className="pdp-req-star">*</span>
+          {isHindi ? "डिपो" : "Depot"} <span className="pdp-req-star">*</span>
         </label>
         <select
           value={selectedDepotId || ""}
@@ -156,10 +161,10 @@ export function ProductBuyBox({
         >
           <option value="">
             {!selectedState
-              ? "-- Select State First --"
+              ? (isHindi ? "-- पहले राज्य चुनें --" : "-- Select State First --")
               : !selectedDealerId
-                ? "-- Select Dealer First --"
-                : "-- Select Depot --"}
+                ? (isHindi ? "-- पहले डीलर चुनें --" : "-- Select Dealer First --")
+                : (isHindi ? "-- डिपो चुनें --" : "-- Select Depot --")}
           </option>
           {(availableDepots || []).map((dep) => (
             <option key={dep._id} value={dep._id}>
@@ -171,7 +176,9 @@ export function ProductBuyBox({
           !loadingDepots &&
           availableDepots?.length === 0 && (
             <p className="micro text-danger mt-1">
-              No depot is linked to this dealer in {selectedState}.
+              {isHindi
+                ? `${selectedState} में इस डीलर से कोई डिपो जुड़ा नहीं है।`
+                : `No depot is linked to this dealer in ${selectedState}.`}
             </p>
           )}
         {checkoutErrors?.depot && (
@@ -184,7 +191,7 @@ export function ProductBuyBox({
       {/* URC Dropdown + View URC Button */}
       <div>
         <label className="form-label font-semibold pdp-form-label">
-          URC <span className="pdp-req-star">*</span>
+          {isHindi ? "यूआरसी (URC)" : "URC"} <span className="pdp-req-star">*</span>
         </label>
         <div className="pdp-input-action-row">
           <select
@@ -195,8 +202,8 @@ export function ProductBuyBox({
           >
             <option value="">
               {!selectedDepotId
-                ? "-- Select Depot First --"
-                : "-- Select URC --"}
+                ? (isHindi ? "-- पहले डिपो चुनें --" : "-- Select Depot First --")
+                : (isHindi ? "-- यूआरसी चुनें --" : "-- Select URC --")}
             </option>
             {(availableUrcs || []).map((u) => (
               <option key={u._id} value={u._id}>
@@ -210,12 +217,12 @@ export function ProductBuyBox({
             disabled={!currentUrc}
             className="btn-view-urc"
           >
-            View URC
+            {isHindi ? "यूआरसी देखें" : "View URC"}
           </button>
         </div>
         {selectedDepotId && !loadingUrcs && availableUrcs?.length === 0 && (
           <p className="micro text-danger mt-1">
-            No URC available for the selected depot.
+            {isHindi ? "चयनित डिपो के लिए कोई यूआरसी उपलब्ध नहीं है।" : "No URC available for the selected depot."}
           </p>
         )}
         {checkoutErrors?.urc && (
@@ -233,23 +240,23 @@ export function ProductBuyBox({
           <div className="between align-center mb-1">
             <span className="small font-bold pdp-rate-customer-label">
               {selectedState
-                ? `State Price (${selectedState}):`
-                : "State Price:"}
+                ? (isHindi ? `राज्य मूल्य (${selectedState}):` : `State Price (${selectedState}):`)
+                : (isHindi ? "राज्य मूल्य:" : "State Price:")}
             </span>
             <div className="h3 font-bold text-brand pdp-price-amount">
               {!selectedState ? (
                 <span className="micro text-muted font-regular">
-                  Select State to view price
+                  {isHindi ? "मूल्य देखने के लिए राज्य चुनें" : "Select State to view price"}
                 </span>
               ) : loadingStatePrice || fetchingStatePrice ? (
                 <span className="micro text-muted font-regular">
-                  Loading price...
+                  {isHindi ? "मूल्य लोड हो रहा है..." : "Loading price..."}
                 </span>
               ) : statePricing ? (
                 inr(statePricing.unitPrice || statePricing.totalAmount)
               ) : (
                 <span className="micro text-danger font-regular">
-                  State price not available
+                  {isHindi ? "राज्य मूल्य उपलब्ध नहीं है" : "State price not available"}
                 </span>
               )}
             </div>
@@ -262,61 +269,62 @@ export function ProductBuyBox({
           {selectedState && statePricing ? (
             <div className="csd-official-rate-sheet pdp-official-breakdown">
               <div className="pdp-breakdown-title">
-                📋 Official CSD Rate Breakdown (INDEX NO:{" "}
+                📋 {isHindi ? "आधिकारिक सीएसडी दर विवरण" : "Official CSD Rate Breakdown"} (INDEX NO:{" "}
                 {p.indexNo || p.sku})
               </div>
               <div className="between py-1 pdp-breakdown-row">
                 <span className="muted">
-                  Basic Price (incl. Dealer Margin):
+                  {isHindi ? "मूल मूल्य (डीलर मार्जिन सहित):" : "Basic Price (incl. Dealer Margin):"}
                 </span>
                 <span>
                   ₹{" "}
-                  {Number(statePricing.basicPrice || 0).toLocaleString("en-IN")}
+                  {Number(statePricing.basicPrice || 0).toLocaleString(locale)}
                 </span>
               </div>
               {Number(statePricing.taxAmount || 0) > 0 && (
                 <div className="between py-1 pdp-breakdown-row">
                   <span className="muted">
-                    Concessional Taxes (GST / Statutory):
+                    {isHindi ? "रियायती कर (GST / वैधानिक):" : "Concessional Taxes (GST / Statutory):"}
                   </span>
                   <span>
                     + ₹{" "}
-                    {Number(statePricing.taxAmount).toLocaleString("en-IN")}
+                    {Number(statePricing.taxAmount).toLocaleString(locale)}
                   </span>
                 </div>
               )}
               {Number(statePricing.csdProfitAmount || 0) > 0 && (
                 <div className="between py-1 pdp-breakdown-row">
-                  <span className="muted">CSD Profit Margin:</span>
+                  <span className="muted">{isHindi ? "सीएसडी लाभ मार्जिन:" : "CSD Profit Margin:"}</span>
                   <span>
                     + ₹{" "}
-                    {Number(statePricing.csdProfitAmount).toLocaleString(
-                      "en-IN",
-                    )}
+                    {Number(statePricing.csdProfitAmount).toLocaleString(locale)}
                   </span>
                 </div>
               )}
               {Number(statePricing.tcsAmount || 0) > 0 && (
                 <div className="between py-1 pdp-breakdown-row">
-                  <span className="muted">TCS (if applicable):</span>
+                  <span className="muted">{isHindi ? "टीसीएस (यदि लागू हो):" : "TCS (if applicable):"}</span>
                   <span>
-                    + ₹ {Number(statePricing.tcsAmount).toLocaleString("en-IN")}
+                    + ₹ {Number(statePricing.tcsAmount).toLocaleString(locale)}
                   </span>
                 </div>
               )}
               <div className="micro muted mt-1 pt-1 pdp-dealer-ref-note">
-                State: {selectedState} | Source:{" "}
+                {isHindi ? "राज्य:" : "State:"} {selectedState} | {isHindi ? "स्रोत:" : "Source:"}{" "}
                 {statePricing.priceSource || "STATE"}
               </div>
             </div>
           ) : !selectedState ? (
             <div className="micro muted pdp-price-subtext">
-              Please select a State to view state-wise concessional CSD
-              ex-showroom price.
+              {isHindi
+                ? "राज्य-वार रियायती सीएसडी एक्स-शोरूम मूल्य देखने के लिए कृपया राज्य चुनें।"
+                : "Please select a State to view state-wise concessional CSD ex-showroom price."}
             </div>
           ) : (
             <div className="micro text-danger pdp-price-subtext">
-              State price is not available for this product in {selectedState}.
+              {isHindi
+                ? `${selectedState} में इस उत्पाद का राज्य मूल्य उपलब्ध नहीं है।`
+                : `State price is not available for this product in ${selectedState}.`}
             </div>
           )}
         </div>
@@ -329,15 +337,15 @@ export function ProductBuyBox({
             <div className="pdp-notice-text-wrap">
               <Lock size={16} className="pdp-notice-icon" />
               <span>
-                <strong>Login Required:</strong> Please log in to unlock
-                checkout and generate demand.
+                <strong>{isHindi ? "लॉगिन आवश्यक:" : "Login Required:"}</strong>{' '}
+                {isHindi ? "चेकआउट खोलने और मांग दर्ज करने के लिए कृपया लॉगिन करें।" : "Please log in to unlock checkout and generate demand."}
               </span>
             </div>
             <Link
               to={`/login?redirect=${encodeURIComponent(`/products/${id}`)}`}
               className="pdp-notice-login-link"
             >
-              Login Now <ArrowRight size={13} />
+              {isHindi ? "अभी लॉगिन करें" : "Login Now"} <ArrowRight size={13} />
             </Link>
           </div>
         </div>
@@ -347,11 +355,11 @@ export function ProductBuyBox({
       {isAuthenticated && isPendingApproval && (
         <div className="pdp-pending-notice">
           <div className="pdp-pending-title">
-            <AlertCircle size={16} /> Account Pending Admin Approval
+            <AlertCircle size={16} /> {isHindi ? "खाता व्यवस्थापक अनुमोदन के लिए लंबित" : "Account Pending Admin Approval"}
           </div>
-          Your account is pending admin approval. You can view products, but
-          demand generation will be available after your account is approved by
-          the administrator.
+          {isHindi
+            ? "आपका खाता व्यवस्थापक अनुमोदन के लिए लंबित है। आप उत्पाद देख सकते हैं, लेकिन मांग सृजन व्यवस्थापक द्वारा खाता स्वीकृत होने के बाद उपलब्ध होगा।"
+            : "Your account is pending admin approval. You can view products, but demand generation will be available after your account is approved by the administrator."}
         </div>
       )}
 
@@ -363,22 +371,22 @@ export function ProductBuyBox({
         className={`btn-checkout-cta ${!isAuthenticated || isPendingApproval ? "btn-checkout-disabled" : ""}`}
         title={
           !isAuthenticated
-            ? "Please login to proceed with checkout"
+            ? (isHindi ? "चेकआउट करने के लिए कृपया लॉगिन करें" : "Please login to proceed with checkout")
             : isPendingApproval
-              ? "Your account is pending admin approval. Demand generation will be available after your account is approved by the administrator."
+              ? (isHindi ? "आपका खाता अनुमोदन के लिए लंबित है।" : "Your account is pending admin approval. Demand generation will be available after your account is approved by the administrator.")
               : undefined
         }
       >
         {!isAuthenticated ? (
           <span className="btn-checkout-content">
-            <Lock size={16} /> LOGIN TO CHECKOUT
+            <Lock size={16} /> {isHindi ? "चेकआउट के लिए लॉगिन करें" : "LOGIN TO CHECKOUT"}
           </span>
         ) : isPendingApproval ? (
-          "DEMAND GENERATION DISABLED (APPROVAL PENDING)"
+          (isHindi ? "मांग सृजन अक्षम (अनुमोदन लंबित)" : "DEMAND GENERATION DISABLED (APPROVAL PENDING)")
         ) : checkingEligibility ? (
-          "VERIFYING ELIGIBILITY..."
+          (isHindi ? "पात्रता जांची जा रही है..." : "VERIFYING ELIGIBILITY...")
         ) : (
-          "Add to Cart"
+          t('public.catalog.addToCart')
         )}
       </button>
     </div>

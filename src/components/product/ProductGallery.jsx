@@ -1,6 +1,7 @@
 import React from 'react';
 import { Heart } from 'lucide-react';
 import { placeholder } from '../../data/art.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export function ProductGallery({
   p,
@@ -15,6 +16,7 @@ export function ProductGallery({
   w,
   toggleWish,
 }) {
+  const { isHindi } = useTranslation();
   const activeSrc = gallery[Math.min(main, Math.max(0, gallery.length - 1))] || '';
   return (
     <div className="gallery">
@@ -39,25 +41,25 @@ export function ProductGallery({
         />
         <span className="tag">{CAT_LABEL[p?.category] || p?.category}</span>
         {appl && p?.discount > 0 && (
-          <span className="disc">{p.discount}% OFF</span>
+          <span className="disc">{p.discount}% {isHindi ? 'छूट' : 'OFF'}</span>
         )}
         <button
           className={`fav-big ${w ? "on" : ""}`}
           aria-pressed={w}
-          aria-label={w ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={w ? (isHindi ? "पसंदीदा सूची से हटाएं" : "Remove from wishlist") : (isHindi ? "पसंदीदा सूची में जोड़ें" : "Add to wishlist")}
           onClick={() => toggleWish?.(p)}
         >
           <Heart size={20} fill={w ? "currentColor" : "none"} />
         </button>
       </div>
       {gallery.length > 1 && (
-        <ul className="thumbs" aria-label="Product images">
+        <ul className="thumbs" aria-label={isHindi ? "उत्पाद छवियां" : "Product images"}>
           {gallery.map((src, i) => (
             <li key={src}>
               <button
                 type="button"
                 className={main === i ? "active" : ""}
-                aria-label={`Show image ${i + 1}`}
+                aria-label={isHindi ? `छवि ${i + 1} दिखाएं` : `Show image ${i + 1}`}
                 aria-pressed={main === i}
                 onClick={() => setMain(i)}
               >

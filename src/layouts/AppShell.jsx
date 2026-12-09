@@ -10,10 +10,12 @@ import '../styles/admin.css';
 // Charts, full-page detail layout and dashboard grids (must come after admin.css)
 import '../styles/portal-charts.css';
 import Loader from '../components/common/Loader.jsx';
+import { useTranslation } from '../i18n/index.js';
 
 export function AppShell({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const { t } = useTranslation();
 
   return (
     <div className="app-shell-root">
@@ -39,7 +41,7 @@ export function AppShell({ children }) {
         <main id="portal-main" className="app-content-body" tabIndex={-1}>
           <Suspense
             fallback={
-              <Loader variant="page" label="Loading module" />
+              <Loader variant="page" label={t('common.header.loadingModule')} />
             }
           >
             {children || <Outlet />}

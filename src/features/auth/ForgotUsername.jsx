@@ -7,6 +7,7 @@ import AuthArt from '../../pages/AuthArt.jsx';
 import { useForgotUsernameMutation, useVerifyForgotUsernameMutation } from '../../redux/api/authApi.js';
 import { makeCaptcha } from '../../utils/captcha.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 function Field({ id, label, req, hint, err, children }) {
   return (
@@ -25,6 +26,7 @@ function Field({ id, label, req, hint, err, children }) {
 }
 
 export default function ForgotUsername() {
+  const { t, isHindi } = useTranslation();
   const [forgotUsername] = useForgotUsernameMutation();
   const [verifyForgotUsername] = useVerifyForgotUsernameMutation();
   const navigate = useNavigate();
@@ -205,8 +207,8 @@ export default function ForgotUsername() {
   return (
     <div className="wrap auth">
       <AuthArt
-        title="Recover Your Username"
-        text="Verify your registered email address with OTP to receive your Username and account credentials."
+        title={isHindi ? 'अपना यूज़रनेम पुनर्प्राप्त करें' : 'Recover Your Username'}
+        text={isHindi ? 'अपना यूज़रनेम और खाता विवरण प्राप्त करने के लिए OTP द्वारा अपना पंजीकृत ईमेल पता सत्यापित करें।' : 'Verify your registered email address with OTP to receive your Username and account credentials.'}
       />
 
       {/* STEP 1: ENTER REGISTERED EMAIL & CAPTCHA */}
@@ -214,16 +216,16 @@ export default function ForgotUsername() {
         <form className="panel logincard authcard" onSubmit={handleRequestOtp} noValidate aria-labelledby="uh">
           <div className="between">
             <Link to="/login" className="vli">
-              ← Back to Sign In
+              {isHindi ? '← लॉगिन पर वापस जाएं' : '← Back to Sign In'}
             </Link>
-            <button type="button" className="circle" aria-label="Go back" onClick={() => navigate('/login')}>
+            <button type="button" className="circle" aria-label={t('common.back')} onClick={() => navigate('/login')}>
               <ArrowLeft />
             </button>
           </div>
 
-          <h1 id="uh">Forgot Username</h1>
+          <h1 id="uh">{t('auth.recovery.forgotUsernameTitle')}</h1>
           <p className="reg-warn" style={{ color: 'var(--brand)', background: '#f0f7ff', border: '1px solid #bfdbfe', padding: '0.65rem 0.85rem', borderRadius: '8px' }}>
-            Enter your registered email address. We will verify it with a 6-digit OTP code before sending your Username.
+            {isHindi ? 'अपना पंजीकृत ईमेल पता दर्ज करें। आपका यूज़रनेम भेजने से पहले हम इसे 6-अंकीय OTP कोड से सत्यापित करेंगे।' : 'Enter your registered email address. We will verify it with a 6-digit OTP code before sending your Username.'}
           </p>
 
           {errors.form && (
@@ -234,7 +236,7 @@ export default function ForgotUsername() {
           )}
 
           {/* EMAIL FIELD */}
-          <Field id="emailInput" label="Registered Email Address" req err={errors.email}>
+          <Field id="emailInput" label={isHindi ? 'पंजीकृत ईमेल पता' : 'Registered Email Address'} req err={errors.email}>
             <div className="fld">
               <Mail size={18} aria-hidden />
               <input
@@ -254,7 +256,7 @@ export default function ForgotUsername() {
           </Field>
 
           {/* CAPTCHA FIELD */}
-          <Field id="cap" label="Security Captcha" req err={errors.cap}>
+          <Field id="cap" label={t('auth.login.captchaLabel')} req err={errors.cap}>
             <div className="captcha-row">
               <span
                 className="captcha-img"
@@ -265,7 +267,7 @@ export default function ForgotUsername() {
               <button
                 type="button"
                 className="icon sm"
-                aria-label="Refresh captcha"
+                aria-label={t('auth.login.refreshCaptcha')}
                 onClick={refreshCaptcha}
                 disabled={loading}
               >
@@ -278,7 +280,7 @@ export default function ForgotUsername() {
                 id="cap"
                 autoComplete="off"
                 maxLength={5}
-                placeholder="Type the captcha text displayed above"
+                placeholder={t('auth.login.captchaPlaceholder')}
                 value={capIn}
                 onChange={(e) => {
                   setCapIn(e.target.value);
@@ -402,10 +404,10 @@ export default function ForgotUsername() {
                 {cooldown > 0 ? (
                   <>
                     <Clock size={12} className="inline mr-1" />
-                    Resend in {cooldown}s
+                    {isHindi ? `${cooldown}s में पुनः भेजें` : `Resend in ${cooldown}s`}
                   </>
                 ) : (
-                  'Did not receive OTP?'
+                  (isHindi ? 'OTP प्राप्त नहीं हुआ?' : 'Did not receive OTP?')
                 )}
               </span>
               <button
@@ -414,7 +416,7 @@ export default function ForgotUsername() {
                 onClick={handleResendOtp}
                 disabled={cooldown > 0 || resending}
               >
-                {resending ? 'Sending...' : 'Resend OTP'}
+                {resending ? (isHindi ? 'भेजा जा रहा है...' : 'Sending...') : t('auth.recovery.resendOtp')}
               </button>
             </div>
           </div>
@@ -426,7 +428,7 @@ export default function ForgotUsername() {
             disabled={isVerifyDisabled}
           >
             {loading && <Loader variant="inline" size="sm" />}
-            <span>{loading ? 'Verifying OTP...' : 'Verify OTP & Send Username'}</span>
+            <span>{loading ? (isHindi ? 'OTP सत्यापित हो रहा है...' : 'Verifying OTP...') : (isHindi ? 'OTP सत्यापित करें और यूज़रनेम भेजें' : 'Verify OTP & Send Username')}</span>
           </button>
         </form>
       )}
@@ -438,9 +440,9 @@ export default function ForgotUsername() {
             <CheckCircle2 size={56} className="text-ok mx-auto" style={{ color: '#10b981', margin: '0 auto' }} />
           </div>
 
-          <h1 style={{ marginBottom: '0.5rem' }}>Username Sent to Your Email!</h1>
+          <h1 style={{ marginBottom: '0.5rem' }}>{isHindi ? 'आपके ईमेल पर यूज़रनेम भेज दिया गया!' : 'Username Sent to Your Email!'}</h1>
           <p className="text-muted small mb-3" style={{ color: '#475569', fontSize: '0.9rem', lineHeight: '1.5' }}>
-            Your CSD AFD Portal Username has been successfully sent to your registered email:
+            {isHindi ? 'आपका सीएसडी एएफडी पोर्टल यूज़रनेम आपके पंजीकृत ईमेल पर सफलतापूर्वक भेज दिया गया है:' : 'Your CSD AFD Portal Username has been successfully sent to your registered email:'}
             <br />
             <strong style={{ color: '#1e293b' }}>{email}</strong>
           </p>
@@ -457,7 +459,7 @@ export default function ForgotUsername() {
               }}
             >
               <span style={{ display: 'block', fontSize: '0.78rem', color: '#166534', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.25rem' }}>
-                Your Registered Username / User ID
+                {isHindi ? 'आपका पंजीकृत यूज़रनेम / यूज़र आईडी' : 'Your Registered Username / User ID'}
               </span>
               <strong style={{ fontSize: '1.5rem', color: '#14532d', letterSpacing: '0.05em' }}>
                 {recoveredUsername}
@@ -466,7 +468,7 @@ export default function ForgotUsername() {
           )}
 
           <p className="small text-muted mb-4" style={{ color: '#64748b', fontSize: '0.85rem' }}>
-            Please check your inbox (and spam folder) for the confirmation email. You can now proceed to log in with this Username.
+            {isHindi ? 'पुष्टिकरण ईमेल के लिए कृपया अपना इनबॉक्स (और स्पैम फ़ोल्डर) जांचें। अब आप इस यूज़रनेम से लॉगिन कर सकते हैं।' : 'Please check your inbox (and spam folder) for the confirmation email. You can now proceed to log in with this Username.'}
           </p>
 
           <Link
@@ -475,7 +477,7 @@ export default function ForgotUsername() {
             style={{ display: 'flex', textDecoration: 'none' }}
           >
             <User size={18} />
-            <span>Proceed to Sign In</span>
+            <span>{isHindi ? 'लॉगिन पर जाएं' : 'Proceed to Sign In'}</span>
           </Link>
         </div>
       )}

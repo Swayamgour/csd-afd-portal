@@ -14,27 +14,14 @@ import { useGetPaymentsQuery } from '../../redux/api/paymentApi.js';
 import { useGetDemandsQuery } from '../../redux/api/demandApi.js';
 import { gatewayLabel } from '../../utils/gatewayCheckout.js';
 import { isPayable, demandAmount } from '../../utils/demandStatus.js';
+import { useTranslation } from '../../i18n/index.js';
 
 const isDirectTransferRow = (row) =>
   String(row?.provider || '').toUpperCase() === 'DIRECT_TRANSFER' ||
   String(row?.method || '').toUpperCase() === 'DIRECT_BANK_TRANSFER';
 
-const onlineStatusBadge = (status) => {
-  const s = String(status || '').toUpperCase();
-  if (s === 'SUCCESS') return <StatusBadge status="VERIFIED" label="Paid & Verified" />;
-  if (s === 'INITIATED') return <StatusBadge status="PENDING" label="Initiated" />;
-  if (s === 'PENDING') return <StatusBadge status="PENDING" label="Pending Verification" />;
-  return <StatusBadge status={s} />;
-};
-
-const directStatusBadge = (status) => {
-  const s = String(status || '').toUpperCase();
-  if (s === 'SUCCESS' || s === 'VERIFIED') return <StatusBadge status="VERIFIED" label="Verified by Depot" />;
-  if (s === 'INITIATED' || s === 'PENDING') return <StatusBadge status="PENDING" label="Awaiting Depot Verification" />;
-  return <StatusBadge status={s} />;
-};
-
 export default function BeneficiaryPayments() {
+  const { t, locale } = useTranslation();
   const [payModalOpen, setPayModalOpen] = useState(false);
   const [utrModalOpen, setUtrModalOpen] = useState(false);
   const [selectedDemand, setSelectedDemand] = useState(null);
@@ -133,9 +120,24 @@ export default function BeneficiaryPayments() {
       .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   }, [payments]);
 
+  const onlineStatusBadge = (status) => {
+    const s = String(status || '').toUpperCase();
+    if (s === 'SUCCESS') return <StatusBadge status="VERIFIED" label={t('beneficiary.payments.paidVerified')} />;
+    if (s === 'INITIATED') return <StatusBadge status="PENDING" label={t('beneficiary.payments.initiated')} />;
+    if (s === 'PENDING') return <StatusBadge status="PENDING" label={t('beneficiary.payments.pendingVerification')} />;
+    return <StatusBadge status={s} />;
+  };
+
+  const directStatusBadge = (status) => {
+    const s = String(status || '').toUpperCase();
+    if (s === 'SUCCESS' || s === 'VERIFIED') return <StatusBadge status="VERIFIED" label={t('beneficiary.payments.verifiedByDepot')} />;
+    if (s === 'INITIATED' || s === 'PENDING') return <StatusBadge status="PENDING" label={t('beneficiary.payments.awaitingDepotVerification')} />;
+    return <StatusBadge status={s} />;
+  };
+
   const onlineColumns = [
     {
-      header: 'Payment No',
+      header: t('beneficiary.payments.colPaymentNo'),
       accessor: '_id',
       render: (row) => (
         <span className="font-semibold text-brand font-mono">
@@ -144,7 +146,7 @@ export default function BeneficiaryPayments() {
       ),
     },
     {
-      header: 'Demand',
+      header: t('beneficiary.payments.colDemand'),
       accessor: 'demandId',
       render: (row) => (
         <span className="font-mono text-slate-700">
@@ -153,21 +155,21 @@ export default function BeneficiaryPayments() {
       ),
     },
     {
-      header: 'Amount',
+      header: t('beneficiary.payments.colAmount'),
       accessor: 'amount',
       render: (row) => (
         <span className="font-bold text-slate-900">
-          ₹ {Number(row.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          ₹ {Number(row.amount || 0).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </span>
       ),
     },
     {
-      header: 'Gateway',
+      header: t('beneficiary.payments.colGateway'),
       accessor: 'provider',
       render: (row) => <span className="font-medium">{gatewayLabel(row.provider)}</span>,
     },
     {
-      header: 'Gateway Ref / Txn ID',
+      header: t('beneficiary.payments.colGatewayRef'),
       accessor: 'gatewayTxnId',
       render: (row) => (
         <div>
@@ -181,17 +183,17 @@ export default function BeneficiaryPayments() {
       ),
     },
     {
-      header: 'Date',
+      header: t('beneficiary.payments.colDate'),
       accessor: 'createdAt',
-      render: (row) => new Date(row.paidAt || row.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      render: (row) => new Date(row.paidAt || row.createdAt).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' }),
     },
     {
-      header: 'Status',
+      header: t('beneficiary.payments.colStatus'),
       accessor: 'status',
       render: (row) => onlineStatusBadge(row.status),
     },
     {
-      header: 'Action',
+      header: t('beneficiary.payments.colAction'),
       accessor: 'actions',
       render: (row) => {
         const dId = String(typeof row.demandId === 'object' ? row.demandId?._id : row.demandId || '');
@@ -206,11 +208,11 @@ export default function BeneficiaryPayments() {
           <div className="row gap-1 flex-wrap">
             <Link className="btn sm out" to={`/payments/result?paymentId=${row._id}`}>
               <ExternalLink size={13} />
-              <span>Status</span>
+              <span>{t('beneficiary.payments.viewStatusBtn')}</span>
             </Link>
             {canRetry && (
               <Button size="sm" variant="primary" icon={RotateCcw} onClick={() => initiateOnlinePayment(eligibleDemand)}>
-                Retry
+                {t('beneficiary.payments.retryBtn')}
               </Button>
             )}
           </div>
@@ -221,7 +223,7 @@ export default function BeneficiaryPayments() {
 
   const directColumns = [
     {
-      header: 'Payment No',
+      header: t('beneficiary.payments.colPaymentNo'),
       accessor: '_id',
       render: (row) => (
         <span className="font-semibold text-brand font-mono">
@@ -230,7 +232,7 @@ export default function BeneficiaryPayments() {
       ),
     },
     {
-      header: 'Demand',
+      header: t('beneficiary.payments.colDemand'),
       accessor: 'demandId',
       render: (row) => (
         <span className="font-mono text-slate-700">
@@ -239,21 +241,21 @@ export default function BeneficiaryPayments() {
       ),
     },
     {
-      header: 'Amount',
+      header: t('beneficiary.payments.colAmount'),
       accessor: 'amount',
       render: (row) => (
         <span className="font-bold text-slate-900">
-          ₹ {Number(row.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          ₹ {Number(row.amount || 0).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </span>
       ),
     },
     {
-      header: 'Method',
+      header: t('beneficiary.payments.colMethod'),
       accessor: 'method',
-      render: () => <span>Direct bank transfer (NEFT/RTGS)</span>,
+      render: () => <span>{t('common.gateways.DIRECT_BANK_TRANSFER')}</span>,
     },
     {
-      header: 'UTR Reference',
+      header: t('beneficiary.payments.colUtrRef'),
       accessor: 'utr',
       render: (row) => (
         <span className="font-mono small text-slate-700">
@@ -262,23 +264,23 @@ export default function BeneficiaryPayments() {
       ),
     },
     {
-      header: 'Date',
+      header: t('beneficiary.payments.colDate'),
       accessor: 'createdAt',
-      render: (row) => new Date(row.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      render: (row) => new Date(row.createdAt).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' }),
     },
     {
-      header: 'Status',
+      header: t('beneficiary.payments.colStatus'),
       accessor: 'status',
       render: (row) => directStatusBadge(row.status),
     },
     {
-      header: 'Receipt',
+      header: t('beneficiary.payments.colReceipt'),
       accessor: 'receipt',
       render: (row) => (
         row.transferDetails?.receiptUrl ? (
           <a className="btn sm out" href={row.transferDetails.receiptUrl} target="_blank" rel="noreferrer">
             <Download size={13} />
-            <span>View receipt</span>
+            <span>{t('beneficiary.payments.viewReceiptBtn')}</span>
           </a>
         ) : (
           <span className="muted small">—</span>
@@ -292,18 +294,18 @@ export default function BeneficiaryPayments() {
   return (
     <div className="beneficiary-payments-page">
       <PageHeader
-        title="Payments"
-        subtitle="Pay for depot-approved demands and track online gateway payments separately from direct bank transfers."
+        title={t('beneficiary.payments.title')}
+        subtitle={t('beneficiary.payments.subtitle')}
         breadcrumbs={[
-          { label: 'Beneficiary', href: '/beneficiary/dashboard' },
-          { label: 'Payments' },
+          { label: t('common.roles.beneficiary'), href: '/beneficiary/dashboard' },
+          { label: t('beneficiary.payments.title') },
         ]}
         actions={
           <div className="row gap-1 align-center">
             <Link to="/beneficiary/demands">
               <Button variant="outline" size="sm">
                 <FileText size={14} />
-                <span>My Demands</span>
+                <span>{t('beneficiary.payments.myDemands')}</span>
               </Button>
             </Link>
           </div>
@@ -323,37 +325,39 @@ export default function BeneficiaryPayments() {
       <div className="grid-3-col gap-2 mb-3">
         <div className="panel p-3 bg-white border border-slate-200 rounded-lg">
           <div className="row between align-center mb-1">
-            <span className="small muted font-medium">Total Settled Payments</span>
+            <span className="small muted font-medium">{t('beneficiary.payments.totalSettled')}</span>
             <CheckCircle2 size={18} className="text-green" />
           </div>
           <div className="h2 text-brand font-bold">
-            ₹ {totalPaidAmount.toLocaleString('en-IN')}
+            ₹ {totalPaidAmount.toLocaleString(locale)}
           </div>
-          <span className="micro muted">Verified online &amp; depot receipts</span>
+          <span className="micro muted">{t('beneficiary.payments.verifiedReceipts')}</span>
         </div>
 
         <div className="panel p-3 bg-white border border-slate-200 rounded-lg">
           <div className="row between align-center mb-1">
-            <span className="small muted font-medium">Awaiting Beneficiary Payment</span>
+            <span className="small muted font-medium">{t('beneficiary.payments.awaitingPayment')}</span>
             <Clock size={18} className="text-amber-500" />
           </div>
           <div className="h2 text-ink font-bold">
             {pendingDemands.length}
           </div>
           <span className="micro text-amber-600 font-medium">
-            {pendingDemands.length > 0 ? 'Action Required · Depot Sanction Granted' : 'All approved demands settled'}
+            {pendingDemands.length > 0 ? t('beneficiary.payments.actionRequired') : t('beneficiary.payments.allSettled')}
           </span>
         </div>
 
         <div className="panel p-3 bg-white border border-slate-200 rounded-lg">
           <div className="row between align-center mb-1">
-            <span className="small muted font-medium">Payments Recorded</span>
+            <span className="small muted font-medium">{t('beneficiary.payments.paymentsRecorded')}</span>
             <Landmark size={18} className="text-blue-500" />
           </div>
           <div className="h2 text-ink font-bold">
             {payments.length}
           </div>
-          <span className="micro muted">{onlinePayments.length} online · {directTransfers.length} direct transfers</span>
+          <span className="micro muted">
+            {t('beneficiary.payments.recordCounts', { online: onlinePayments.length, direct: directTransfers.length })}
+          </span>
         </div>
       </div>
 
@@ -363,7 +367,7 @@ export default function BeneficiaryPayments() {
           <input
             type="text"
             className="form-control"
-            placeholder="Search by payment no, demand ref, UTR, or gateway..."
+            placeholder={t('beneficiary.payments.searchPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -376,11 +380,11 @@ export default function BeneficiaryPayments() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <option value="All">All Statuses</option>
-            <option value="SUCCESS">Success / Verified</option>
-            <option value="INITIATED">Initiated / Pending</option>
-            <option value="FAILED">Failed</option>
-            <option value="REFUNDED">Refunded</option>
+            <option value="All">{t('beneficiary.payments.allStatuses')}</option>
+            <option value="SUCCESS">{t('beneficiary.payments.statusSuccess')}</option>
+            <option value="INITIATED">{t('beneficiary.payments.statusPending')}</option>
+            <option value="FAILED">{t('beneficiary.payments.statusFailed')}</option>
+            <option value="REFUNDED">{t('beneficiary.payments.statusRefunded')}</option>
           </select>
           <button
             type="button"
@@ -389,7 +393,7 @@ export default function BeneficiaryPayments() {
               refetchDemands();
             }}
             className="p-2 border border-slate-300 rounded hover-bg-subtle text-slate-600 transition-colors"
-            title="Refresh payments list"
+            title={t('common.actions.refresh')}
           >
             <RefreshCw size={18} />
           </button>
@@ -398,8 +402,8 @@ export default function BeneficiaryPayments() {
 
       {pendingDemands.length > 0 && (
         <Card
-          title="Approved Demands Awaiting Payment"
-          subtitle="Pay online via NSDL SurePay / SBIePay (no-loan demands), or submit NEFT/RTGS transfer details with receipt upload."
+          title={t('beneficiary.payments.awaitingTitle')}
+          subtitle={t('beneficiary.payments.awaitingSubtitle')}
           className="mb-4"
           headerClassName="border-b pb-2"
         >
@@ -416,22 +420,22 @@ export default function BeneficiaryPayments() {
                     </span>
                     <span className="status-badge status-success" style={{ fontSize: '11px', padding: '2px 8px' }}>
                       <CheckCircle2 size={12} />
-                      <span>Approved</span>
+                      <span>{t('beneficiary.payments.approvedBadge')}</span>
                     </span>
                   </div>
                   <h4 className="font-bold text-slate-900 m-0">
                     {dem.productId?.name || dem.productSnapshot?.name || dem.productName || 'AFD Item'}
                   </h4>
                   <p className="small muted mb-0 mt-05">
-                    Depot: <strong>{dem.depotId?.name || 'Regional Depot'}</strong> • Dealer: <strong>{dem.dealerId?.name || 'Authorized Dealership'}</strong>
+                    {dem.depotId?.name || 'Regional Depot'} • {dem.dealerId?.name || 'Authorized Dealership'}
                   </p>
                 </div>
 
                 <div className="row align-center gap-2 flex-wrap">
                   <div className="text-right">
-                    <span className="micro muted block uppercase tracking-wider">Net Amount Payable</span>
+                    <span className="micro muted block uppercase tracking-wider">{t('beneficiary.payments.netPayable')}</span>
                     <span className="h3 font-bold text-green block m-0">
-                      ₹ {demandAmount(dem).toLocaleString('en-IN')}
+                      ₹ {demandAmount(dem).toLocaleString(locale)}
                     </span>
                   </div>
 
@@ -442,7 +446,7 @@ export default function BeneficiaryPayments() {
                       onClick={() => initiateUtrUpload(dem)}
                       style={{ background: '#16a34a', borderColor: '#16a34a', color: '#fff', fontWeight: 600 }}
                     >
-                      Bank Transfer Details
+                      {t('beneficiary.payments.bankTransferBtn')}
                     </Button>
                     {!isLoanDemand(dem) && (
                       <Button
@@ -450,7 +454,7 @@ export default function BeneficiaryPayments() {
                         icon={CreditCard}
                         onClick={() => initiateOnlinePayment(dem)}
                       >
-                        Pay Online
+                        {t('beneficiary.payments.payOnlineBtn')}
                       </Button>
                     )}
                   </div>
@@ -461,32 +465,30 @@ export default function BeneficiaryPayments() {
         </Card>
       )}
 
-      {/* 6a. Online Gateway Payments */}
       <Card
-        title="Online Gateway Payments"
-        subtitle="NSDL SurePay (NDML) & SBIePay transactions — confirmed directly with the gateway"
+        title={t('beneficiary.payments.onlineTitle')}
+        subtitle={t('beneficiary.payments.onlineSubtitle')}
         className="mb-4"
       >
         <DataTable
           columns={onlineColumns}
           data={onlinePayments}
           loading={loading}
-          emptyTitle="No online gateway payments"
-          emptyText="Online payments initiated via NSDL SurePay or SBIePay will appear here."
+          emptyTitle={t('beneficiary.payments.onlineEmptyTitle')}
+          emptyText={t('beneficiary.payments.onlineEmptyText')}
         />
       </Card>
 
-      {/* 6b. Direct Bank Transfers */}
       <Card
-        title="Direct Bank Transfers (NEFT / RTGS)"
-        subtitle="Offline bank transfer receipts verified manually by your regional depot"
+        title={t('beneficiary.payments.directTitle')}
+        subtitle={t('beneficiary.payments.directSubtitle')}
       >
         <DataTable
           columns={directColumns}
           data={directTransfers}
           loading={loading}
-          emptyTitle="No direct bank transfers"
-          emptyText="Direct bank transfer submissions and uploaded receipts will appear here."
+          emptyTitle={t('beneficiary.payments.directEmptyTitle')}
+          emptyText={t('beneficiary.payments.directEmptyText')}
         />
       </Card>
 
@@ -501,7 +503,7 @@ export default function BeneficiaryPayments() {
             onPaymentSubmitted={() => {
               setUtrModalOpen(false);
               setSelectedDemand(null);
-              showToast('success', 'Bank transfer details submitted. The depot will verify the receipt.');
+              showToast('success', t('beneficiary.payments.bankSubmitSuccess'));
               refetchDemands();
               refetchPayments();
             }}
@@ -520,7 +522,7 @@ export default function BeneficiaryPayments() {
             onPaid={() => {
               setPayModalOpen(false);
               setSelectedDemand(null);
-              showToast('success', 'Payment successful. Demand submitted for depot processing.');
+              showToast('success', t('beneficiary.payments.onlineSuccess'));
               refetchPayments();
               refetchDemands();
             }}

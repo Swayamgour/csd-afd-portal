@@ -16,6 +16,7 @@ import {
 import { digilockerMessage, startDigiLocker, getDigiLockerBind } from '../../utils/digilocker.js';
 import DigiLockerRegisterForm from './DigiLockerRegisterForm.jsx';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 /**
  * Landing page for the DigiLocker round trip:
@@ -32,6 +33,7 @@ const runOnce = (key, fn) => {
 const errMsg = (e) => digilockerMessage(e?.data?.code, e?.data?.message || e?.message);
 
 export default function DigiLockerCallback() {
+  const { isHindi } = useTranslation();
   const [params] = useSearchParams();
   // read once, then take the ticket out of the address bar / history
   const initial = useRef(null);
@@ -111,8 +113,8 @@ export default function DigiLockerCallback() {
     return (
       <div className="wrap auth reg">
         <AuthArt
-          title="Complete your registration."
-          text="Your identity has been verified with DigiLocker. Add your canteen card and service details to finish."
+          title={isHindi ? 'अपना पंजीकरण पूरा करें।' : 'Complete your registration.'}
+          text={isHindi ? 'डिजिलॉकर से आपकी पहचान सत्यापित हो गई है। पूरा करने के लिए कैंटीन कार्ड और सेवा विवरण जोड़ें।' : 'Your identity has been verified with DigiLocker. Add your canteen card and service details to finish.'}
         />
         <DigiLockerRegisterForm ticket={ticket} info={info} />
       </div>
@@ -122,15 +124,19 @@ export default function DigiLockerCallback() {
   return (
     <div className="wrap auth">
       <AuthArt
-        title="DigiLocker verification"
-        text="We are verifying your identity securely with DigiLocker. Your Aadhaar number is never stored by this portal."
+        title={isHindi ? 'डिजिलॉकर सत्यापन' : 'DigiLocker verification'}
+        text={isHindi ? 'हम डिजिलॉकर के साथ आपकी पहचान सुरक्षित रूप से सत्यापित कर रहे हैं। आपका आधार नंबर इस पोर्टल पर कभी संग्रहीत नहीं किया जाता है।' : 'We are verifying your identity securely with DigiLocker. Your Aadhaar number is never stored by this portal.'}
       />
       <div className="panel logincard authcard" role="status" aria-live="polite">
         {phase === 'working' && (
           <div className="row align-center justify-center gap-1" style={{ padding: '2rem 0' }}>
             <Loader variant="inline" size="md" />
             <span>
-              {mode === 'LOGIN' ? 'Signing you in…' : mode === 'LINK' ? 'Linking your DigiLocker account…' : 'Verifying with DigiLocker…'}
+              {mode === 'LOGIN'
+                ? (isHindi ? 'लॉगिन किया जा रहा है…' : 'Signing you in…')
+                : mode === 'LINK'
+                ? (isHindi ? 'आपका डिजिलॉकर खाता लिंक किया जा रहा है…' : 'Linking your DigiLocker account…')
+                : (isHindi ? 'डिजिलॉकर से सत्यापन हो रहा है…' : 'Verifying with DigiLocker…')}
             </span>
           </div>
         )}
@@ -143,7 +149,7 @@ export default function DigiLockerCallback() {
             </div>
             <div className="row gap-1 flex-wrap">
               <Link to="/login" className="btn">
-                <ArrowLeft size={16} /> <span>Back to sign in</span>
+                <ArrowLeft size={16} /> <span>{isHindi ? 'लॉगिन पर वापस जाएं' : 'Back to sign in'}</span>
               </Link>
             </div>
           </>
@@ -158,31 +164,31 @@ export default function DigiLockerCallback() {
             <div className="row gap-1 flex-wrap">
               {mode === 'LOGIN' && code !== 'DIGILOCKER_DISABLED' && (
                 <button type="button" className="btn out" onClick={() => startDigiLocker('LOGIN')}>
-                  <ShieldCheck size={16} /> <span>Try DigiLocker again</span>
+                  <ShieldCheck size={16} /> <span>{isHindi ? 'डिजिलॉकर पुनः प्रयास करें' : 'Try DigiLocker again'}</span>
                 </button>
               )}
               {mode === 'LOGIN' && ['NOT_LINKED', 'DIGILOCKER_NOT_LINKED'].includes(code) && (
                 <Link to="/login?redirect=/beneficiary/settings" className="btn">
-                  <span>Already registered? Sign in and link DigiLocker</span>
+                  <span>{isHindi ? 'पहले से पंजीकृत हैं? लॉगिन करें और डिजिलॉकर लिंक करें' : 'Already registered? Sign in and link DigiLocker'}</span>
                 </Link>
               )}
               {mode === 'LOGIN' && ['NOT_LINKED', 'DIGILOCKER_NOT_LINKED'].includes(code) && (
                 <button type="button" className="btn" onClick={() => startDigiLocker('REGISTER')}>
-                  <span>Register with DigiLocker</span>
+                  <span>{isHindi ? 'डिजिलॉकर से पंजीकरण करें' : 'Register with DigiLocker'}</span>
                 </button>
               )}
               {mode === 'REGISTER' && code !== 'DIGILOCKER_DISABLED' && (
                 <button type="button" className="btn out" onClick={() => startDigiLocker('REGISTER')}>
-                  <ShieldCheck size={16} /> <span>Try DigiLocker again</span>
+                  <ShieldCheck size={16} /> <span>{isHindi ? 'डिजिलॉकर पुनः प्रयास करें' : 'Try DigiLocker again'}</span>
                 </button>
               )}
               {mode === 'LINK' ? (
                 <Link to="/beneficiary/settings" className="btn">
-                  <ArrowLeft size={16} /> <span>Back to Account Settings</span>
+                  <ArrowLeft size={16} /> <span>{isHindi ? 'खाता सेटिंग्स पर वापस जाएं' : 'Back to Account Settings'}</span>
                 </Link>
               ) : (
                 <Link to={mode === 'REGISTER' ? '/register' : '/login'} className="btn">
-                  <ArrowLeft size={16} /> <span>{mode === 'REGISTER' ? 'Back to registration' : 'Back to sign in'}</span>
+                  <ArrowLeft size={16} /> <span>{mode === 'REGISTER' ? (isHindi ? 'पंजीकरण पर वापस जाएं' : 'Back to registration') : (isHindi ? 'लॉगिन पर वापस जाएं' : 'Back to sign in')}</span>
                 </Link>
               )}
             </div>

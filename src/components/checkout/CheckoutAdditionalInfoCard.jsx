@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileText, AlertCircle, Sparkles, CheckCircle2 } from 'lucide-react';
 import { DocumentUpload } from '../common/DocumentUpload.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export function CheckoutAdditionalInfoCard({
   prevPurchase,
@@ -45,15 +46,17 @@ export function CheckoutAdditionalInfoCard({
   setPaymentMode,
   formErrors,
 }) {
+  const { t, locale } = useTranslation();
+
   return (
     <div className="checkout-card">
       <div className="checkout-card-header">
         <div className="checkout-card-title">
           <FileText size={20} color="#d97706" />
-          <span>Additional Required Information</span>
+          <span>{t('checkout.additionalInfo.title')}</span>
         </div>
         <p className="csd-form-helper-text">
-          User will have to upload the documents and requested data. No serving document should be uploaded until specified.
+          {t('checkout.additionalInfo.helper')}
         </p>
       </div>
 
@@ -61,7 +64,7 @@ export function CheckoutAdditionalInfoCard({
         {/* Previous Purchase Question (Fig. 15 & 18) */}
         <div className="dealer-price-validation-box">
           <label className="csd-form-label">
-            Did you purchase AFD1 item (same category) earlier from CSD? <span className="doc-upload-required-star">*</span>
+            {t('checkout.additionalInfo.prevPurchaseQ')} <span className="doc-upload-required-star">*</span>
           </label>
           <div className="checkout-radio-card-group">
             <label className={`checkout-radio-card ${prevPurchase === 'Yes' ? 'active' : ''}`}>
@@ -72,7 +75,7 @@ export function CheckoutAdditionalInfoCard({
                 checked={prevPurchase === 'Yes'}
                 onChange={() => setPrevPurchase('Yes')}
               />
-              <span className="checkout-radio-card-title">Yes</span>
+              <span className="checkout-radio-card-title">{t('common.yes')}</span>
             </label>
             <label className={`checkout-radio-card ${prevPurchase === 'No' ? 'active' : ''}`}>
               <input
@@ -82,14 +85,14 @@ export function CheckoutAdditionalInfoCard({
                 checked={prevPurchase === 'No'}
                 onChange={() => setPrevPurchase('No')}
               />
-              <span className="checkout-radio-card-title">No</span>
+              <span className="checkout-radio-card-title">{t('common.no')}</span>
             </label>
           </div>
 
           {prevPurchase === 'Yes' && (
             <div className="previous-purchase-date-box">
               <label className="csd-form-label">
-                Date of last purchase of Ibid item <span className="doc-upload-required-star">*</span>
+                {t('checkout.additionalInfo.prevPurchaseDate')} <span className="doc-upload-required-star">*</span>
               </label>
               <input
                 type="date"
@@ -99,7 +102,7 @@ export function CheckoutAdditionalInfoCard({
                 required={prevPurchase === 'Yes'}
               />
               <p className="csd-form-helper-text">
-                Notice: As per CSD rules, four-wheelers may only be purchased once in 5 to 8 years depending on service entitlement.
+                {t('checkout.additionalInfo.prevPurchaseNotice')}
               </p>
               {formErrors?.prevPurchaseDate && (
                 <span className="csd-form-error-text">
@@ -113,7 +116,7 @@ export function CheckoutAdditionalInfoCard({
         {/* Pay Level (Fig. 15) */}
         <div className="csd-form-group">
           <label className="csd-form-label">
-            Pay Level <span className="doc-upload-required-star">*</span>
+            {t('checkout.additionalInfo.payLevel')} <span className="doc-upload-required-star">*</span>
           </label>
           <select
             value={payLevel}
@@ -131,12 +134,12 @@ export function CheckoutAdditionalInfoCard({
         {/* Registration Address (Fig. 15) */}
         <div className="csd-form-group">
           <label className="csd-form-label">
-            Address for registration <span className="doc-upload-required-star">*</span>
+            {t('checkout.additionalInfo.regAddress')} <span className="doc-upload-required-star">*</span>
           </label>
           <input
             type="text"
             className={`csd-form-input ${formErrors?.addressLine ? 'has-error' : ''}`}
-            placeholder="House number and street name"
+            placeholder={t('checkout.additionalInfo.regAddressPlaceholder')}
             value={addressLine}
             onChange={(e) => setAddressLine(e.target.value)}
             required
@@ -152,12 +155,12 @@ export function CheckoutAdditionalInfoCard({
         <div className="checkout-form-row-2">
           <div className="csd-form-group">
             <label className="csd-form-label">
-              Town / City <span className="doc-upload-required-star">*</span>
+              {t('checkout.additionalInfo.townCity')} <span className="doc-upload-required-star">*</span>
             </label>
             <input
               type="text"
               className={`csd-form-input ${formErrors?.townCity ? 'has-error' : ''}`}
-              placeholder="e.g. New Delhi"
+              placeholder={t('checkout.additionalInfo.townCityPlaceholder')}
               value={townCity}
               onChange={(e) => setTownCity(e.target.value)}
               required
@@ -166,7 +169,7 @@ export function CheckoutAdditionalInfoCard({
 
           <div className="csd-form-group">
             <label className="csd-form-label">
-              Pin code <span className="doc-upload-required-star">*</span>
+              {t('checkout.additionalInfo.pincode')} <span className="doc-upload-required-star">*</span>
             </label>
             <input
               type="text"
@@ -181,7 +184,7 @@ export function CheckoutAdditionalInfoCard({
 
           <div className="csd-form-group">
             <label className="csd-form-label">
-              Billing State <span className="doc-upload-required-star">*</span>
+              {t('checkout.additionalInfo.billingState')} <span className="doc-upload-required-star">*</span>
             </label>
             <select
               value={billingState}
@@ -198,7 +201,7 @@ export function CheckoutAdditionalInfoCard({
 
           <div className="csd-form-group">
             <label className="csd-form-label">
-              Country <span className="doc-upload-required-star">*</span>
+              {t('checkout.additionalInfo.country')} <span className="doc-upload-required-star">*</span>
             </label>
             <input
               type="text"
@@ -212,53 +215,53 @@ export function CheckoutAdditionalInfoCard({
         {/* Mandatory Document Uploads */}
         <div className="checkout-docs-section">
           <h4 className="checkout-docs-title">
-            Statutory Documents & Certificates
+            {t('checkout.additionalInfo.docsTitle')}
           </h4>
 
           <DocumentUpload
-            label="Canteen Card"
+            label={t('checkout.additionalInfo.canteenCard')}
             required
             file={canteenCardFile}
             onFileSelect={setCanteenCardFile}
             onFileRemove={() => setCanteenCardFile(null)}
             error={formErrors?.canteenCard}
-            helperText="Upload scanned copy of valid CSD Smart Grocery / Liquor Card (PDF, JPG, PNG)"
+            helperText={t('checkout.additionalInfo.canteenCardHelper')}
           />
 
           <DocumentUpload
-            label="PAN copy"
+            label={t('checkout.additionalInfo.panCopy')}
             required
             file={panCopyFile}
             onFileSelect={setPanCopyFile}
             onFileRemove={() => setPanCopyFile(null)}
             error={formErrors?.panCopy}
-            helperText="Upload official self-attested Permanent Account Number card copy"
+            helperText={t('checkout.additionalInfo.panCopyHelper')}
           />
 
           <DocumentUpload
-            label="Availability certificate"
+            label={t('checkout.additionalInfo.availabilityCert')}
             required
             file={availabilityCertFile}
             onFileSelect={setAvailabilityCertFile}
             onFileRemove={() => setAvailabilityCertFile(null)}
             error={formErrors?.availabilityCert}
-            helperText="Upload official Availability Certificate signed and stamped by authorized CSD Dealer"
+            helperText={t('checkout.additionalInfo.availabilityCertHelper')}
           />
 
           {/* Dealer Price Mentioned in Availability Certificate */}
           <div className="dealer-price-validation-box">
             <div className="dealer-price-header-row">
               <label className="csd-form-label label-clean-bold">
-                Dealer Price mentioned in Availability certificate <span className="doc-upload-required-star">*</span>
+                {t('checkout.additionalInfo.dealerPriceLabel')} <span className="doc-upload-required-star">*</span>
               </label>
               <button
                 type="button"
                 onClick={handleMatchPrice}
                 className="btn-autofill-price"
-                title="Auto-fill exact Net Price"
+                title={t('checkout.additionalInfo.autoFillTitle')}
               >
                 <Sparkles size={13} aria-hidden />
-                <span>Auto-fill Net Price (₹ {Number(netPrice || 0).toLocaleString('en-IN')})</span>
+                <span>{t('checkout.additionalInfo.autoFillBtn', { amount: `₹ ${Number(netPrice || 0).toLocaleString(locale)}` })}</span>
               </button>
             </div>
 
@@ -269,13 +272,13 @@ export function CheckoutAdditionalInfoCard({
                 className="dealer-price-field"
                 value={dealerPriceInput}
                 onChange={(e) => setDealerPriceInput(e.target.value)}
-                placeholder="Enter exact price quoted in availability certificate"
+                placeholder={t('checkout.additionalInfo.dealerPricePlaceholder')}
                 required
               />
               {isPriceMatched && (
                 <span className="dealer-price-matched-indicator">
                   <CheckCircle2 size={16} />
-                  <span>Matched with Net Price</span>
+                  <span>{t('checkout.additionalInfo.matchedWithNet')}</span>
                 </span>
               )}
             </div>
@@ -284,7 +287,11 @@ export function CheckoutAdditionalInfoCard({
               <div className="price-mismatch-alert-banner">
                 <AlertCircle size={16} flexShrink={0} />
                 <span>
-                  <strong>Dealer Price and Net Price to be Paid must be the same.</strong> Net Price: ₹{Number(netPrice || 0).toLocaleString('en-IN')}, Dealer Price: ₹{Number(enteredDealerPrice || 0).toLocaleString('en-IN')}.
+                  <strong>{t('checkout.additionalInfo.priceMismatchStrong')}</strong>{' '}
+                  {t('checkout.additionalInfo.priceMismatchDetail', {
+                    net: `₹${Number(netPrice || 0).toLocaleString(locale)}`,
+                    dealer: `₹${Number(enteredDealerPrice || 0).toLocaleString(locale)}`,
+                  })}
                 </span>
               </div>
             )}
@@ -293,19 +300,19 @@ export function CheckoutAdditionalInfoCard({
           {/* Optional for ESM / Pensioners */}
           <div className="checkout-form-row-2">
             <DocumentUpload
-              label="PPO / Discharge Book / Release Order"
+              label={t('checkout.additionalInfo.ppoLabel')}
               file={ppoDocFile}
               onFileSelect={setPpoDocFile}
               onFileRemove={() => setPpoDocFile(null)}
-              helperText="Required for Ex-Servicemen (ESM) applicants"
+              helperText={t('checkout.additionalInfo.esmHelper')}
             />
 
             <DocumentUpload
-              label="Last Pension slip"
+              label={t('checkout.additionalInfo.pensionSlipLabel')}
               file={pensionSlipFile}
               onFileSelect={setPensionSlipFile}
               onFileRemove={() => setPensionSlipFile(null)}
-              helperText="Required for Ex-Servicemen (ESM) applicants"
+              helperText={t('checkout.additionalInfo.esmHelper')}
             />
           </div>
         </div>
@@ -313,7 +320,7 @@ export function CheckoutAdditionalInfoCard({
         {/* Loan Section */}
         <div className="dealer-price-validation-box">
           <label className="csd-form-label">
-            Have you taken loan? <span className="doc-upload-required-star">*</span>
+            {t('checkout.additionalInfo.hasLoanQ')} <span className="doc-upload-required-star">*</span>
           </label>
           <div className="checkout-radio-card-group">
             <label className={`checkout-radio-card ${hasLoan === 'Yes' ? 'active' : ''}`}>
@@ -327,7 +334,7 @@ export function CheckoutAdditionalInfoCard({
                   setPaymentMode('DIRECT_BANK_TRANSFER');
                 }}
               />
-              <span className="checkout-radio-card-title">Yes</span>
+              <span className="checkout-radio-card-title">{t('common.yes')}</span>
             </label>
             <label className={`checkout-radio-card ${hasLoan === 'No' ? 'active' : ''}`}>
               <input
@@ -337,7 +344,7 @@ export function CheckoutAdditionalInfoCard({
                 checked={hasLoan === 'No'}
                 onChange={() => setHasLoan('No')}
               />
-              <span className="checkout-radio-card-title">No</span>
+              <span className="checkout-radio-card-title">{t('common.no')}</span>
             </label>
           </div>
 
@@ -345,7 +352,7 @@ export function CheckoutAdditionalInfoCard({
             <div className="previous-purchase-date-box">
               <div className="csd-form-group">
                 <label className="csd-form-label">
-                  Loan Amount <span className="doc-upload-required-star">*</span>
+                  {t('checkout.additionalInfo.loanAmount')} <span className="doc-upload-required-star">*</span>
                 </label>
                 <input
                   type="number"
@@ -363,13 +370,13 @@ export function CheckoutAdditionalInfoCard({
               </div>
 
               <DocumentUpload
-                label="Loan Sanction Letter"
+                label={t('checkout.additionalInfo.loanSanctionLetter')}
                 required
                 file={loanSanctionFile}
                 onFileSelect={setLoanSanctionFile}
                 onFileRemove={() => setLoanSanctionFile(null)}
                 error={formErrors?.loanSanction}
-                helperText="Upload official sanction letter from nationalized / scheduled commercial bank"
+                helperText={t('checkout.additionalInfo.loanSanctionHelper')}
               />
             </div>
           )}

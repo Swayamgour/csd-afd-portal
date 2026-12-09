@@ -1,14 +1,14 @@
 // Status labels / colours for the dealer-request workflow
 export const DR_STATUS = {
-  PENDING_ADMIN: { label: 'Pending with Admin', variant: 'warning' },
-  WITH_DEPOT: { label: 'With Depot for verification', variant: 'info' },
-  DEPOT_VERIFIED: { label: 'Depot verified - awaiting approval', variant: 'warning' },
-  DEALER_CREATED: { label: 'Dealer created', variant: 'success' },
-  REJECTED: { label: 'Rejected', variant: 'danger' },
-  CANCELLED: { label: 'Cancelled', variant: 'neutral' },
+  PENDING_ADMIN: { label: 'Pending with Admin', labelHi: 'प्रशासन के पास लंबित', variant: 'warning' },
+  WITH_DEPOT: { label: 'With Depot for verification', labelHi: 'सत्यापन हेतु डिपो के पास', variant: 'info' },
+  DEPOT_VERIFIED: { label: 'Depot verified - awaiting approval', labelHi: 'डिपो सत्यापित - अनुमोदन प्रतीक्षित', variant: 'warning' },
+  DEALER_CREATED: { label: 'Dealer created', labelHi: 'डीलर निर्मित', variant: 'success' },
+  REJECTED: { label: 'Rejected', labelHi: 'अस्वीकृत', variant: 'danger' },
+  CANCELLED: { label: 'Cancelled', labelHi: 'निरस्त', variant: 'neutral' },
   // legacy (old URC flow) - only for old records
-  WITH_URC: { label: 'With Depot for verification', variant: 'info' },
-  URC_SUBMITTED: { label: 'With Depot for verification', variant: 'info' },
+  WITH_URC: { label: 'With Depot for verification', labelHi: 'सत्यापन हेतु डिपो के पास', variant: 'info' },
+  URC_SUBMITTED: { label: 'With Depot for verification', labelHi: 'सत्यापन हेतु डिपो के पास', variant: 'info' },
 };
 
 export const statusMeta = (s) => DR_STATUS[s] || { label: String(s || '—').replace(/_/g, ' '), variant: 'default' };
@@ -17,10 +17,10 @@ export const FINAL_STATUSES = ['DEALER_CREATED', 'REJECTED', 'CANCELLED'];
 
 // the 4 stages shown in the progress strip
 export const STAGES = [
-  { key: 'PENDING_ADMIN', label: 'OEM request' },
-  { key: 'WITH_DEPOT', label: 'Admin → Depot' },
-  { key: 'DEPOT_VERIFIED', label: 'Depot verified' },
-  { key: 'DEALER_CREATED', label: 'Dealer created' },
+  { key: 'PENDING_ADMIN', label: 'OEM request', labelHi: 'OEM अनुरोध' },
+  { key: 'WITH_DEPOT', label: 'Admin → Depot', labelHi: 'प्रशासन → डिपो' },
+  { key: 'DEPOT_VERIFIED', label: 'Depot verified', labelHi: 'डिपो सत्यापित' },
+  { key: 'DEALER_CREATED', label: 'Dealer created', labelHi: 'डीलर निर्मित' },
 ];
 
 import { API_ORIGIN } from '../../config/env.js';

@@ -13,8 +13,10 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useGetBeneficiaryDashboardQuery } from '../../redux/api/beneficiaryApi.js';
 import { useGetOrdersQuery } from '../../redux/api/demandApi.js';
 import { getErrorMessage } from '../../utils/apiError.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export function BeneficiaryDashboard() {
+  const { t, locale, isHindi } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -170,29 +172,31 @@ export function BeneficiaryDashboard() {
           <div className="portal-flex-1">
             <div className="portal-flex-center mb-0-5">
               <h3 className="beneficiary-pending-heading">
-                Beneficiary Account Pending Administrator Approval
+                {isHindi ? 'लाभार्थी खाता व्यवस्थापक अनुमोदन के लिए लंबित' : 'Beneficiary Account Pending Administrator Approval'}
               </h3>
               {user?.isEmailVerified && (
                 <span className="beneficiary-verified-tag">
-                  <ShieldCheck size={12} /> Email Verified
+                  <ShieldCheck size={12} /> {isHindi ? 'ईमेल सत्यापित' : 'Email Verified'}
                 </span>
               )}
             </div>
             <p className="beneficiary-pending-desc">
-              Your registration is under verification by CSD authorities. You can browse the product catalog and view technical specifications. Demand generation and payment gateway will be enabled upon approval.
+              {isHindi
+                ? 'आपका पंजीकरण सीएसडी अधिकारियों द्वारा सत्यापन के अधीन है। आप उत्पाद कैटलॉग और तकनीकी विनिर्देश देख सकते हैं। स्वीकृति के बाद मांग सृजन और पेमेंट गेटवे सक्रिय हो जाएंगे।'
+                : 'Your registration is under verification by CSD authorities. You can browse the product catalog and view technical specifications. Demand generation and payment gateway will be enabled upon approval.'}
             </p>
             <div className="portal-flex-center mt-1">
               <Link
                 to="/products"
                 className="btn btn-sm beneficiary-btn-amber"
               >
-                Browse Products
+                {t('checkout.checkout.browseCatalogue')}
               </Link>
               <Link
                 to="/beneficiary/profile"
                 className="btn btn-sm out beneficiary-btn-amber-outline"
               >
-                Complete Profile ({dashboardData?.profileCompletion || 0}%)
+                {isHindi ? 'प्रोफ़ाइल पूर्ण करें' : 'Complete Profile'} ({dashboardData?.profileCompletion || 0}%)
               </Link>
             </div>
           </div>
@@ -204,13 +208,13 @@ export function BeneficiaryDashboard() {
           <AlertCircle className="w-8 h-8 text-red-600 flex-shrink-0" />
           <div>
             <h3 className="font-bold text-red-800 text-base mb-1">
-              Account Registration Rejected
+              {isHindi ? 'खाता पंजीकरण अस्वीकृत' : 'Account Registration Rejected'}
             </h3>
             <p className="text-sm text-red-700 mb-2">
-              {beneficiary.verificationRemarks || 'Please review your uploaded documents and service credentials.'}
+              {beneficiary.verificationRemarks || (isHindi ? 'कृपया अपने अपलोड किए गए दस्तावेज़ों और सेवा विवरण की समीक्षा करें।' : 'Please review your uploaded documents and service credentials.')}
             </p>
             <Link to="/beneficiary/profile" className="btn btn-sm bg-red-600 text-white font-medium">
-              Update Profile & Resubmit
+              {isHindi ? 'प्रोफ़ाइल अपडेट कर पुनः जमा करें' : 'Update Profile & Resubmit'}
             </Link>
           </div>
         </div>
@@ -222,16 +226,16 @@ export function BeneficiaryDashboard() {
           <div className="welcome-meta">
             <span className="eyebrow light">
               {isPendingApproval
-                ? 'Defence Beneficiary (Pending Verification)'
-                : 'Verified Defence Beneficiary'}
+                ? (isHindi ? 'रक्षा लाभार्थी (सत्यापन लंबित)' : 'Defence Beneficiary (Pending Verification)')
+                : (isHindi ? 'सत्यापित रक्षा लाभार्थी' : 'Verified Defence Beneficiary')}
             </span>
             <h1 className="h2 text-white mb-1">
-              Welcome, {beneficiary.name || user?.name || 'Beneficiary'}
+              {isHindi ? `स्वागत है, ${beneficiary.name || user?.name || 'लाभार्थी'}` : `Welcome, ${beneficiary.name || user?.name || 'Beneficiary'}`}
             </h1>
             <p className="text-white-80 small mb-0">
-              Service No: <b>{beneficiary.serviceNumber || user?.serviceNumber || 'N/A'}</b> · Rank:{' '}
-              <b>{beneficiary.rank || user?.rank || 'Armed Forces'}</b> · Category:{' '}
-              <b>{beneficiary.category || 'DEFENCE'}</b> · Status:{' '}
+              {isHindi ? 'सेवा संख्या:' : 'Service No:'} <b>{beneficiary.serviceNumber || user?.serviceNumber || 'N/A'}</b> · {isHindi ? 'रैंक:' : 'Rank:'}{' '}
+              <b>{beneficiary.rank || user?.rank || 'Armed Forces'}</b> · {isHindi ? 'श्रेणी:' : 'Category:'}{' '}
+              <b>{beneficiary.category || 'DEFENCE'}</b> · {isHindi ? 'स्थिति:' : 'Status:'}{' '}
               <b>{beneficiary.employmentStatus || 'SERVING'}</b>
             </p>
           </div>
@@ -239,11 +243,11 @@ export function BeneficiaryDashboard() {
           <div className="welcome-actions row gap-1">
             <Link to="/products" className="btn btn-saffron font-bold">
               <PlusCircle size={16} />
-              <span>Browse Catalog</span>
+              <span>{t('beneficiary.dashboard.newDemand')}</span>
             </Link>
             <Link to="/beneficiary/profile" className="btn out text-white">
               <ShieldCheck size={16} />
-              <span>My Profile ({dashboardData?.profileCompletion || 0}%)</span>
+              <span>{isHindi ? 'मेरी प्रोफ़ाइल' : 'My Profile'} ({dashboardData?.profileCompletion || 0}%)</span>
             </Link>
           </div>
         </div>
@@ -251,20 +255,20 @@ export function BeneficiaryDashboard() {
         {/* Live Profile & Category Strip */}
         <div className="eligibility-quick-strip mt-3 pt-2 border-top-white-10 row gap-2 flex-wrap">
           <div className="strip-item small text-white">
-            <span className="muted-light">Pay Level:</span> <b>{beneficiary.payLevel || 'Not Specified'}</b>
+            <span className="muted-light">{t('checkout.additionalInfo.payLevel')}:</span> <b>{beneficiary.payLevel || (isHindi ? 'निर्दिष्ट नहीं' : 'Not Specified')}</b>
           </div>
           <div className="strip-item small text-white">
-            <span className="muted-light">Entitlement:</span> <b>{beneficiary.entitlement || 'AFD-I / AFD-II'}</b>
+            <span className="muted-light">{t('beneficiary.profile.entitlement') || (isHindi ? 'पात्रता:' : 'Entitlement:')}</span> <b>{beneficiary.entitlement || 'AFD-I / AFD-II'}</b>
           </div>
           <div className="strip-item small text-white">
-            <span className="muted-light">Organization:</span> <b>{beneficiary.organization || 'Indian Armed Forces'}</b>
+            <span className="muted-light">{t('checkout.beneficiaryCard.organization')}:</span> <b>{beneficiary.organization || 'Indian Armed Forces'}</b>
           </div>
           <div className="strip-item small text-white">
-            <span className="muted-light">Eligible Products:</span> <b>{dashboardData?.eligibleProductsCount || 0} Items</b>
+            <span className="muted-light">{isHindi ? 'पात्र उत्पाद:' : 'Eligible Products:'}</span> <b>{dashboardData?.eligibleProductsCount || 0} {isHindi ? 'आइटम' : 'Items'}</b>
           </div>
           <div className="strip-item small text-green-light row align-center gap-1 font-bold">
             <CheckCircle size={14} />
-            <span>Profile {dashboardData?.profileCompletion || 0}% Complete</span>
+            <span>{isHindi ? `प्रोफ़ाइल ${dashboardData?.profileCompletion || 0}% पूर्ण` : `Profile ${dashboardData?.profileCompletion || 0}% Complete`}</span>
           </div>
         </div>
       </div>
@@ -274,49 +278,49 @@ export function BeneficiaryDashboard() {
       {/* Dynamic 6-Card Section 21 KPI Stat Grid */}
       <div className="kpi-grid">
         <StatCard
-          title="My Demands"
+          title={t('beneficiary.dashboard.activeDemands')}
           value={dashboardData?.totalDemands ?? recentDemands.length}
-          subtext="Total raised demands"
+          subtext={isHindi ? 'कुल दर्ज मांगें' : 'Total raised demands'}
           icon={FileText}
           variant="primary"
           onClick={() => navigate('/beneficiary/demands')}
         />
         <StatCard
-          title="Processing"
+          title={isHindi ? 'प्रक्रियाधीन' : 'Processing'}
           value={recentDemands.filter((d) => d.status === 'PROCESSING').length}
-          subtext="Depot scrutinizing"
+          subtext={isHindi ? 'डिपो जांच जारी' : 'Depot scrutinizing'}
           icon={Clock}
           variant="warning"
           onClick={() => navigate('/beneficiary/demands')}
         />
         <StatCard
-          title="Payment Pending"
+          title={isHindi ? 'भुगतान लंबित' : 'Payment Pending'}
           value={recentDemands.filter((d) => d.status === 'PAYMENT_PENDING' || d.paymentStatus === 'UNPAID').length}
-          subtext="Awaiting payment"
+          subtext={isHindi ? 'भुगतान प्रतीक्षित' : 'Awaiting payment'}
           icon={CreditCard}
           variant="warning"
           onClick={() => navigate('/beneficiary/demands')}
         />
         <StatCard
-          title="Approved"
+          title={isHindi ? 'स्वीकृत' : 'Approved'}
           value={recentDemands.filter((d) => ['APPROVED', 'SUPPLY_ORDER_ISSUED'].includes(d.status)).length}
-          subtext="Sanction issued"
+          subtext={isHindi ? 'सप्लाई ऑर्डर / स्वीकृति जारी' : 'Sanction issued'}
           icon={CheckCircle}
           variant="success"
           onClick={() => navigate('/beneficiary/demands')}
         />
         <StatCard
-          title="Rejected"
+          title={isHindi ? 'अस्वीकृत' : 'Rejected'}
           value={recentDemands.filter((d) => ['REJECTED', 'CANCELLED'].includes(d.status)).length}
-          subtext="Declined or refund"
+          subtext={isHindi ? 'अस्वीकृत या रिफंड' : 'Declined or refund'}
           icon={AlertCircle}
           variant="danger"
           onClick={() => navigate('/beneficiary/demands')}
         />
         <StatCard
-          title="Completed"
+          title={isHindi ? 'पूर्ण' : 'Completed'}
           value={activeOrders.filter((o) => o.status === 'DELIVERED').length}
-          subtext="Delivered / Handed over"
+          subtext={isHindi ? 'वितरित / सुपुर्द' : 'Delivered / Handed over'}
           icon={Truck}
           variant="success"
           onClick={() => navigate('/beneficiary/orders')}
@@ -326,14 +330,14 @@ export function BeneficiaryDashboard() {
       {/* Active Order Spotlight */}
       {activeOrder && (
         <Card
-          title={`Active Supply Order Dispatch · ${activeOrder.orderNo || activeOrder._id}`}
-          subtitle={`Allocated Depot & Dealership`}
+          title={`${isHindi ? 'सक्रिय सप्लाई ऑर्डर प्रेषण' : 'Active Supply Order Dispatch'} · ${activeOrder.orderNo || activeOrder._id}`}
+          subtitle={isHindi ? 'आवंटित डिपो एवं डीलरशिप' : 'Allocated Depot & Dealership'}
           actions={
             <Link
               to={`/beneficiary/orders/${activeOrder._id || activeOrder.id}`}
               className="link small font-semibold row align-center gap-1"
             >
-              <span>Full Order Tracker</span>
+              <span>{isHindi ? 'पूर्ण ऑर्डर ट्रैकर' : 'Full Order Tracker'}</span>
               <ArrowRight size={14} />
             </Link>
           }
@@ -343,49 +347,49 @@ export function BeneficiaryDashboard() {
             <div className="order-details-col">
               <div className="info-kv-list">
                 <div className="kv-row between small py-1 border-bottom">
-                  <span className="muted">Demand Reference:</span>
-                  <span className="font-semibold">{activeOrder.demandId?.demandNo || activeOrder.demandId || 'Direct'}</span>
+                  <span className="muted">{isHindi ? 'मांग संदर्भ:' : 'Demand Reference:'}</span>
+                  <span className="font-semibold">{activeOrder.demandId?.demandNo || activeOrder.demandId || (isHindi ? 'प्रत्यक्ष' : 'Direct')}</span>
                 </div>
                 <div className="kv-row between small py-1 border-bottom">
-                  <span className="muted">Chassis / Serial:</span>
-                  <span className="font-mono font-semibold">{activeOrder.chassisNumber || 'In Allocation'}</span>
+                  <span className="muted">{isHindi ? 'चेसिस / सीरियल:' : 'Chassis / Serial:'}</span>
+                  <span className="font-mono font-semibold">{activeOrder.chassisNumber || (isHindi ? 'आवंटन जारी' : 'In Allocation')}</span>
                 </div>
                 <div className="kv-row between small py-1 border-bottom">
-                  <span className="muted">Engine Number:</span>
-                  <span className="font-mono font-semibold">{activeOrder.engineNumber || 'In Allocation'}</span>
+                  <span className="muted">{isHindi ? 'इंजन संख्या:' : 'Engine Number:'}</span>
+                  <span className="font-mono font-semibold">{activeOrder.engineNumber || (isHindi ? 'आवंटन जारी' : 'In Allocation')}</span>
                 </div>
                 <div className="kv-row between small py-1 border-bottom">
-                  <span className="muted">Order Amount:</span>
-                  <span className="font-bold text-brand">₹ {(activeOrder.amount || 0).toLocaleString('en-IN')}</span>
+                  <span className="muted">{isHindi ? 'ऑर्डर राशि:' : 'Order Amount:'}</span>
+                  <span className="font-bold text-brand">₹ {(activeOrder.amount || 0).toLocaleString(locale)}</span>
                 </div>
                 <div className="kv-row between small py-1">
-                  <span className="muted">Order Status:</span>
+                  <span className="muted">{isHindi ? 'ऑर्डर स्थिति:' : 'Order Status:'}</span>
                   <StatusBadge status={activeOrder.status} />
                 </div>
               </div>
             </div>
 
             <div className="order-timeline-col">
-              <h4 className="small font-semibold mb-2">Delivery Milestone Timeline</h4>
+              <h4 className="small font-semibold mb-2">{isHindi ? 'डिलीवरी माइलस्टोन समयरेखा' : 'Delivery Milestone Timeline'}</h4>
               <Timeline
                 items={[
                   {
-                    step: 'Supply Order Sanctioned',
-                    date: new Date(activeOrder.createdAt).toLocaleDateString('en-IN'),
+                    step: isHindi ? 'सप्लाई ऑर्डर स्वीकृत' : 'Supply Order Sanctioned',
+                    date: new Date(activeOrder.createdAt).toLocaleDateString(locale),
                     status: 'completed',
-                    note: 'Order sanctioned by CSD Depot',
+                    note: isHindi ? 'सीएसडी डिपो द्वारा ऑर्डर स्वीकृत' : 'Order sanctioned by CSD Depot',
                   },
                   {
-                    step: 'Factory Dispatch / In Transit',
-                    date: activeOrder.status === 'DELIVERED' ? 'Completed' : 'In Progress',
+                    step: isHindi ? 'फ़ैक्टरी प्रेषण / मार्ग में' : 'Factory Dispatch / In Transit',
+                    date: activeOrder.status === 'DELIVERED' ? (isHindi ? 'पूर्ण' : 'Completed') : (isHindi ? 'प्रगति पर' : 'In Progress'),
                     status: activeOrder.status === 'DELIVERED' ? 'completed' : 'current',
-                    note: 'Transit from OEM manufacturing plant',
+                    note: isHindi ? 'OEM निर्माण संयंत्र से पारगमन' : 'Transit from OEM manufacturing plant',
                   },
                   {
-                    step: 'Physical Dealer Delivery',
-                    date: activeOrder.deliveredAt ? new Date(activeOrder.deliveredAt).toLocaleDateString('en-IN') : 'Scheduled',
+                    step: isHindi ? 'डीलर द्वारा भौतिक डिलीवरी' : 'Physical Dealer Delivery',
+                    date: activeOrder.deliveredAt ? new Date(activeOrder.deliveredAt).toLocaleDateString(locale) : (isHindi ? 'निर्धारित' : 'Scheduled'),
                     status: activeOrder.status === 'DELIVERED' ? 'completed' : 'pending',
-                    note: 'Vehicle inspection & key handover',
+                    note: isHindi ? 'वाहन निरीक्षण एवं चाबी हस्तांतरण' : 'Vehicle inspection & key handover',
                   },
                 ]}
               />
@@ -396,11 +400,11 @@ export function BeneficiaryDashboard() {
 
       {/* Live Recent Demands Table */}
       <Card
-        title="Recent AFD Demands"
-        subtitle="Live tracking of applications submitted to CSD Regional Depots"
+        title={t('beneficiary.dashboard.recentDemands')}
+        subtitle={isHindi ? 'सीएसडी क्षेत्रीय डिपो को भेजे गए आवेदनों की लाइव ट्रैकिंग' : 'Live tracking of applications submitted to CSD Regional Depots'}
         actions={
           <Link to="/beneficiary/demands" className="link small font-semibold">
-            View All Demands ({dashboardData?.totalDemands ?? 0})
+            {isHindi ? 'सभी मांगें देखें' : 'View All Demands'} ({dashboardData?.totalDemands ?? 0})
           </Link>
         }
         className="mb-3"
@@ -409,8 +413,8 @@ export function BeneficiaryDashboard() {
           columns={demandColumns}
           data={recentDemands}
           loading={isDashboardLoading}
-          emptyTitle="No demands created yet"
-          emptyText="Browse our catalogue to select a vehicle or appliance and initiate your demand."
+          emptyTitle={isHindi ? 'अभी कोई मांग नहीं बनाई गई है' : 'No demands created yet'}
+          emptyText={isHindi ? 'वाहन या उपकरण चुनने और मांग दर्ज करने के लिए हमारा कैटलॉग देखें।' : 'Browse our catalogue to select a vehicle or appliance and initiate your demand.'}
         />
       </Card>
     </div>

@@ -104,7 +104,7 @@ export const CONTACT_ROWS = [
   { q: 'All Refund Issue After Demand is Placed in Portal', to: [DEPOTS], link: DEPOT_LINK, copy: ['Nil'] },
   { q: 'Issues related to Demand & LS Orders', to: [DEPOTS], copy: ['Respective Regional Managers'] },
   { q: 'All Refund Issue without placing Demand in Portal', to: [DEPOTS], link: DEPOT_LINK, copy: ['Nil'] },
-  { q: 'All Payment Issues with respect to Payment Gateway (Razor Pay)', to: [DEPOTS], copy: [ACCTS] },
+  { q: 'All Payment Issues with respect to Payment Gateway (NSDL SurePay / SBIePay)', to: [DEPOTS], copy: [ACCTS] },
   { q: 'AFD-I Items Delivery Issues', to: [`${DEPOTS} & Respective Regional Managers`], copy: AGM_DGM },
   { q: 'CSD Beneficiary facing any issues with Nominated URCs', to: [DDGCS], copy: ['-'] },
   { q: 'Issues Related to CSD Dealers', to: [`${DEPOTS} & Respective Regional Managers`], copy: AGM_DGM },

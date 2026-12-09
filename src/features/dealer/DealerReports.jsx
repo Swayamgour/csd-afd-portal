@@ -6,8 +6,10 @@ import DataTable from '../../components/common/DataTable.jsx';
 import Button from '../../components/common/Button.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
 import { useGetOrdersReportQuery } from '../../redux/api/adminApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function DealerReports() {
+  const { isHindi, locale } = useTranslation();
   const { data: ordersData, isLoading: loading, isFetching, refetch } = useGetOrdersReportQuery();
 
   const orders = Array.isArray(ordersData)
@@ -18,38 +20,38 @@ export default function DealerReports() {
 
   const columns = [
     {
-      header: 'Supply Order No.',
+      header: isHindi ? 'आपूर्ति आदेश सं.' : 'Supply Order No.',
       accessor: 'orderNo',
       render: (r) => <span className="font-semibold text-brand">{r.orderNo || r._id}</span>,
     },
     {
-      header: 'Vehicle Model',
+      header: isHindi ? 'वाहन मॉडल' : 'Vehicle Model',
       accessor: 'items',
-      render: (r) => r.items?.[0]?.name || r.productName || 'AFD Product',
+      render: (r) => r.items?.[0]?.name || r.productName || (isHindi ? 'एएफडी उत्पाद' : 'AFD Product'),
     },
     {
-      header: 'Assigned Depot',
+      header: isHindi ? 'आवंटित डिपो' : 'Assigned Depot',
       accessor: 'depotId',
-      render: (r) => r.depotId?.name || 'Depot',
+      render: (r) => r.depotId?.name || (isHindi ? 'डिपो' : 'Depot'),
     },
     {
-      header: 'Chassis / Tracking',
+      header: isHindi ? 'चेसिस / ट्रैकिंग' : 'Chassis / Tracking',
       accessor: 'delivery',
-      render: (r) => r.delivery?.trackingNo || 'Pending Allocation',
+      render: (r) => r.delivery?.trackingNo || (isHindi ? 'आवंटन लंबित' : 'Pending Allocation'),
     },
     {
-      header: 'Order Value',
+      header: isHindi ? 'आदेश मूल्य' : 'Order Value',
       accessor: 'amount',
-      render: (r) => `₹ ${(r.amount || 0).toLocaleString('en-IN')}`,
+      render: (r) => `₹ ${(r.amount || 0).toLocaleString(locale)}`,
     },
-    { header: 'Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
+    { header: isHindi ? 'स्थिति' : 'Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
   ];
 
   return (
     <div className="dealer-reports-page">
       <PageHeader
-        title="Dealership Delivery Performance Reports"
-        subtitle="Live audit of orders assigned to this dealership and delivery fulfillment tracking"
+        title={isHindi ? 'डीलरशिप डिलीवरी प्रदर्शन रिपोर्ट' : 'Dealership Delivery Performance Reports'}
+        subtitle={isHindi ? 'इस डीलरशिप को आवंटित आदेशों और डिलीवरी पूर्ति ट्रैकिंग का लाइव ऑडिट' : 'Live audit of orders assigned to this dealership and delivery fulfillment tracking'}
         actions={
           <Button
             variant="outline"
@@ -58,7 +60,7 @@ export default function DealerReports() {
             loading={isFetching}
             onClick={() => refetch()}
           >
-            Refresh
+            {isHindi ? 'रीफ्रेश' : 'Refresh'}
           </Button>
         }
       />

@@ -12,16 +12,13 @@ import { UPLOAD_CONFIG, validateFile, formatFileSize } from '../../config/upload
 import { DOC_TYPES, newFileItem } from '../../utils/orderImportMatch.js';
 import { getErrorMessage } from '../../utils/apiError.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 const CHUNK = 20; // POST /files accepts up to 20 files per request
 const MAX_FILES = 120;
 
-/**
- * Order Import: upload Official Receipt + Supply Order + Authority Letter for MANY demands in one go.
- *  1. choose / drop all files, 2. check the automatic matching (file name -> demand number + document type),
- *  3. import. Demands with all three documents are imported; incomplete ones are left untouched.
- */
 export default function DepotOrderImport() {
+  const { isHindi } = useTranslation();
   const inputRef = useRef(null);
   const [items, setItems] = useState([]);
   const [rejected, setRejected] = useState([]);
@@ -156,23 +153,25 @@ export default function DepotOrderImport() {
   return (
     <div className="depot-order-import-page">
       <PageHeader
-        title="Order Import"
-        subtitle="Upload the Official Receipt, Supply Order and Authority Letter for many demands at once."
-        breadcrumbs={[{ label: 'Depot', href: '/depot/dashboard' }, { label: 'Order Import' }]}
+        title={isHindi ? 'ऑर्डर आयात (Order Import)' : 'Order Import'}
+        subtitle={isHindi ? 'एक साथ कई मांगों के लिए आधिकारिक रसीद, सप्लाई ऑर्डर और प्राधिकरण पत्र अपलोड करें।' : 'Upload the Official Receipt, Supply Order and Authority Letter for many demands at once.'}
+        breadcrumbs={[{ label: isHindi ? 'डिपो' : 'Depot', href: '/depot/dashboard' }, { label: isHindi ? 'ऑर्डर आयात' : 'Order Import' }]}
         actions={
           <Button variant="outline" size="sm" onClick={() => refetch()} loading={isFetching} icon={RefreshCw}>
-            Refresh demands
+            {isHindi ? 'मांगें रीफ्रेश करें' : 'Refresh demands'}
           </Button>
         }
       />
 
-      <Card title="1. Choose files" subtitle={`PDF, JPG or PNG, up to ${UPLOAD_CONFIG.maxSizeMB} MB each. Max ${MAX_FILES} files at a time.`} className="mb-3">
+      <Card title={isHindi ? '1. फ़ाइलें चुनें' : '1. Choose files'} subtitle={isHindi ? `प्रत्येक PDF, JPG या PNG अधिकतम ${UPLOAD_CONFIG.maxSizeMB} MB। एक बार में अधिकतम ${MAX_FILES} फ़ाइलें।` : `PDF, JPG or PNG, up to ${UPLOAD_CONFIG.maxSizeMB} MB each. Max ${MAX_FILES} files at a time.`} className="mb-3">
         <div className="alert-banner info small mb-2 row gap-1">
           <AlertCircle size={16} className="flex-shrink-0" />
           <span>
-            Name each file with the demand number and the document, e.g. <code>DEM2026000001_receipt.pdf</code>,{' '}
-            <code>DEM2026000001_supply_order.pdf</code>, <code>DEM2026000001_authority_letter.pdf</code>. Matching is automatic and
-            you can correct it below. Only demands that are <strong>Processing</strong> at your depot ({isLoading ? '…' : demands.length}) can be imported.
+            {isHindi ? (
+              <>प्रत्येक फ़ाइल को मांग संख्या और दस्तावेज़ के साथ नाम दें, जैसे <code>DEM2026000001_receipt.pdf</code>,{' '}<code>DEM2026000001_supply_order.pdf</code>, <code>DEM2026000001_authority_letter.pdf</code>। मिलान स्वतः होता है और नीचे बदला जा सकता है। केवल आपके डिपो पर <strong>प्रक्रियाधीन</strong> मांगें ({isLoading ? '…' : demands.length}) आयात की जा सकती हैं।</>
+            ) : (
+              <>Name each file with the demand number and the document, e.g. <code>DEM2026000001_receipt.pdf</code>,{' '}<code>DEM2026000001_supply_order.pdf</code>, <code>DEM2026000001_authority_letter.pdf</code>. Matching is automatic and you can correct it below. Only demands that are <strong>Processing</strong> at your depot ({isLoading ? '…' : demands.length}) can be imported.</>
+            )}
           </span>
         </div>
 
@@ -191,7 +190,7 @@ export default function DepotOrderImport() {
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click(); }}
         >
           <UploadCloud size={32} aria-hidden />
-          <p className="m-0 mt-1"><strong>Drop files here</strong> or click to select multiple files</p>
+          <p className="m-0 mt-1"><strong>{isHindi ? 'फ़ाइलें यहां छोड़ें' : 'Drop files here'}</strong> {isHindi ? 'या एकाधिक फ़ाइलें चुनने के लिए क्लिक करें' : 'or click to select multiple files'}</p>
           <input
             ref={inputRef}
             type="file"
@@ -212,15 +211,15 @@ export default function DepotOrderImport() {
       {items.length > 0 && (
         <>
           <Card
-            title={`2. Check matching (${items.length} file${items.length > 1 ? 's' : ''})`}
-            subtitle="Every file needs a demand and a document type. Each demand needs all three documents."
+            title={isHindi ? `2. मिलान जांचें (${items.length} फ़ाइलें)` : `2. Check matching (${items.length} file${items.length > 1 ? 's' : ''})`}
+            subtitle={isHindi ? 'प्रत्येक फ़ाइल के लिए मांग और दस्तावेज़ प्रकार आवश्यक है। हर मांग के लिए तीनों दस्तावेज़ होने चाहिए।' : 'Every file needs a demand and a document type. Each demand needs all three documents.'}
             className="mb-3"
-            headerActions={<Button variant="outline" size="sm" onClick={clearAll} disabled={running} icon={Trash2}>Clear all</Button>}
+            headerActions={<Button variant="outline" size="sm" onClick={clearAll} disabled={running} icon={Trash2}>{isHindi ? 'सभी हटाएं' : 'Clear all'}</Button>}
           >
             <div className="data-table-wrapper">
               <table className="data-table">
                 <thead>
-                  <tr><th>File</th><th>Demand</th><th>Document</th><th></th></tr>
+                  <tr><th>{isHindi ? 'फ़ाइल' : 'File'}</th><th>{isHindi ? 'मांग' : 'Demand'}</th><th>{isHindi ? 'दस्तावेज़' : 'Document'}</th><th></th></tr>
                 </thead>
                 <tbody>
                   {items.map((i) => (
@@ -236,13 +235,13 @@ export default function DepotOrderImport() {
                       </td>
                       <td>
                         <select className="form-control" value={i.demandId} disabled={running} onChange={(e) => update(i.id, { demandId: e.target.value })}>
-                          <option value="">— select demand —</option>
+                          <option value="">{isHindi ? '— मांग चुनें —' : '— select demand —'}</option>
                           {demandOptions}
                         </select>
                       </td>
                       <td>
                         <select className="form-control" value={i.docType} disabled={running} onChange={(e) => update(i.id, { docType: e.target.value })}>
-                          <option value="">— select document —</option>
+                          <option value="">{isHindi ? '— दस्तावेज़ चुनें —' : '— select document —'}</option>
                           {DOC_TYPES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
                         </select>
                       </td>
@@ -258,23 +257,23 @@ export default function DepotOrderImport() {
             </div>
           </Card>
 
-          <Card title="3. Import" className="mb-3">
+          <Card title={isHindi ? '3. आयात करें' : '3. Import'} className="mb-3">
             <div className="grid-3-col gap-2 mb-2">
-              <div className="panel p-2"><span className="small muted block">Ready to import</span><strong className="h3">{ready.length}</strong></div>
-              <div className="panel p-2"><span className="small muted block">Incomplete / need attention</span><strong className="h3">{issues.length + (unmatched.length ? 1 : 0)}</strong></div>
-              <div className="panel p-2"><span className="small muted block">Imported</span><strong className="h3 text-green">{okCount}</strong>{failCount > 0 && <span className="small text-danger"> · {failCount} failed</span>}</div>
+              <div className="panel p-2"><span className="small muted block">{isHindi ? 'आयात के लिए तैयार' : 'Ready to import'}</span><strong className="h3">{ready.length}</strong></div>
+              <div className="panel p-2"><span className="small muted block">{isHindi ? 'अपूर्ण / ध्यान आवश्यक' : 'Incomplete / need attention'}</span><strong className="h3">{issues.length + (unmatched.length ? 1 : 0)}</strong></div>
+              <div className="panel p-2"><span className="small muted block">{isHindi ? 'आयातित' : 'Imported'}</span><strong className="h3 text-green">{okCount}</strong>{failCount > 0 && <span className="small text-danger"> · {failCount} {isHindi ? 'विफल' : 'failed'}</span>}</div>
             </div>
 
             {unmatched.length > 0 && (
               <div className="alert-banner warning small mb-2 row gap-1">
                 <AlertCircle size={16} className="flex-shrink-0" />
-                <span>{unmatched.length} file(s) are not matched to a demand yet and will be skipped.</span>
+                <span>{isHindi ? `${unmatched.length} फ़ाइलें अभी किसी मांग से मेल नहीं खातीं और छोड़ दी जाएंगी।` : `${unmatched.length} file(s) are not matched to a demand yet and will be skipped.`}</span>
               </div>
             )}
 
             <div className="data-table-wrapper mb-2">
               <table className="data-table">
-                <thead><tr><th>Demand</th><th>Beneficiary</th>{DOC_TYPES.map((t) => <th key={t.key}>{t.label}</th>)}<th>Result</th></tr></thead>
+                <thead><tr><th>{isHindi ? 'मांग' : 'Demand'}</th><th>{isHindi ? 'लाभार्थी' : 'Beneficiary'}</th>{DOC_TYPES.map((t) => <th key={t.key}>{t.label}</th>)}<th>{isHindi ? 'परिणाम' : 'Result'}</th></tr></thead>
                 <tbody>
                   {groups.map((g) => {
                     const r = results[g.demandId];
@@ -284,21 +283,21 @@ export default function DepotOrderImport() {
                         <td className="small">{g.demand?.beneficiaryId?.fullName || g.demand?.userId?.name || '—'}</td>
                         {DOC_TYPES.map((t) => (
                           <td key={t.key}>
-                            {g.docs[t.key] ? <CheckCircle2 size={16} color="#16a34a" aria-label="added" /> : <span className="text-danger small">missing</span>}
+                            {g.docs[t.key] ? <CheckCircle2 size={16} color="#16a34a" aria-label="added" /> : <span className="text-danger small">{isHindi ? 'गुम' : 'missing'}</span>}
                           </td>
                         ))}
                         <td className="small">
                           {r ? (
                             r.ok
-                              ? <span className="text-green"><CheckCircle2 size={14} /> Imported</span>
+                              ? <span className="text-green"><CheckCircle2 size={14} /> {isHindi ? 'आयातित' : 'Imported'}</span>
                               : <span className="text-danger"><AlertCircle size={14} /> {r.message}</span>
                           ) : g.complete ? (
                             g.demand?.supplyOrderDocs?.supplyOrderUrl
-                              ? <span className="muted">Ready · replaces earlier documents</span>
-                              : <span className="muted">Ready</span>
+                              ? <span className="muted">{isHindi ? 'तैयार · पिछले दस्तावेज़ बदलेंगे' : 'Ready · replaces earlier documents'}</span>
+                              : <span className="muted">{isHindi ? 'तैयार' : 'Ready'}</span>
                           ) : (
                             <span className="text-danger">
-                              {g.extras.length ? 'Two files for one document / no type chosen' : `Missing: ${g.missing.join(', ')}`}
+                              {g.extras.length ? (isHindi ? 'एक दस्तावेज़ के लिए दो फ़ाइलें / कोई प्रकार नहीं चुना' : 'Two files for one document / no type chosen') : `${isHindi ? 'अनुपलब्ध:' : 'Missing:'} ${g.missing.join(', ')}`}
                             </span>
                           )}
                         </td>
@@ -306,7 +305,7 @@ export default function DepotOrderImport() {
                     );
                   })}
                   {groups.length === 0 && (
-                    <tr><td colSpan={DOC_TYPES.length + 3} className="small muted text-center">Select a demand for each file to continue.</td></tr>
+                    <tr><td colSpan={DOC_TYPES.length + 3} className="small muted text-center">{isHindi ? 'आगे बढ़ने के लिए प्रत्येक फ़ाइल हेतु एक मांग चुनें।' : 'Select a demand for each file to continue.'}</td></tr>
                   )}
                 </tbody>
               </table>
@@ -314,12 +313,12 @@ export default function DepotOrderImport() {
 
             <div className="row between align-center flex-wrap gap-2">
               <span className="small muted" aria-live="polite">
-                {running ? <><Loader variant="inline" size="sm" /> Importing {progress.done} / {progress.total}…</> : 'Imported demands move on to “Approve” in Received Demands once payment details are also recorded.'}
+                {running ? <><Loader variant="inline" size="sm" /> {isHindi ? `आयात हो रहा है ${progress.done} / ${progress.total}…` : `Importing ${progress.done} / ${progress.total}…`}</> : (isHindi ? 'भुगतान विवरण दर्ज होने के बाद आयातित मांगें "प्राप्त मांगें" में अनुमोदन के लिए आगे बढ़ेंगी।' : 'Imported demands move on to “Approve” in Received Demands once payment details are also recorded.')}
               </span>
               <div className="row gap-1">
-                <Link to="/depot/demands" className="btn out">Received Demands</Link>
+                <Link to="/depot/demands" className="btn out">{isHindi ? 'प्राप्त मांगें' : 'Received Demands'}</Link>
                 <Button variant="primary" icon={UploadCloud} onClick={runImport} loading={running} disabled={!ready.length || running}>
-                  {ready.length ? `Import ${ready.length} demand${ready.length > 1 ? 's' : ''}` : 'Nothing ready to import'}
+                  {ready.length ? (isHindi ? `${ready.length} मांगें आयात करें` : `Import ${ready.length} demand${ready.length > 1 ? 's' : ''}`) : (isHindi ? 'आयात के लिए कुछ तैयार नहीं' : 'Nothing ready to import')}
                 </Button>
               </div>
             </div>

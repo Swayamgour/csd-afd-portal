@@ -14,6 +14,7 @@ import { categoryKind, fieldsFor, KIND_LABEL, COMMON_COLORS } from './categoryFi
 import Loader from '../../components/common/Loader.jsx';
 import { TAX_CLASS_TABLE, computePrice, taxClassNo } from '../../config/taxClass.js';
 import { API_ORIGIN } from '../../config/env.js';
+import { useTranslation } from '../../i18n/index.js';
 
 const resolveImageSrc = (url) => {
   if (!url || typeof url !== 'string') return '';
@@ -32,6 +33,7 @@ function colorsFromProduct(product) {
 }
 
 export function ProductFormPage() {
+  const { isHindi, locale } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -182,7 +184,7 @@ export function ProductFormPage() {
   const uploadColorImages = async (i, fileList) => {
     const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/') && f.size <= 10 * 1024 * 1024);
     if (!files.length) {
-      setUploadError('Sirf image files (max 10MB) upload hongi.');
+      setUploadError(isHindi ? 'केवल छवि फ़ाइलें (अधिकतम 10MB) अपलोड की जा सकती हैं।' : 'Only image files (max 10MB) can be uploaded.');
       setTimeout(() => setUploadError(''), 5000);
       return;
     }
@@ -196,11 +198,11 @@ export function ProductFormPage() {
       if (newUrls.length > 0) {
         addColorImages(i, newUrls);
         setUploadError('');
-        setUploadSuccess(`Uploaded ${newUrls.length} colour photo(s) successfully!`);
+        setUploadSuccess(isHindi ? `${newUrls.length} रंग फ़ोटो सफलतापूर्वक अपलोड किए गए!` : `Uploaded ${newUrls.length} colour photo(s) successfully!`);
         setTimeout(() => setUploadSuccess(''), 4000);
       }
     } catch (err) {
-      setUploadError(err?.data?.message || err?.message || 'Colour image upload failed');
+      setUploadError(err?.data?.message || err?.message || (isHindi ? 'रंग छवि अपलोड विफल' : 'Colour image upload failed'));
       setTimeout(() => setUploadError(''), 6000);
     } finally {
       setColorUploading(-1);
@@ -210,7 +212,7 @@ export function ProductFormPage() {
     const url = (colorUrlInput[i] || '').trim();
     if (!url) return;
     if (!/^https?:\/\//i.test(url) && !url.startsWith('/api/v1/files/')) {
-      setUploadError('Valid HTTP/HTTPS image URL daalo');
+      setUploadError(isHindi ? 'कृपया एक मान्य HTTP/HTTPS छवि URL दर्ज करें।' : 'Please enter a valid HTTP/HTTPS image URL.');
       setTimeout(() => setUploadError(''), 4000);
       return;
     }
@@ -228,11 +230,11 @@ export function ProductFormPage() {
 
     for (const file of files) {
       if (!file.type.startsWith('image/')) {
-        errs.push(`"${file.name}" is not a valid image file.`);
+        errs.push(isHindi ? `"${file.name}" एक मान्य छवि फ़ाइल नहीं है।` : `"${file.name}" is not a valid image file.`);
         continue;
       }
       if (file.size > 10 * 1024 * 1024) {
-        errs.push(`"${file.name}" exceeds 10MB limit.`);
+        errs.push(isHindi ? `"${file.name}" 10MB सीमा से अधिक है।` : `"${file.name}" exceeds 10MB limit.`);
         continue;
       }
       validFiles.push(file);
@@ -264,11 +266,11 @@ export function ProductFormPage() {
             imageUrl: updated[0] || prev.imageUrl || '',
           };
         });
-        setUploadSuccess(`Uploaded ${newUrls.length} image(s) successfully!`);
+        setUploadSuccess(isHindi ? `${newUrls.length} छवि(याँ) सफलतापूर्वक अपलोड की गईं!` : `Uploaded ${newUrls.length} image(s) successfully!`);
         setTimeout(() => setUploadSuccess(''), 4000);
       }
     } catch (err) {
-      setUploadError(err?.data?.message || err?.message || 'Failed to upload images');
+      setUploadError(err?.data?.message || err?.message || (isHindi ? 'छवियां अपलोड करने में विफल' : 'Failed to upload images'));
       setTimeout(() => setUploadError(''), 6000);
     }
   };
@@ -299,14 +301,14 @@ export function ProductFormPage() {
     const url = urlInput.trim();
     if (!url) return;
     if (!/^https?:\/\//i.test(url) && !url.startsWith('/api/v1/files/')) {
-      setUploadError('Please enter a valid HTTP/HTTPS image URL');
+      setUploadError(isHindi ? 'कृपया एक मान्य HTTP/HTTPS छवि URL दर्ज करें' : 'Please enter a valid HTTP/HTTPS image URL');
       setTimeout(() => setUploadError(''), 4000);
       return;
     }
     setFormState((prev) => {
       const existing = prev.images || [];
       if (existing.includes(url)) {
-        setUploadError('This image URL is already in the gallery');
+        setUploadError(isHindi ? 'यह छवि URL पहले से ही गैलरी में मौजूद है' : 'This image URL is already in the gallery');
         setTimeout(() => setUploadError(''), 3000);
         return prev;
       }
@@ -318,7 +320,7 @@ export function ProductFormPage() {
       };
     });
     setUrlInput('');
-    setUploadSuccess('Image URL added to gallery!');
+    setUploadSuccess(isHindi ? 'छवि URL गैलरी में जोड़ा गया!' : 'Image URL added to gallery!');
     setTimeout(() => setUploadSuccess(''), 3000);
   };
 
@@ -365,10 +367,10 @@ export function ProductFormPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = {};
-    if (!formState.name.trim()) newErrors.name = 'Product name is required';
-    if (!formState.sku.trim()) newErrors.sku = 'SKU / Index Number is required';
-    if (!formState.price && !formState.basicPrice) newErrors.price = 'Enter Sale Price or Base Price';
-    if (!formState.taxClass) newErrors.taxClass = 'Tax Class is required';
+    if (!formState.name.trim()) newErrors.name = isHindi ? 'उत्पाद का नाम आवश्यक है' : 'Product name is required';
+    if (!formState.sku.trim()) newErrors.sku = isHindi ? 'SKU / इंडेक्स संख्या आवश्यक है' : 'SKU / Index Number is required';
+    if (!formState.price && !formState.basicPrice) newErrors.price = isHindi ? 'विक्रय मूल्य या आधार मूल्य दर्ज करें' : 'Enter Sale Price or Base Price';
+    if (!formState.taxClass) newErrors.taxClass = isHindi ? 'कर वर्ग आवश्यक है' : 'Tax Class is required';
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -431,10 +433,10 @@ export function ProductFormPage() {
         navigate(backUrl, {
           state: {
             toast: lockedEdit
-              ? 'Update sent to CSD HO for verification. The product stays Draft until it is approved.'
+              ? (isHindi ? 'अपडेट सत्यापन के लिए सीएसडी मुख्यालय भेजा गया है। अनुमोदन तक उत्पाद ड्राफ्ट में रहेगा।' : 'Update sent to CSD HO for verification. The product stays Draft until it is approved.')
               : isEdit
-                ? 'Product saved. It is waiting for CSD HO approval.'
-                : 'Product submitted to CSD HO for approval. It goes live after approval.',
+                ? (isHindi ? 'उत्पाद सहेजा गया। यह सीएसडी मुख्यालय के अनुमोदन की प्रतीक्षा में है।' : 'Product saved. It is waiting for CSD HO approval.')
+                : (isHindi ? 'उत्पाद अनुमोदन के लिए सीएसडी मुख्यालय को भेजा गया। अनुमोदन के बाद यह लाइव होगा।' : 'Product submitted to CSD HO for approval. It goes live after approval.'),
           },
         });
         return;
@@ -448,25 +450,25 @@ export function ProductFormPage() {
 
       navigate(backUrl);
     } catch (err) {
-      alert(err?.data?.message || err.message || 'Failed to save product');
+      alert(err?.data?.message || err.message || (isHindi ? 'उत्पाद सहेजने में विफल' : 'Failed to save product'));
     }
   };
 
   const isSaving = isCreatingCsd || isUpdatingCsd || isCreatingOem || isUpdatingOem;
 
   if (isEdit && isLoadingProduct) {
-    return <Loader label="Loading product data..." />;
+    return <Loader label={isHindi ? 'उत्पाद डेटा लोड हो रहा है...' : 'Loading product data...'} />;
   }
 
   return (
     <div className="page-container">
       <PageHeader
-        title={isEdit ? `Edit Product: ${formState.name || 'Catalogue Item'}` : 'Catalogue New AFD Item'}
-        subtitle="Manage product specifications, CSD concessional rates, civil MRP, and inventory mapping"
+        title={isEdit ? (isHindi ? `उत्पाद संपादित करें: ${formState.name || 'कैटलॉग वस्तु'}` : `Edit Product: ${formState.name || 'Catalogue Item'}`) : (isHindi ? 'नई एएफडी वस्तु कैटलॉग करें' : 'Catalogue New AFD Item')}
+        subtitle={isHindi ? 'उत्पाद विनिर्देश, सीएसडी रियायती दरें, सिविल MRP और इन्वेंट्री मानचित्रण प्रबंधित करें' : 'Manage product specifications, CSD concessional rates, civil MRP, and inventory mapping'}
         breadcrumbs={[
-          { label: isOem ? 'OEM Portal' : 'CSD-HO Directorate', href: backUrl },
-          { label: 'Products Catalogue', href: backUrl },
-          { label: isEdit ? 'Edit Product' : 'New Product' },
+          { label: isOem ? (isHindi ? 'OEM पोर्टल' : 'OEM Portal') : (isHindi ? 'सीएसडी-मुख्यालय निदेशालय' : 'CSD-HO Directorate'), href: backUrl },
+          { label: isHindi ? 'उत्पाद कैटलॉग' : 'Products Catalogue', href: backUrl },
+          { label: isEdit ? (isHindi ? 'उत्पाद संपादित करें' : 'Edit Product') : (isHindi ? 'नया उत्पाद' : 'New Product') },
         ]}
       />
 
@@ -474,12 +476,12 @@ export function ProductFormPage() {
         {isOem && (
           <div className="alert-banner warning small mb-2" role="status">
             {lockedEdit
-              ? 'You can change only the price and images of an existing product. After you save, the product becomes Draft until CSD HO verifies the change.'
+              ? (isHindi ? 'आप मौजूदा उत्पाद की केवल कीमत और छवियां बदल सकते हैं। सहेजने के बाद, सीएसडी मुख्यालय द्वारा सत्यापित किए जाने तक उत्पाद ड्राफ्ट में रहेगा।' : 'You can change only the price and images of an existing product. After you save, the product becomes Draft until CSD HO verifies the change.')
               : product?.approval?.status === 'REJECTED'
-                ? `Rejected by CSD HO${product.approval.remarks ? `: ${product.approval.remarks}` : ''}. Correct it, save, then press Resubmit on the product list.`
+                ? (isHindi ? `सीएसडी मुख्यालय द्वारा अस्वीकृत${product.approval.remarks ? `: ${product.approval.remarks}` : ''}। इसे सुधारें, सहेजें, फिर उत्पाद सूची पर पुनः सबमिट दबाएं।` : `Rejected by CSD HO${product.approval.remarks ? `: ${product.approval.remarks}` : ''}. Correct it, save, then press Resubmit on the product list.`)
                 : isEdit
-                  ? 'This product is waiting for CSD HO approval. You can still correct any detail.'
-                  : 'Fill all the details and submit. The product goes to CSD HO for approval and becomes live only after it is approved.'}
+                  ? (isHindi ? 'यह उत्पाद सीएसडी मुख्यालय के अनुमोदन की प्रतीक्षा कर रहा है। आप अभी भी कोई विवरण सुधार सकते हैं।' : 'This product is waiting for CSD HO approval. You can still correct any detail.')
+                  : (isHindi ? 'सभी विवरण भरें और सबमिट करें। उत्पाद अनुमोदन के लिए सीएसडी मुख्यालय जाता है और अनुमोदन के बाद ही लाइव होता है।' : 'Fill all the details and submit. The product goes to CSD HO for approval and becomes live only after it is approved.')}
           </div>
         )}
         <fieldset disabled={lockedEdit} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
@@ -487,13 +489,13 @@ export function ProductFormPage() {
             <div className="card-header">
               <h3 className="card-title row align-center gap-1">
                 <Package size={18} />
-                1. Product Identification & Categorization
+                {isHindi ? '1. उत्पाद पहचान एवं वर्गीकरण' : '1. Product Identification & Categorization'}
               </h3>
             </div>
             <div className="card-body">
               <div className="form-grid">
                 <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                  <label className="form-label">Product Model Name *</label>
+                  <label className="form-label">{isHindi ? 'उत्पाद मॉडल का नाम *' : 'Product Model Name *'}</label>
                   <input
                     type="text"
                     required
@@ -506,7 +508,7 @@ export function ProductFormPage() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Index No. / SKU Code *</label>
+                  <label className="form-label">{isHindi ? 'इंडेक्स सं. / SKU कोड *' : 'Index No. / SKU Code *'}</label>
                   <input
                     type="text"
                     required
@@ -519,7 +521,7 @@ export function ProductFormPage() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Product Category *</label>
+                  <label className="form-label">{isHindi ? 'उत्पाद श्रेणी *' : 'Product Category *'}</label>
                   <select
                     className="form-select"
                     value={formState.categoryId}
@@ -535,7 +537,7 @@ export function ProductFormPage() {
 
                 {!isOem && (
                   <div className="form-group">
-                    <label className="form-label">OEM / Manufacturer *</label>
+                    <label className="form-label">{isHindi ? 'OEM / निर्माता *' : 'OEM / Manufacturer *'}</label>
                     <select
                       className="form-select"
                       value={formState.oemId}
@@ -550,23 +552,11 @@ export function ProductFormPage() {
                   </div>
                 )}
 
-                {/* <div className="form-group">
-                <label className="form-label">AFD Classification</label>
-                <select
-                  className="form-select"
-                  value={formState.afdType}
-                  onChange={(e) => setFormState({ ...formState, afdType: e.target.value })}
-                >
-                  <option value="AFD_I">AFD-I (Four-Wheelers, Two-Wheelers)</option>
-                  <option value="AFD_II">AFD-II (White Goods, Electronics & Appliances)</option>
-                </select>
-              </div> */}
-
                 <div className="form-group">
-                  <label className="form-label">Catalogue Status</label>
+                  <label className="form-label">{isHindi ? 'कैटलॉग स्थिति' : 'Catalogue Status'}</label>
                   {isOem ? (
                     <div className="form-control" style={{ background: '#f4f6fa' }}>
-                      {isEdit && product?.status ? product.status : 'DRAFT'} - managed by CSD HO
+                      {isEdit && product?.status ? product.status : 'DRAFT'} - {isHindi ? 'सीएसडी मुख्यालय द्वारा प्रबंधित' : 'managed by CSD HO'}
                     </div>
                   ) : (
                     <select
@@ -574,9 +564,9 @@ export function ProductFormPage() {
                       value={formState.status}
                       onChange={(e) => setFormState({ ...formState, status: e.target.value })}
                     >
-                      <option value="ACTIVE">ACTIVE (Available for Indenting)</option>
-                      <option value="INACTIVE">INACTIVE (Hidden from Storefront)</option>
-                      <option value="DRAFT">DRAFT (Under Review)</option>
+                      <option value="ACTIVE">{isHindi ? 'सक्रिय (मांग के लिए उपलब्ध)' : 'ACTIVE (Available for Indenting)'}</option>
+                      <option value="INACTIVE">{isHindi ? 'निष्क्रिय (स्टोरफ्रंट से छिपा हुआ)' : 'INACTIVE (Hidden from Storefront)'}</option>
+                      <option value="DRAFT">{isHindi ? 'ड्राफ्ट (समीक्षाधीन)' : 'DRAFT (Under Review)'}</option>
                     </select>
                   )}
                 </div>
@@ -591,27 +581,27 @@ export function ProductFormPage() {
           <div className="card-header">
             <h3 className="card-title row align-center gap-1">
               <IndianRupee size={18} />
-              2. Concessional Pricing & Taxation
+              {isHindi ? '2. रियायती मूल्य निर्धारण एवं कराधान' : '2. Concessional Pricing & Taxation'}
             </h3>
           </div>
           <div className="card-body">
             <div className="form-grid">
               <div className="form-group">
-                <label className="form-label">Sale Price (₹)</label>
+                <label className="form-label">{isHindi ? 'विक्रय मूल्य (₹)' : 'Sale Price (₹)'}</label>
                 <input
                   type="number"
                   min="0"
-                  placeholder="optional - used first when filled"
+                  placeholder={isHindi ? 'वैकल्पिक - भरे जाने पर पहले उपयोग होगा' : 'optional - used first when filled'}
                   className="form-control font-mono"
                   value={formState.price}
                   onChange={(e) => setFormState({ ...formState, price: e.target.value })}
                 />
                 {errors.price && <span className="form-error">{errors.price}</span>}
-                <span className="muted fs-xs">Tax is charged on the Sale Price. Leave empty to use the Base Price.</span>
+                <span className="muted fs-xs">{isHindi ? 'कर विक्रय मूल्य पर लागू होता है। आधार मूल्य उपयोग करने के लिए खाली छोड़ें।' : 'Tax is charged on the Sale Price. Leave empty to use the Base Price.'}</span>
               </div>
 
               <div className="form-group">
-                <label className="form-label">Base Price (₹)</label>
+                <label className="form-label">{isHindi ? 'आधार मूल्य (₹)' : 'Base Price (₹)'}</label>
                 <input
                   type="number"
                   min="0"
@@ -624,14 +614,14 @@ export function ProductFormPage() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Tax Class *</label>
+                <label className="form-label">{isHindi ? 'कर वर्ग (Tax Class) *' : 'Tax Class *'}</label>
                 <select
                   className="form-control"
                   value={taxClassNo(formState.taxClass) ?? ''}
                   disabled={lockedEdit}
                   onChange={(e) => setFormState({ ...formState, taxClass: e.target.value ? `Tax Class ${e.target.value}` : '' })}
                 >
-                  <option value="">Select tax class</option>
+                  <option value="">{isHindi ? 'कर वर्ग चुनें' : 'Select tax class'}</option>
                   {Object.entries(TAX_CLASS_TABLE).map(([no, r]) => (
                     <option key={no} value={no}>
                       Tax Class {no} - {r.item} (GST {r.csdGstPct}%)
@@ -644,12 +634,12 @@ export function ProductFormPage() {
               {(() => {
                 const c = computePrice({ salePrice: formState.price, basePrice: formState.basicPrice, taxClass: formState.taxClass });
                 if (!c.taxable) return null;
-                const inr = (n) => `₹ ${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+                const inr = (n) => `₹ ${Number(n).toLocaleString(locale, { maximumFractionDigits: 2 })}`;
                 return (
                   <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-                    <label className="form-label">Price to Beneficiary (calculated)</label>
+                    <label className="form-label">{isHindi ? 'लाभार्थी के लिए मूल्य (परिकलित)' : 'Price to Beneficiary (calculated)'}</label>
                     <div className="muted fs-xs">
-                      {c.usedSale ? 'Sale Price' : 'Base Price'} {inr(c.taxable)} + GST {c.gstPct}% {inr(c.gst)} + Incidental {c.incPct}% {inr(c.incidental)}
+                      {c.usedSale ? (isHindi ? 'विक्रय मूल्य' : 'Sale Price') : (isHindi ? 'आधार मूल्य' : 'Base Price')} {inr(c.taxable)} + GST {c.gstPct}% {inr(c.gst)} + {isHindi ? 'आनुषंगिक' : 'Incidental'} {c.incPct}% {inr(c.incidental)}
                       {c.tcs > 0 ? ` + TCS 1% ${inr(c.tcs)}` : ''}
                     </div>
                     <div className="font-mono" style={{ fontWeight: 700, fontSize: '1.1rem' }}>{inr(c.total)}</div>
@@ -666,7 +656,7 @@ export function ProductFormPage() {
             <div className="card-header">
               <h3 className="card-title row align-center gap-1">
                 <Layers size={18} />
-                3. {KIND_LABEL[kind]} Specifications
+                3. {KIND_LABEL[kind]} {isHindi ? 'विनिर्देश' : 'Specifications'}
               </h3>
 
             </div>
@@ -677,7 +667,7 @@ export function ProductFormPage() {
                     <label className="form-label">{f.label}</label>
                     {f.type === 'select' ? (
                       <select className="form-select" value={getField(f)} onChange={(e) => setField(f, e.target.value)}>
-                        <option value="">-- Select --</option>
+                        <option value="">{isHindi ? '-- चुनें --' : '-- Select --'}</option>
                         {f.options.map((o) => (
                           <option key={o} value={o}>
                             {o}
@@ -697,7 +687,7 @@ export function ProductFormPage() {
                 ))}
 
                 <div className="form-group">
-                  <label className="form-label">Primary Cover Image URL</label>
+                  <label className="form-label">{isHindi ? 'प्राथमिक कवर छवि URL' : 'Primary Cover Image URL'}</label>
                   <input
                     type="url"
                     placeholder="https://..."
@@ -720,15 +710,15 @@ export function ProductFormPage() {
                       });
                     }}
                   />
-                  <span className="muted fs-xs">Automatically synchronizes with the first gallery image below</span>
+                  <span className="muted fs-xs">{isHindi ? 'नीचे दी गई पहली गैलरी छवि के साथ स्वचालित रूप से सिंक होता है' : 'Automatically synchronizes with the first gallery image below'}</span>
                 </div>
 
                 <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                  <label className="form-label">Product Description & Features</label>
+                  <label className="form-label">{isHindi ? 'उत्पाद विवरण एवं विशेषताएं' : 'Product Description & Features'}</label>
                   <textarea
                     className="form-textarea"
                     rows="3"
-                    placeholder="Key specifications, warranty coverage, accessories included..."
+                    placeholder={isHindi ? 'मुख्य विनिर्देश, वारंटी कवरेज, शामिल सहायक उपकरण...' : 'Key specifications, warranty coverage, accessories included...'}
                     value={formState.description}
                     onChange={(e) => setFormState({ ...formState, description: e.target.value })}
                   />
@@ -743,7 +733,7 @@ export function ProductFormPage() {
             <div className="card-header">
               <h3 className="card-title row align-center gap-1">
                 <Palette size={18} />
-                Colour Variants
+                {isHindi ? 'रंग विकल्प (Colour Variants)' : 'Colour Variants'}
               </h3>
 
             </div>
@@ -763,7 +753,7 @@ export function ProductFormPage() {
 
 
               <div className="row gap-1 mb-2" style={{ flexWrap: 'wrap' }}>
-                <span className="muted fs-xs">Quick add:</span>
+                <span className="muted fs-xs">{isHindi ? 'त्वरित जोड़ें:' : 'Quick add:'}</span>
                 {COMMON_COLORS.map(([name, hex]) => (
                   <button
                     type="button"
@@ -777,11 +767,10 @@ export function ProductFormPage() {
                   </button>
                 ))}
                 <button type="button" className="oem-photo-toggle-btn" onClick={() => addColor()}>
-                  <Plus size={14} /> Custom colour
+                  <Plus size={14} /> {isHindi ? 'कस्टम रंग' : 'Custom colour'}
                 </button>
               </div>
 
-              {/* {formState.colors.length === 0 && <p className="muted fs-xs">Abhi koi colour add nahi hua (optional).</p>} */}
               {formState.colors.map((c, i) => (
                 <div key={i} className="mb-2" style={{ border: '1px solid #e4e7ec', borderRadius: 8, padding: 10 }}>
                   <div className="row gap-2 align-center" style={{ flexWrap: 'wrap' }}>
@@ -790,16 +779,16 @@ export function ProductFormPage() {
                       value={c.hex || '#cccccc'}
                       onChange={(e) => updateColor(i, { hex: e.target.value })}
                       style={{ width: 40, height: 36, padding: 0, border: '1px solid #d0d5dd', borderRadius: 6 }}
-                      aria-label="Colour"
+                      aria-label={isHindi ? 'रंग' : 'Colour'}
                     />
                     <input
                       className="form-control"
                       style={{ flex: '1 1 180px' }}
-                      placeholder="Colour name e.g. Pearl White"
+                      placeholder={isHindi ? 'रंग का नाम जैसे Pearl White' : 'Colour name e.g. Pearl White'}
                       value={c.name}
                       onChange={(e) => updateColor(i, { name: e.target.value })}
                     />
-                    <button type="button" className="oem-photo-toggle-btn" onClick={() => removeColor(i)} aria-label="Remove colour">
+                    <button type="button" className="oem-photo-toggle-btn" onClick={() => removeColor(i)} aria-label={isHindi ? 'रंग हटाएं' : 'Remove colour'}>
                       <Trash2 size={14} />
                     </button>
                   </div>
@@ -812,7 +801,7 @@ export function ProductFormPage() {
                         <button
                           type="button"
                           onClick={() => removeColorImage(i, url)}
-                          aria-label="Remove image"
+                          aria-label={isHindi ? 'छवि हटाएं' : 'Remove image'}
                           style={{ position: 'absolute', top: -6, right: -6, width: 18, height: 18, borderRadius: 9, border: 0, background: '#b42318', color: '#fff', fontSize: 11, cursor: 'pointer', lineHeight: '18px', padding: 0 }}
                         >
                           ×
@@ -820,22 +809,21 @@ export function ProductFormPage() {
                       </div>
                     ))}
                     <label className="oem-photo-toggle-btn" style={{ cursor: 'pointer' }}>
-                      {colorUploading === i ? <Loader variant="inline" size="sm" /> : <Upload size={14} />} Upload {c.name || 'colour'} photos
+                      {colorUploading === i ? <Loader variant="inline" size="sm" /> : <Upload size={14} />} {isHindi ? `${c.name || 'रंग'} फ़ोटो अपलोड करें` : `Upload ${c.name || 'colour'} photos`}
                       <input type="file" accept="image/*" multiple hidden onChange={(e) => { uploadColorImages(i, e.target.files); e.target.value = ''; }} />
                     </label>
                     <input
                       className="form-control font-mono"
                       style={{ flex: '1 1 200px', maxWidth: 280 }}
-                      placeholder="Image URL"
+                      placeholder={isHindi ? 'छवि URL' : 'Image URL'}
                       value={colorUrlInput[i] || ''}
                       onChange={(e) => setColorUrlInput((prev) => ({ ...prev, [i]: e.target.value }))}
                       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addColorImageUrl(i); } }}
                     />
                     <button type="button" className="oem-photo-toggle-btn" onClick={() => addColorImageUrl(i)}>
-                      <Plus size={14} /> Add
+                      <Plus size={14} /> {isHindi ? 'जोड़ें' : 'Add'}
                     </button>
                   </div>
-                  {/* {!(c.images || []).length && <p className="muted fs-xs mt-1">Is colour ki photo nahi di to product ki main gallery dikhegi.</p>} */}
                 </div>
               ))}
               {errors.colors && <span className="form-error">{errors.colors}</span>}
@@ -848,13 +836,13 @@ export function ProductFormPage() {
             <div className="oem-photo-title-wrap">
               <h3 className="card-title row align-center gap-1" style={{ margin: 0 }}>
                 <ImageIcon size={18} />
-                4. Product Images & Gallery
+                {isHindi ? '4. उत्पाद छवियां एवं गैलरी' : '4. Product Images & Gallery'}
                 <span className="oem-photo-count-pill">
-                  {formState.images?.length || 0} {formState.images?.length === 1 ? 'Image' : 'Images'}
+                  {formState.images?.length || 0} {isHindi ? 'छवियां' : (formState.images?.length === 1 ? 'Image' : 'Images')}
                 </span>
               </h3>
               <p className="oem-photo-subtitle" style={{ margin: 0 }}>
-                Upload multiple high-resolution photos. The first image serves as the primary catalogue cover.
+                {isHindi ? 'एकाधिक उच्च-रिज़ॉल्यूशन फ़ोटो अपलोड करें। पहली छवि प्राथमिक कैटलॉग कवर के रूप में कार्य करती है।' : 'Upload multiple high-resolution photos. The first image serves as the primary catalogue cover.'}
               </p>
             </div>
             <div className="row gap-1 align-center">
@@ -864,7 +852,7 @@ export function ProductFormPage() {
                 onClick={() => setShowUrlInput(!showUrlInput)}
               >
                 <LinkIcon size={14} />
-                {showUrlInput ? 'Hide URL Bar' : 'Add by URL'}
+                {showUrlInput ? (isHindi ? 'URL बार छिपाएं' : 'Hide URL Bar') : (isHindi ? 'URL द्वारा जोड़ें' : 'Add by URL')}
               </button>
               <button
                 type="button"
@@ -879,11 +867,11 @@ export function ProductFormPage() {
               >
                 {isUploadingFiles ? (
                   <>
-                    <Loader variant="inline" size="sm" label="Uploading..." />
+                    <Loader variant="inline" size="sm" label={isHindi ? 'अपलोड हो रहा है...' : 'Uploading...'} />
                   </>
                 ) : (
                   <>
-                    <Upload size={14} /> Browse & Upload
+                    <Upload size={14} /> {isHindi ? 'ब्राउज़ करें और अपलोड करें' : 'Browse & Upload'}
                   </>
                 )}
               </button>
@@ -927,7 +915,7 @@ export function ProductFormPage() {
                 <input
                   type="url"
                   className="oem-photo-url-input"
-                  placeholder="Paste external image URL (e.g. https://... or /api/v1/files/...) and press Add"
+                  placeholder={isHindi ? 'बाहरी छवि URL पेस्ट करें (जैसे https://... या /api/v1/files/...) और जोड़ें दबाएं' : 'Paste external image URL (e.g. https://... or /api/v1/files/...) and press Add'}
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -938,7 +926,7 @@ export function ProductFormPage() {
                   }}
                 />
                 <Button type="button" size="sm" onClick={handleAddUrl}>
-                  <Plus size={14} /> Add Image
+                  <Plus size={14} /> {isHindi ? 'छवि जोड़ें' : 'Add Image'}
                 </Button>
               </div>
             )}
@@ -960,15 +948,19 @@ export function ProductFormPage() {
               </div>
               {isUploadingFiles ? (
                 <p className="oem-photo-prompt-text">
-                  <strong>Uploading image files to server...</strong> Please wait.
+                  <strong>{isHindi ? 'छवि फ़ाइलें सर्वर पर अपलोड हो रही हैं...' : 'Uploading image files to server...'}</strong> {isHindi ? 'कृपया प्रतीक्षा करें।' : 'Please wait.'}
                 </p>
               ) : (
                 <>
                   <p className="oem-photo-prompt-text">
-                    Drag & drop multiple product photos here, or <strong>Click to Browse</strong>
+                    {isHindi ? (
+                      <>यहाँ कई उत्पाद फ़ोटो खींचें और छोड़ें, या <strong>ब्राउज़ करने के लिए क्लिक करें</strong></>
+                    ) : (
+                      <>Drag &amp; drop multiple product photos here, or <strong>Click to Browse</strong></>
+                    )}
                   </p>
                   <p className="oem-photo-hint-text">
-                    Supported formats: JPG, PNG, WEBP, GIF (Max 10MB per file). Select multiple files at once.
+                    {isHindi ? 'समर्थित प्रारूप: JPG, PNG, WEBP, GIF (प्रति फ़ाइल अधिकतम 10MB)। एक साथ कई फ़ाइलें चुनें।' : 'Supported formats: JPG, PNG, WEBP, GIF (Max 10MB per file). Select multiple files at once.'}
                   </p>
                 </>
               )}
@@ -979,10 +971,12 @@ export function ProductFormPage() {
               <div className="mt-3">
                 <div className="row between align-center mb-1" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
                   <span className="fs-xs font-semibold text-muted" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    Uploaded Gallery ({formState.images.length} images) — First image is Primary Cover
+                    {isHindi
+                      ? `अपलोड की गई गैलरी (${formState.images.length} छवियां) — पहली छवि प्राथमिक कवर है`
+                      : `Uploaded Gallery (${formState.images.length} images) — First image is Primary Cover`}
                   </span>
                   <span className="fs-xs text-muted">
-                    Hover on image to set Cover, reorder, or delete
+                    {isHindi ? 'कवर सेट करने, क्रम बदलने या हटाने के लिए छवि पर होवर करें' : 'Hover on image to set Cover, reorder, or delete'}
                   </span>
                 </div>
 
@@ -991,7 +985,7 @@ export function ProductFormPage() {
                     <div key={`${imgUrl}-${index}`} className="oem-photo-card">
                       <img
                         src={resolveImageSrc(imgUrl)}
-                        alt={`Product thumbnail ${index + 1}`}
+                        alt={`${isHindi ? 'उत्पाद थंबनेल' : 'Product thumbnail'} ${index + 1}`}
                         className="oem-photo-img"
                         onError={(e) => {
                           e.currentTarget.onerror = null;
@@ -1002,7 +996,7 @@ export function ProductFormPage() {
 
                       {index === 0 ? (
                         <span className="oem-photo-cover-badge">
-                          <Star size={11} fill="currentColor" /> Primary Cover
+                          <Star size={11} fill="currentColor" /> {isHindi ? 'प्राथमिक कवर' : 'Primary Cover'}
                         </span>
                       ) : (
                         <button
@@ -1012,9 +1006,9 @@ export function ProductFormPage() {
                             e.stopPropagation();
                             handleSetCover(index);
                           }}
-                          title="Set as primary cover image"
+                          title={isHindi ? 'प्राथमिक कवर छवि के रूप में सेट करें' : 'Set as primary cover image'}
                         >
-                          <Star size={11} /> Make Cover
+                          <Star size={11} /> {isHindi ? 'कवर बनाएं' : 'Make Cover'}
                         </button>
                       )}
 
@@ -1036,7 +1030,7 @@ export function ProductFormPage() {
                               e.stopPropagation();
                               handleMoveImage(index, -1);
                             }}
-                            title="Move photo left"
+                            title={isHindi ? 'फ़ोटो बाएं ले जाएं' : 'Move photo left'}
                             style={{
                               background: 'rgba(15, 23, 42, 0.75)',
                               color: '#ffffff',
@@ -1058,7 +1052,7 @@ export function ProductFormPage() {
                               e.stopPropagation();
                               handleMoveImage(index, 1);
                             }}
-                            title="Move photo right"
+                            title={isHindi ? 'फ़ोटो दाएं ले जाएं' : 'Move photo right'}
                             style={{
                               background: 'rgba(15, 23, 42, 0.75)',
                               color: '#ffffff',
@@ -1083,7 +1077,7 @@ export function ProductFormPage() {
                           e.stopPropagation();
                           handleRemoveImage(index);
                         }}
-                        title="Remove image from product"
+                        title={isHindi ? 'उत्पाद से छवि हटाएं' : 'Remove image from product'}
                       >
                         <Trash2 size={12} />
                       </button>
@@ -1095,7 +1089,7 @@ export function ProductFormPage() {
               </div>
             ) : (
               <div className="text-center py-2 muted fs-xs" style={{ marginTop: '0.5rem' }}>
-                No product images uploaded yet. Upload at least 1 image for the product storefront.
+                {isHindi ? 'अभी तक कोई उत्पाद छवि अपलोड नहीं की गई है। स्टोरफ्रंट के लिए कम से कम 1 छवि अपलोड करें।' : 'No product images uploaded yet. Upload at least 1 image for the product storefront.'}
               </div>
             )}
           </div>
@@ -1107,13 +1101,15 @@ export function ProductFormPage() {
                 variant="outline"
                 onClick={() => navigate(backUrl)}
               >
-                Cancel
+                {isHindi ? 'रद्द करें' : 'Cancel'}
               </Button>
               <Button
                 type="submit"
                 loading={isSaving}
               >
-                {isOem ? (lockedEdit ? 'Send update for approval' : isEdit ? 'Save Changes' : 'Submit for approval') : (isEdit ? 'Save Changes' : 'Catalogue Product')}
+                {isOem
+                  ? (lockedEdit ? (isHindi ? 'अनुमोदन के लिए अपडेट भेजें' : 'Send update for approval') : isEdit ? (isHindi ? 'बदलाव सहेजें' : 'Save Changes') : (isHindi ? 'अनुमोदन के लिए सबमिट करें' : 'Submit for approval'))
+                  : (isEdit ? (isHindi ? 'बदलाव सहेजें' : 'Save Changes') : (isHindi ? 'उत्पाद कैटलॉग करें' : 'Catalogue Product'))}
               </Button>
             </div>
           </div>

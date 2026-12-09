@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { ROLE_SIDEBAR_NAV } from './navConfig.js';
 import { ROLE_LABELS, normalizeRole } from '../permissions/roles.js';
 import { ExternalLink, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from '../i18n/index.js';
 
 export default function Sidebar({
   isOpen,
@@ -12,8 +13,11 @@ export default function Sidebar({
   onToggleCollapse
 }) {
   const { role, user } = useAuth();
+  const { t } = useTranslation();
   const normRole = normalizeRole(role || user?.role);
   const navItems = ROLE_SIDEBAR_NAV[normRole] || ROLE_SIDEBAR_NAV[role] || ROLE_SIDEBAR_NAV.beneficiary;
+  const roleDisplay = t(`common.roles.${normRole}`, null);
+  const resolvedRoleLabel = roleDisplay !== `common.roles.${normRole}` ? roleDisplay : (ROLE_LABELS[normRole] || ROLE_LABELS[role] || role);
 
   return (
     <>
@@ -51,7 +55,7 @@ export default function Sidebar({
             type="button"
             className="sidebar-mobile-close show-mobile circle"
             onClick={onClose}
-            aria-label="Close menu"
+            aria-label={t('common.header.closeMenu')}
           >
             <X size={18} />
           </button>
@@ -60,9 +64,9 @@ export default function Sidebar({
         {/* Active Role Indicator */}
         {!collapsed && (
           <div className="sidebar-role-badge-box">
-            <span className="sidebar-role-title small muted block">Portal Module</span>
+            <span className="sidebar-role-title small muted block">{t('common.brand.portalModule')}</span>
             <span className="sidebar-role-name font-semibold small block text-saffron">
-              {ROLE_LABELS[normRole] || ROLE_LABELS[role] || role}
+              {resolvedRoleLabel}
             </span>
             {user?.depot && <span className="sidebar-depot-tag micro muted block">{user.depot}</span>}
           </div>
@@ -73,6 +77,7 @@ export default function Sidebar({
           <ul className="sidebar-nav-list">
             {navItems.map((item) => {
               const Icon = item.icon;
+              const label = item.titleKey ? t(item.titleKey) : item.title;
               return (
                 <li key={item.to} className="sidebar-nav-item">
                   <NavLink
@@ -84,10 +89,10 @@ export default function Sidebar({
                     onClick={() => {
                       if (window.innerWidth < 1024) onClose();
                     }}
-                    title={collapsed ? item.title : undefined}
+                    title={collapsed ? label : undefined}
                   >
                     <Icon size={18} className="sidebar-nav-icon" aria-hidden="true" />
-                    {!collapsed && <span className="sidebar-nav-label small">{item.title}</span>}
+                    {!collapsed && <span className="sidebar-nav-label small">{label}</span>}
                   </NavLink>
                 </li>
               );
@@ -99,14 +104,14 @@ export default function Sidebar({
         <div className="sidebar-footer">
           <Link to="/" className="sidebar-public-link row align-center gap-1 small muted">
             <ExternalLink size={15} />
-            {!collapsed && <span>Public Storefront</span>}
+            {!collapsed && <span>{t('common.brand.publicStorefront')}</span>}
           </Link>
           {onToggleCollapse && (
             <button
               type="button"
               className="sidebar-collapse-toggle hide-mobile circle"
               onClick={onToggleCollapse}
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-label={collapsed ? t('common.header.expandSidebar') : t('common.header.collapseSidebar')}
             >
               {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
             </button>

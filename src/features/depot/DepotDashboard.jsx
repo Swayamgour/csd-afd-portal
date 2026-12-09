@@ -12,8 +12,10 @@ import Button from '../../components/common/Button.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useGetDemandsQuery, useGetOrdersQuery } from '../../redux/api/demandApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function DepotDashboard() {
+  const { t, locale, isHindi } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -65,20 +67,20 @@ export default function DepotDashboard() {
 
   const totalValueFormatted =
     totalValueNum >= 10000000
-      ? `₹ ${(totalValueNum / 10000000).toFixed(2)} Cr`
+      ? `₹ ${(totalValueNum / 10000000).toFixed(2)} ${isHindi ? 'करोड़' : 'Cr'}`
       : totalValueNum >= 100000
-      ? `₹ ${(totalValueNum / 100000).toFixed(2)} L`
-      : `₹ ${totalValueNum.toLocaleString('en-IN')}`;
+      ? `₹ ${(totalValueNum / 100000).toFixed(2)} ${isHindi ? 'लाख' : 'L'}`
+      : `₹ ${totalValueNum.toLocaleString(locale)}`;
 
   const depotTitle =
     user?.depot ||
     user?.depotName ||
     demands[0]?.depotId?.name ||
-    'Delhi Regional Depot';
+    (isHindi ? 'दिल्ली क्षेत्रीय डिपो' : 'Delhi Regional Depot');
 
   const demandColumns = [
     {
-      header: 'Demand No',
+      header: t('beneficiary.demands.demandNo'),
       accessor: 'demandNo',
       render: (row) => (
         <span className="depot-cell-bold-blue">
@@ -87,12 +89,12 @@ export default function DepotDashboard() {
       ),
     },
     {
-      header: 'Beneficiary',
+      header: isHindi ? 'लाभार्थी' : 'Beneficiary',
       accessor: 'beneficiary',
       render: (row) => (
         <div>
           <span className="depot-cell-bold-dark">
-            {row.beneficiaryId?.name || row.productSnapshot?.dealerRefName || 'Beneficiary'}
+            {row.beneficiaryId?.name || row.productSnapshot?.dealerRefName || (isHindi ? 'लाभार्थी' : 'Beneficiary')}
           </span>
           <span className="depot-cell-subtext">
             {row.beneficiaryId?.serviceNumber || row.beneficiaryId?.rank || ''}
@@ -101,26 +103,26 @@ export default function DepotDashboard() {
       ),
     },
     {
-      header: 'Product',
+      header: t('beneficiary.demands.product'),
       accessor: 'product',
       render: (row) => (
         <div className="depot-cell-product-truncate">
-          {row.productSnapshot?.name || row.productId?.name || 'AFD Vehicle/Item'}
+          {row.productSnapshot?.name || row.productId?.name || (isHindi ? 'AFD वाहन/आइटम' : 'AFD Vehicle/Item')}
         </div>
       ),
     },
     {
-      header: 'Dealer',
+      header: isHindi ? 'डीलर' : 'Dealer',
       accessor: 'dealer',
-      render: (row) => row.dealerId?.name || row.productSnapshot?.dealerRefName || 'Authorized Dealership',
+      render: (row) => row.dealerId?.name || row.productSnapshot?.dealerRefName || t('checkout.summary.authorizedDealerFallback'),
     },
     {
-      header: 'Amount',
+      header: t('beneficiary.demands.amount'),
       accessor: 'totalAmount',
-      render: (row) => `₹ ${Number(row.totalAmount || 0).toLocaleString('en-IN')}`,
+      render: (row) => `₹ ${Number(row.totalAmount || 0).toLocaleString(locale)}`,
     },
     {
-      header: 'Payment Status',
+      header: t('beneficiary.demands.payment'),
       accessor: 'paymentStatus',
       render: (row) => (
         <span
@@ -131,22 +133,22 @@ export default function DepotDashboard() {
       ),
     },
     {
-      header: 'Demand Status',
+      header: t('beneficiary.demands.status'),
       accessor: 'status',
       render: (row) => <StatusBadge status={row.status} />,
     },
     {
-      header: 'Date',
+      header: t('common.date'),
       accessor: 'createdAt',
-      render: (row) => (row.createdAt ? new Date(row.createdAt).toLocaleDateString('en-IN') : 'Today'),
+      render: (row) => (row.createdAt ? new Date(row.createdAt).toLocaleDateString(locale) : (isHindi ? 'आज' : 'Today')),
     },
     {
-      header: 'Action',
+      header: t('common.actions'),
       accessor: '_id',
       render: (row) => (
         <Link to="/depot/demands" className="depot-link-action">
           <Button variant="outline" size="sm">
-            Process
+            {isHindi ? 'प्रोसेस करें' : 'Process'}
           </Button>
         </Link>
       ),
@@ -156,25 +158,12 @@ export default function DepotDashboard() {
   return (
     <div className="dashboard-page depot-dashboard-page depot-page-pad">
       <PageHeader
-        title={`Regional Depot Directorate · ${depotTitle}`}
-        // subtitle={`Commanding Officer: ${user?.name || 'Depot Official'} · Area Jurisdictional Operations & Demand Processing Desk`}
+        title={`${t('portals.depot.dashboardTitle')} · ${depotTitle}`}
         actions={
           <div className="portal-flex-center">
-            {/* <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                refetchDemands();
-                refetchOrders();
-              }}
-              disabled={fetchingDemands}
-            >
-              {fetchingDemands ? <Loader variant="inline" size="sm" /> : <RefreshCw size={14} className="depot-refresh-icon" />}
-              {fetchingDemands ? 'Syncing...' : 'Sync Demands'}
-            </Button> */}
             <Link to="/depot/demands">
               <Button variant="primary" size="sm">
-                Open Demand Queue ({totalDemandsCount})
+                {isHindi ? `मांग कतार खोलें (${totalDemandsCount})` : `Open Demand Queue (${totalDemandsCount})`}
               </Button>
             </Link>
           </div>
@@ -186,85 +175,85 @@ export default function DepotDashboard() {
       {/* 10 SCOPED DEPOT SUMMARY CARDS */}
       <div className="dashboard-section">
         <h3 className="dashboard-section-title">
-          Depot Demand Sanction & Verification Stages
+          {isHindi ? 'डिपो मांग स्वीकृति एवं सत्यापन चरण' : 'Depot Demand Sanction & Verification Stages'}
         </h3>
         <div className="kpi-grid">
           <StatCard
-            title="New Demands"
+            title={isHindi ? 'नई मांगें' : 'New Demands'}
             value={String(newDemandsCount)}
-            subtext="Freshly raised"
+            subtext={isHindi ? 'नव-दर्ज' : 'Freshly raised'}
             icon={FileText}
             variant="default"
             onClick={() => navigate('/depot/demands')}
           />
           <StatCard
-            title="Processing"
+            title={isHindi ? 'प्रक्रियाधीन' : 'Processing'}
             value={String(processingCount)}
-            subtext="Under Depot Review"
+            subtext={isHindi ? 'डिपो समीक्षाधीन' : 'Under Depot Review'}
             icon={Clock}
             variant="primary"
             onClick={() => navigate('/depot/demands')}
           />
           <StatCard
-            title="Payment Pending"
+            title={isHindi ? 'भुगतान लंबित' : 'Payment Pending'}
             value={String(paymentPendingCount)}
-            subtext="Awaiting UTR / Online Pay"
+            subtext={isHindi ? 'UTR / ऑनलाइन भुगतान प्रतीक्षित' : 'Awaiting UTR / Online Pay'}
             icon={CreditCard}
             variant="warning"
             onClick={() => navigate('/depot/demands')}
           />
           <StatCard
-            title="Payment Verification"
+            title={isHindi ? 'भुगतान सत्यापन' : 'Payment Verification'}
             value={String(paymentVerificationCount)}
-            subtext="Treasury reconciliation"
+            subtext={isHindi ? 'ट्रेज़री मिलान' : 'Treasury reconciliation'}
             icon={FileCheck}
             variant="primary"
             onClick={() => navigate('/depot/demands')}
           />
           <StatCard
-            title="History Verification"
+            title={isHindi ? 'खरीद इतिहास जांच' : 'History Verification'}
             value={String(purchaseHistoryCount)}
-            subtext="Prior purchase scrutiny"
+            subtext={isHindi ? 'पूर्व खरीद जांच' : 'Prior purchase scrutiny'}
             icon={History}
             variant="default"
             onClick={() => navigate('/depot/demands')}
           />
           <StatCard
-            title="Documents Pending"
+            title={isHindi ? 'दस्तावेज़ लंबित' : 'Documents Pending'}
             value={String(documentsPendingCount)}
-            subtext="Awaiting attachments"
+            subtext={isHindi ? 'संलग्नक प्रतीक्षित' : 'Awaiting attachments'}
             icon={AlertCircle}
             variant="warning"
             onClick={() => navigate('/depot/demands')}
           />
           <StatCard
-            title="Approval Pending"
+            title={isHindi ? 'अनुमोदन लंबित' : 'Approval Pending'}
             value={String(approvalPendingCount)}
-            subtext="Ready for sign-off"
+            subtext={isHindi ? 'हस्ताक्षर हेतु तैयार' : 'Ready for sign-off'}
             icon={CheckCircle2}
             variant="warning"
             onClick={() => navigate('/depot/demands')}
           />
           <StatCard
-            title="Approved Demands"
+            title={isHindi ? 'स्वीकृत मांगें' : 'Approved Demands'}
             value={String(approvedCount)}
-            subtext="Sanctioned orders"
+            subtext={isHindi ? 'स्वीकृत ऑर्डर' : 'Sanctioned orders'}
             icon={CheckCircle2}
             variant="success"
             onClick={() => navigate('/depot/demands')}
           />
           <StatCard
-            title="Rejected Demands"
+            title={isHindi ? 'अस्वीकृत मांगें' : 'Rejected Demands'}
             value={String(rejectedCount)}
-            subtext="Non-compliant requests"
+            subtext={isHindi ? 'अमान्य अनुरोध' : 'Non-compliant requests'}
             icon={XCircle}
             variant="danger"
             onClick={() => navigate('/depot/demands')}
           />
           <StatCard
-            title="Completed Orders"
+            title={isHindi ? 'पूर्ण ऑर्डर' : 'Completed Orders'}
             value={String(completedCount)}
-            subtext="Vehicle handed over"
+            subtext={isHindi ? 'वाहन सुपुर्द' : 'Vehicle handed over'}
             icon={Package}
             variant="success"
             onClick={() => navigate('/depot/orders')}
@@ -274,11 +263,11 @@ export default function DepotDashboard() {
 
       {/* REAL-TIME SCOPED DEMAND TABLE */}
       <Card
-        title="Active Depot Processing Queue"
-        subtitle="Jurisdictional demand records assigned to your depot station"
+        title={isHindi ? 'सक्रिय डिपो प्रसंस्करण कतार' : 'Active Depot Processing Queue'}
+        subtitle={isHindi ? 'आपके डिपो स्टेशन को आवंटित क्षेत्राधिकार मांग अभिलेख' : 'Jurisdictional demand records assigned to your depot station'}
         actions={
           <Link to="/depot/demands" className="depot-link-action">
-            Open Complete Queue →
+            {isHindi ? 'पूरी कतार खोलें →' : 'Open Complete Queue →'}
           </Link>
         }
       >
@@ -286,7 +275,7 @@ export default function DepotDashboard() {
           columns={demandColumns}
           data={demands.slice(0, 8)}
           loading={loading}
-          emptyText="No demands pending at your depot station."
+          emptyText={isHindi ? 'आपके डिपो स्टेशन पर कोई लंबित मांग नहीं है।' : 'No demands pending at your depot station.'}
         />
       </Card>
     </div>

@@ -14,8 +14,10 @@ import { formatCurrency } from '../../utils/formatters.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useGetOemDashboardQuery } from '../../redux/api/oemApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function OemDashboard() {
+  const { isHindi } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -31,10 +33,10 @@ export default function OemDashboard() {
     return (
       <div className="dashboard-page oem-dashboard-page">
         <PageHeader
-          title="OEM Institutional Directorate"
-          subtitle="Loading manufacturer production, dealer allocations, and order pipelines..."
+          title={isHindi ? 'OEM संस्थागत निदेशालय' : 'OEM Institutional Directorate'}
+          subtitle={isHindi ? 'निर्माता उत्पादन, डीलर आवंटन और ऑर्डर पाइपलाइन लोड हो रही है...' : 'Loading manufacturer production, dealer allocations, and order pipelines...'}
         />
-        <Loader label="Fetching real-time OEM dashboard metrics..." />
+        <Loader label={isHindi ? 'रीयल-टाइम OEM डैशबोर्ड आंकड़े लोड हो रहे हैं...' : 'Fetching real-time OEM dashboard metrics...'} />
       </div>
     );
   }
@@ -43,12 +45,12 @@ export default function OemDashboard() {
     return (
       <div className="oem-dashboard-page">
         <PageHeader
-          title="OEM Institutional Directorate"
-          subtitle="Connection to manufacturer repository failed"
+          title={isHindi ? 'OEM संस्थागत निदेशालय' : 'OEM Institutional Directorate'}
+          subtitle={isHindi ? 'निर्माता रिपॉज़िटरी से कनेक्शन विफल' : 'Connection to manufacturer repository failed'}
         />
         <ErrorState
-          title="Unable to load OEM Dashboard"
-          message={error?.data?.message || 'Failed to authenticate or fetch OEM data.'}
+          title={isHindi ? 'OEM डैशबोर्ड लोड करने में असमर्थ' : 'Unable to load OEM Dashboard'}
+          message={error?.data?.message || (isHindi ? 'प्रमाणीकरण या OEM डेटा प्राप्त करने में विफल।' : 'Failed to authenticate or fetch OEM data.')}
           onRetry={refetch}
         />
       </div>
@@ -63,14 +65,14 @@ export default function OemDashboard() {
 
   const orderColumns = [
     {
-      header: 'Supply Order No.',
+      header: isHindi ? 'सप्लाई ऑर्डर सं.' : 'Supply Order No.',
       accessor: 'orderNo',
       render: (r) => (
         <span className="font-semibold text-brand font-mono">{r.orderNo || r._id}</span>
       ),
     },
     {
-      header: 'Dealership Showroom',
+      header: isHindi ? 'डीलरशिप शोरूम' : 'Dealership Showroom',
       accessor: 'dealerId',
       render: (r) => (
         <div>
@@ -80,33 +82,33 @@ export default function OemDashboard() {
       ),
     },
     {
-      header: 'CSD Depot',
+      header: isHindi ? 'सीएसडी डिपो' : 'CSD Depot',
       accessor: 'depotId',
       render: (r) => r.depotId?.name || r.depotId?.code || '—',
     },
     {
-      header: 'Chassis / VIN',
+      header: isHindi ? 'चेसिस / VIN' : 'Chassis / VIN',
       accessor: 'delivery',
       render: (r) => (
         <span className="font-mono small">
           {r.delivery?.chassisNo || r.delivery?.trackingNo || (
-            <span className="text-warning">Allocation Pending</span>
+            <span className="text-warning">{isHindi ? 'आवंटन लंबित' : 'Allocation Pending'}</span>
           )}
         </span>
       ),
     },
     {
-      header: 'Amount',
+      header: isHindi ? 'राशि' : 'Amount',
       accessor: 'amount',
       render: (r) => formatCurrency(r.amount || 0),
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
     {
-      header: 'Action',
+      header: isHindi ? 'कार्रवाई' : 'Action',
       accessor: '_id',
       render: (r) => (
         <Button
@@ -114,7 +116,7 @@ export default function OemDashboard() {
           variant="outline"
           onClick={() => navigate(`/oem/orders`)}
         >
-          Manage Order
+          {isHindi ? 'ऑर्डर प्रबंधित करें' : 'Manage Order'}
         </Button>
       ),
     },
@@ -123,8 +125,8 @@ export default function OemDashboard() {
   return (
     <div className="oem-dashboard-page">
       <PageHeader
-        title={`OEM Institutional Directorate · ${user?.company || user?.name || 'Manufacturer Portal'}`}
-        subtitle={`Nodal Officer: ${user?.name} · Institutional Defence Quota & Factory Fulfillment Management`}
+        title={`${isHindi ? 'OEM संस्थागत निदेशालय' : 'OEM Institutional Directorate'} · ${user?.company || user?.name || (isHindi ? 'निर्माता पोर्टल' : 'Manufacturer Portal')}`}
+        subtitle={`${isHindi ? 'नोडल अधिकारी:' : 'Nodal Officer:'} ${user?.name} · ${isHindi ? 'संस्थागत रक्षा कोटा एवं फ़ैक्टरी पूर्ति प्रबंधन' : 'Institutional Defence Quota & Factory Fulfillment Management'}`}
         actions={
           <Button
             variant="outline"
@@ -133,7 +135,7 @@ export default function OemDashboard() {
             loading={isFetching}
             onClick={refetch}
           >
-            Sync Metrics
+            {isHindi ? 'आंकड़े सिंक करें' : 'Sync Metrics'}
           </Button>
         }
       />
@@ -143,33 +145,33 @@ export default function OemDashboard() {
       {/* Main KPI Row */}
       <div className="kpi-grid">
         <StatCard
-          title="Empaneled Models"
-          value={`${d.activeProducts ?? 0} Active`}
-          subtext={`Total Lineup: ${d.products ?? 0} Models`}
+          title={isHindi ? 'सूचीबद्ध मॉडल' : 'Empaneled Models'}
+          value={isHindi ? `${d.activeProducts ?? 0} सक्रिय` : `${d.activeProducts ?? 0} Active`}
+          subtext={isHindi ? `कुल श्रृंखला: ${d.products ?? 0} मॉडल` : `Total Lineup: ${d.products ?? 0} Models`}
           icon={Package}
           variant="primary"
           onClick={() => navigate('/oem/products')}
         />
         <StatCard
-          title="Authorized Dealerships"
-          value={`${d.activeDealers ?? 0} Active`}
-          subtext={`Network Size: ${d.dealers ?? 0} Showrooms`}
+          title={isHindi ? 'अधिकृत डीलरशिप' : 'Authorized Dealerships'}
+          value={isHindi ? `${d.activeDealers ?? 0} सक्रिय` : `${d.activeDealers ?? 0} Active`}
+          subtext={isHindi ? `नेटवर्क आकार: ${d.dealers ?? 0} शोरूम` : `Network Size: ${d.dealers ?? 0} Showrooms`}
           icon={Store}
           variant="default"
           onClick={() => navigate('/oem/dealers')}
         />
         <StatCard
-          title="Demand Pipeline"
+          title={isHindi ? 'मांग पाइपलाइन' : 'Demand Pipeline'}
           value={d.pendingDemands ?? 0}
-          subtext={`Sanctioned: ${d.approvedDemands ?? 0} Demands`}
+          subtext={isHindi ? `स्वीकृत: ${d.approvedDemands ?? 0} मांगें` : `Sanctioned: ${d.approvedDemands ?? 0} Demands`}
           icon={FileText}
           variant="warning"
           onClick={() => navigate('/oem/demands')}
         />
         <StatCard
-          title="Open Supply Orders"
+          title={isHindi ? 'खुले सप्लाई ऑर्डर' : 'Open Supply Orders'}
           value={d.pendingOrders ?? 0}
-          subtext={`In Process: ${d.processingOrders ?? 0} Orders`}
+          subtext={isHindi ? `प्रक्रियाधीन: ${d.processingOrders ?? 0} ऑर्डर` : `In Process: ${d.processingOrders ?? 0} Orders`}
           icon={Truck}
           variant="warning"
           onClick={() => navigate('/oem/orders')}

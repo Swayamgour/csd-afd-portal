@@ -4,21 +4,23 @@ import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import DocumentViewer from '../../components/common/DocumentViewer.jsx';
 import FileUpload from '../../components/common/FileUpload.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function OemDocuments() {
+  const { isHindi } = useTranslation();
   const [toastMessage, setToastMessage] = useState(null);
 
   const docs = [
-    { name: 'CSD Rate Contract Agreement 2024-2026.pdf', size: '4.8 MB', status: 'Active Legal' },
-    { name: 'ARAI Homologation & Safety Compliance Certificates.pdf', size: '12.4 MB', status: 'Approved' },
-    { name: 'Quarterly Price Revision Submission (Q4-2024).pdf', size: '2.1 MB', status: 'Pending HQ Scrutiny' }
+    { name: 'CSD Rate Contract Agreement 2024-2026.pdf', size: '4.8 MB', status: isHindi ? 'सक्रिय विधिक' : 'Active Legal' },
+    { name: 'ARAI Homologation & Safety Compliance Certificates.pdf', size: '12.4 MB', status: isHindi ? 'स्वीकृत' : 'Approved' },
+    { name: 'Quarterly Price Revision Submission (Q4-2024).pdf', size: '2.1 MB', status: isHindi ? 'मुख्यालय जांच लंबित' : 'Pending HQ Scrutiny' }
   ];
 
   return (
     <div className="oem-docs-page space-y-4">
       <PageHeader
-        title="OEM Compliance & Legal Documentation"
-        subtitle="Master Rate Contracts, ARAI emission & crash certificates, and quarterly pricing filings"
+        title={isHindi ? 'OEM अनुपालन एवं विधिक दस्तावेज़ीकरण' : 'OEM Compliance & Legal Documentation'}
+        subtitle={isHindi ? 'मास्टर दर अनुबंध, ARAI उत्सर्जन एवं सुरक्षा प्रमाणपत्र, और त्रैमासिक मूल्य निर्धारण दाखिल' : 'Master Rate Contracts, ARAI emission & crash certificates, and quarterly pricing filings'}
       />
 
       {toastMessage && (
@@ -38,19 +40,23 @@ export default function OemDocuments() {
       )}
 
       <div className="grid-2-col gap-2">
-        <Card title="Empanelment Documents">
+        <Card title={isHindi ? 'सूचीबद्धता दस्तावेज़' : 'Empanelment Documents'}>
           {docs.map((d, i) => (
             <DocumentViewer key={i} name={d.name} size={d.size} status={d.status} />
           ))}
         </Card>
 
-        <Card title="Upload Revised Pricing / Homologation Certificate">
+        <Card title={isHindi ? 'संशोधित मूल्य निर्धारण / होमोलॉगेशन प्रमाणपत्र अपलोड करें' : 'Upload Revised Pricing / Homologation Certificate'}>
           <FileUpload
-            label="Upload Document"
-            helperText="PDF up to 15MB"
+            label={isHindi ? 'दस्तावेज़ अपलोड करें' : 'Upload Document'}
+            helperText={isHindi ? '15MB तक PDF' : 'PDF up to 15MB'}
             onFileSelect={(f) => {
               if (f) {
-                setToastMessage(`Document "${f.name}" uploaded to CSD Head Office scrutiny cell.`);
+                setToastMessage(
+                  isHindi
+                    ? `दस्तावेज़ "${f.name}" सीएसडी मुख्यालय जांच प्रकोष्ठ में अपलोड किया गया।`
+                    : `Document "${f.name}" uploaded to CSD Head Office scrutiny cell.`
+                );
                 setTimeout(() => setToastMessage(null), 5000);
               }
             }}

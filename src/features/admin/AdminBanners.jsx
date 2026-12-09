@@ -7,8 +7,10 @@ import { Button } from '../../components/common/Button.jsx';
 import { useGetAllAdminBannersQuery, useCreateBannerMutation, useUpdateBannerMutation, useToggleBannerStatusMutation, useDeleteBannerMutation } from '../../redux/api/adminApi.js';
 import { Plus, Trash2, Edit, CheckCircle2, XCircle, ExternalLink, RefreshCw, AlertTriangle, ArrowUpDown } from 'lucide-react';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function AdminBanners() {
+  const { isHindi } = useTranslation();
   const {
     data: banners = [],
     isLoading,
@@ -70,7 +72,7 @@ export default function AdminBanners() {
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.imageUrl.trim()) {
-      showToast('⚠️ Please provide banner name and image URL.');
+      showToast(isHindi ? '⚠️ कृपया बैनर का नाम और छवि URL दर्ज करें।' : '⚠️ Please provide banner name and image URL.');
       return;
     }
 
@@ -80,14 +82,14 @@ export default function AdminBanners() {
           id: editingBanner._id || editingBanner.id,
           ...formData,
         }).unwrap();
-        showToast('✓ Banner updated successfully!');
+        showToast(isHindi ? '✓ बैनर सफलतापूर्वक अपडेट किया गया!' : '✓ Banner updated successfully!');
       } else {
         await createBanner(formData).unwrap();
-        showToast('✓ New banner created successfully!');
+        showToast(isHindi ? '✓ नया बैनर सफलतापूर्वक बनाया गया!' : '✓ New banner created successfully!');
       }
       setModalOpen(false);
     } catch (err) {
-      showToast('⚠️ ' + (err?.data?.message || err.message || 'Operation failed'));
+      showToast('⚠️ ' + (err?.data?.message || err.message || (isHindi ? 'कार्रवाई विफल रही' : 'Operation failed')));
     }
   };
 
@@ -97,9 +99,9 @@ export default function AdminBanners() {
         id: b._id || b.id,
         isActive: !b.isActive,
       }).unwrap();
-      showToast(`✓ Banner "${b.name}" ${!b.isActive ? 'activated' : 'deactivated'}.`);
+      showToast(isHindi ? `✓ बैनर "${b.name}" ${!b.isActive ? 'सक्रिय' : 'निष्क्रिय'} किया गया।` : `✓ Banner "${b.name}" ${!b.isActive ? 'activated' : 'deactivated'}.`);
     } catch (err) {
-      showToast('⚠️ ' + (err?.data?.message || err.message || 'Failed to toggle status'));
+      showToast('⚠️ ' + (err?.data?.message || err.message || (isHindi ? 'स्थिति बदलने में विफल' : 'Failed to toggle status')));
     }
   };
 
@@ -107,10 +109,10 @@ export default function AdminBanners() {
     if (!deleteModalBanner) return;
     try {
       await deleteBanner(deleteModalBanner._id || deleteModalBanner.id).unwrap();
-      showToast(`✓ Banner "${deleteModalBanner.name}" deleted successfully.`);
+      showToast(isHindi ? `✓ बैनर "${deleteModalBanner.name}" सफलतापूर्वक हटाया गया।` : `✓ Banner "${deleteModalBanner.name}" deleted successfully.`);
       setDeleteModalBanner(null);
     } catch (err) {
-      showToast('⚠️ ' + (err?.data?.message || err.message || 'Failed to delete banner'));
+      showToast('⚠️ ' + (err?.data?.message || err.message || (isHindi ? 'बैनर हटाने में विफल' : 'Failed to delete banner')));
     }
   };
 
@@ -125,7 +127,7 @@ export default function AdminBanners() {
 
   const columns = [
     {
-      header: 'Preview',
+      header: isHindi ? 'पूर्वावलोकन' : 'Preview',
       accessor: 'imageUrl',
       render: (row) => (
         <div className="banner-thumb-container">
@@ -141,7 +143,7 @@ export default function AdminBanners() {
       ),
     },
     {
-      header: 'Banner Name',
+      header: isHindi ? 'बैनर का नाम' : 'Banner Name',
       accessor: 'name',
       render: (row) => (
         <div>
@@ -154,7 +156,7 @@ export default function AdminBanners() {
                 rel="noreferrer"
                 className="portal-link-brand flex-align-center-gap-xs"
               >
-                <span>Link Target</span> <ExternalLink size={11} />
+                <span>{isHindi ? 'लिंक लक्ष्य' : 'Link Target'}</span> <ExternalLink size={11} />
               </a>
             </div>
           )}
@@ -162,12 +164,16 @@ export default function AdminBanners() {
       ),
     },
     {
-      header: 'Placement / Slot',
+      header: isHindi ? 'स्थान / स्लॉट' : 'Placement / Slot',
       accessor: 'position',
       render: (row) => {
         const isHeader = row.position === 'forces_header';
         const isHero = row.position === 'home_hero';
-        const label = isHeader ? 'Top Header Forces' : isHero ? 'Home Hero Slider' : row.position;
+        const label = isHeader
+          ? (isHindi ? 'शीर्ष हेडर सेना लोगो' : 'Top Header Forces')
+          : isHero
+            ? (isHindi ? 'होम हीरो स्लाइडर' : 'Home Hero Slider')
+            : row.position;
         return (
           <span className={`badge-pill badge-sm ${isHeader ? 'badge-info-subtle' : isHero ? 'badge-success-subtle-sm' : 'badge-slate-subtle-sm'}`}>
             {label}
@@ -176,7 +182,7 @@ export default function AdminBanners() {
       },
     },
     {
-      header: 'Display Order',
+      header: isHindi ? 'प्रदर्शन क्रम' : 'Display Order',
       accessor: 'order',
       render: (row) => (
         <div className="flex-align-center-gap-xs font-semibold">
@@ -186,21 +192,21 @@ export default function AdminBanners() {
       ),
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'isActive',
       render: (row) =>
         row.isActive ? (
           <span className="badge-active-pill">
-            <CheckCircle2 size={12} /> Active
+            <CheckCircle2 size={12} /> {isHindi ? 'सक्रिय' : 'Active'}
           </span>
         ) : (
           <span className="badge-inactive-pill">
-            <XCircle size={12} /> Inactive
+            <XCircle size={12} /> {isHindi ? 'निष्क्रिय' : 'Inactive'}
           </span>
         ),
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: 'actions',
       render: (row) => (
         <div className="portal-flex-wrap-gap-xs flex-align-center-gap-xs">
@@ -209,25 +215,25 @@ export default function AdminBanners() {
             variant="outline"
             className={row.isActive ? 'btn-toggle-inactive' : 'btn-toggle-active'}
             onClick={() => handleToggle(row)}
-            title="Toggle active display"
+            title={isHindi ? 'सक्रिय प्रदर्शन टॉगल करें' : 'Toggle active display'}
           >
-            {row.isActive ? 'Deactivate' : 'Activate'}
+            {row.isActive ? (isHindi ? 'निष्क्रिय करें' : 'Deactivate') : (isHindi ? 'सक्रिय करें' : 'Activate')}
           </Button>
           <Button
             size="sm"
             variant="outline"
             className="btn-action-edit-pill"
             onClick={() => openEditModal(row)}
-            title="Edit Banner Details"
+            title={isHindi ? 'बैनर विवरण संपादित करें' : 'Edit Banner Details'}
           >
-            <Edit size={13} className="mr-xs" /> Edit
+            <Edit size={13} className="mr-xs" /> {isHindi ? 'संपादित करें' : 'Edit'}
           </Button>
           <Button
             size="sm"
             variant="outline"
             className="btn-action-delete-pill"
             onClick={() => setDeleteModalBanner(row)}
-            title="Delete Banner"
+            title={isHindi ? 'बैनर हटाएं' : 'Delete Banner'}
           >
             <Trash2 size={13} />
           </Button>
@@ -246,20 +252,16 @@ export default function AdminBanners() {
       )}
 
       <PageHeader
-        title="Banner & Forces Logo Management"
-        subtitle="Manage dynamic banner graphics and Armed Forces logos rendered across the public storefront and header"
+        title={isHindi ? 'बैनर एवं सेना लोगो प्रबंधन' : 'Banner & Forces Logo Management'}
+        subtitle={isHindi ? 'सार्वजनिक स्टोरफ्रंट और हेडर में प्रदर्शित होने वाले डायनामिक बैनर ग्राफ़िक्स और सशस्त्र बल लोगो प्रबंधित करें' : 'Manage dynamic banner graphics and Armed Forces logos rendered across the public storefront and header'}
         breadcrumbs={[
-          { label: 'System Admin', href: '/admin/dashboard' },
-          { label: 'Banners' },
+          { label: isHindi ? 'सिस्टम एडमिन' : 'System Admin', href: '/admin/dashboard' },
+          { label: isHindi ? 'बैनर' : 'Banners' },
         ]}
         actions={
           <div className="portal-flex-align-center-gap-sm">
-            {/* <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
-              {isFetching ? <Loader variant="inline" size="sm" className="mr-xs" /> : <RefreshCw size={14} className="mr-xs" />}
-              {isFetching ? 'Refreshing...' : 'Refresh'}
-            </Button> */}
             <Button variant="primary" size="sm" onClick={openCreateModal}>
-              <Plus size={14} className="mr-xs" /> Add Banner
+              <Plus size={14} className="mr-xs" /> {isHindi ? 'बैनर जोड़ें' : 'Add Banner'}
             </Button>
           </div>
         }
@@ -267,40 +269,38 @@ export default function AdminBanners() {
 
       {/* METRICS */}
       <div className="csd-kpi-grid">
-       
-    
         <StatCard
-          title="Total Banners"
+          title={isHindi ? 'कुल बैनर' : 'Total Banners'}
           value={String(metrics.total)}
-          subtitle="All registered graphics"
+          subtitle={isHindi ? 'सभी पंजीकृत ग्राफ़िक्स' : 'All registered graphics'}
           isPositive={true}
         />
         <StatCard
-          title="Active On Site"
+          title={isHindi ? 'साइट पर सक्रिय' : 'Active On Site'}
           value={String(metrics.active)}
-          subtitle="Currently visible to visitors"
+          subtitle={isHindi ? 'वर्तमान में आगंतुकों को दृश्यमान' : 'Currently visible to visitors'}
           isPositive={metrics.active > 0}
         />
         <StatCard
-          title="Forces Header Logos"
+          title={isHindi ? 'हेडर सेना लोगो' : 'Forces Header Logos'}
           value={String(metrics.headerForces)}
-          subtitle="Rendered in top navigation bar"
+          subtitle={isHindi ? 'शीर्ष नेविगेशन बार में प्रदर्शित' : 'Rendered in top navigation bar'}
           isPositive={true}
         />
         <StatCard
-          title="Home Hero Sliders"
+          title={isHindi ? 'होम हीरो स्लाइडर' : 'Home Hero Sliders'}
           value={String(metrics.heroBanners)}
-          subtitle="Rendered in home background slider"
+          subtitle={isHindi ? 'होम बैकग्राउंड स्लाइडर में प्रदर्शित' : 'Rendered in home background slider'}
           isPositive={true}
         />
       </div>
 
       {/* MAIN BANNER LIST CARD */}
       <Card
-        title="Portal Banners & Placement Directory"
+        title={isHindi ? 'पोर्टल बैनर एवं प्लेसमेंट निर्देशिका' : 'Portal Banners & Placement Directory'}
         actions={
           <span className="portal-subtext-muted fs-sm">
-            {banners.length} banners configured
+            {isHindi ? `${banners.length} बैनर कॉन्फ़िगर किए गए` : `${banners.length} banners configured`}
           </span>
         }
       >
@@ -308,7 +308,7 @@ export default function AdminBanners() {
           columns={columns}
           data={banners}
           loading={isLoading}
-          emptyText="No banners found. Click 'Add Banner' to create one."
+          emptyText={isHindi ? "कोई बैनर नहीं मिला। नया बनाने के लिए 'बैनर जोड़ें' पर क्लिक करें।" : "No banners found. Click 'Add Banner' to create one."}
         />
       </Card>
 
@@ -316,18 +316,18 @@ export default function AdminBanners() {
       {modalOpen && (
         <Card
           className="mt-4 border-accent"
-          title={editingBanner ? `Edit Banner: ${editingBanner.name}` : 'Add New Banner'}
-          subtitle="Enter image URL/path and placement settings for dynamic portal display"
+          title={editingBanner ? (isHindi ? `बैनर संपादित करें: ${editingBanner.name}` : `Edit Banner: ${editingBanner.name}`) : (isHindi ? 'नया बैनर जोड़ें' : 'Add New Banner')}
+          subtitle={isHindi ? 'डायनामिक पोर्टल प्रदर्शन के लिए छवि URL/पथ और प्लेसमेंट सेटिंग्स दर्ज करें' : 'Enter image URL/path and placement settings for dynamic portal display'}
           headerAction={
             <Button variant="outline" size="sm" onClick={() => setModalOpen(false)}>
-              Cancel
+              {isHindi ? 'रद्द करें' : 'Cancel'}
             </Button>
           }
         >
           <form onSubmit={handleFormSubmit} className="director-modal-form">
             <div className="form-field">
               <label className="form-label">
-                Banner Name: <span className="doc-upload-required-star">*</span>
+                {isHindi ? 'बैनर का नाम:' : 'Banner Name:'} <span className="doc-upload-required-star">*</span>
               </label>
               <input
                 type="text"
@@ -341,7 +341,7 @@ export default function AdminBanners() {
 
             <div className="form-field">
               <label className="form-label">
-                Image URL or Path (e.g. /assets/home_page.png or https://...): <span className="doc-upload-required-star">*</span>
+                {isHindi ? 'छवि URL या पथ (जैसे /assets/home_page.png या https://...):' : 'Image URL or Path (e.g. /assets/home_page.png or https://...):'} <span className="doc-upload-required-star">*</span>
               </label>
               <input
                 type="text"
@@ -357,11 +357,11 @@ export default function AdminBanners() {
             {formData.imageUrl && (
               <div className="banner-preview-box mb-sm">
                 <div className="portal-subtext-muted fs-xs mb-xs">
-                  Live Image Preview
+                  {isHindi ? 'लाइव छवि पूर्वावलोकन' : 'Live Image Preview'}
                 </div>
                 <img
                   src={formData.imageUrl}
-                  alt="Preview"
+                  alt={isHindi ? 'पूर्वावलोकन' : 'Preview'}
                   className="banner-preview-img"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
@@ -373,23 +373,23 @@ export default function AdminBanners() {
             <div className="checkout-form-row-2 mb-sm">
               <div>
                 <label className="form-label">
-                  Position / Slot:
+                  {isHindi ? 'स्थान / स्लॉट:' : 'Position / Slot:'}
                 </label>
                 <select
                   value={formData.position}
                   onChange={(e) => setFormData({ ...formData, position: e.target.value })}
                   className="form-control"
                 >
-                  <option value="forces_header">Top Header Forces Logo</option>
-                  <option value="home_hero">Home Hero Slider</option>
-                  <option value="home_footer">Home Footer Banner</option>
-                  <option value="general">General / Global</option>
+                  <option value="forces_header">{isHindi ? 'शीर्ष हेडर सेना लोगो' : 'Top Header Forces Logo'}</option>
+                  <option value="home_hero">{isHindi ? 'होम हीरो स्लाइडर' : 'Home Hero Slider'}</option>
+                  <option value="home_footer">{isHindi ? 'होम फ़ुटर बैनर' : 'Home Footer Banner'}</option>
+                  <option value="general">{isHindi ? 'सामान्य / वैश्विक' : 'General / Global'}</option>
                 </select>
               </div>
 
               <div>
                 <label className="form-label">
-                  Display Order:
+                  {isHindi ? 'प्रदर्शन क्रम:' : 'Display Order:'}
                 </label>
                 <input
                   type="number"
@@ -404,7 +404,7 @@ export default function AdminBanners() {
 
             <div className="form-field">
               <label className="form-label">
-                Destination Link URL (Optional):
+                {isHindi ? 'गंतव्य लिंक URL (वैकल्पिक):' : 'Destination Link URL (Optional):'}
               </label>
               <input
                 type="text"
@@ -424,13 +424,13 @@ export default function AdminBanners() {
                 className="checkbox-sm"
               />
               <label htmlFor="isActiveCheckbox" className="label-checkbox">
-                Enable banner on public storefront immediately
+                {isHindi ? 'सार्वजनिक स्टोरफ्रंट पर बैनर तुरंत सक्षम करें' : 'Enable banner on public storefront immediately'}
               </label>
             </div>
 
             <div className="portal-flex-end gap-sm">
               <Button type="button" variant="outline" size="sm" onClick={() => setModalOpen(false)}>
-                Cancel
+                {isHindi ? 'रद्द करें' : 'Cancel'}
               </Button>
               <Button
                 type="submit"
@@ -438,7 +438,7 @@ export default function AdminBanners() {
                 size="sm"
                 disabled={isCreating || isUpdating}
               >
-                {isCreating || isUpdating ? 'Saving...' : editingBanner ? 'Save Changes' : 'Create Banner'}
+                {isCreating || isUpdating ? (isHindi ? 'सहेजा जा रहा है...' : 'Saving...') : editingBanner ? (isHindi ? 'बदलाव सहेजें' : 'Save Changes') : (isHindi ? 'बैनर बनाएं' : 'Create Banner')}
               </Button>
             </div>
           </form>
@@ -449,23 +449,25 @@ export default function AdminBanners() {
       {deleteModalBanner && (
         <Card
           className="mt-4 border-bad"
-          title={`Confirm Deletion: "${deleteModalBanner.name}"`}
-          subtitle="This graphic will immediately stop appearing on the portal"
+          title={isHindi ? `हटाने की पुष्टि करें: "${deleteModalBanner.name}"` : `Confirm Deletion: "${deleteModalBanner.name}"`}
+          subtitle={isHindi ? 'यह ग्राफ़िक पोर्टल पर दिखना तुरंत बंद हो जाएगा' : 'This graphic will immediately stop appearing on the portal'}
           headerAction={
             <Button variant="outline" size="sm" onClick={() => setDeleteModalBanner(null)}>
-              Cancel
+              {isHindi ? 'रद्द करें' : 'Cancel'}
             </Button>
           }
         >
           <div className="flex items-center gap-3 p-3 bg-red-50 rounded-lg border border-red-200 text-sm mb-3">
             <AlertTriangle size={24} className="text-red-600 flex-shrink-0" />
             <p className="text-red-800 m-0">
-              Are you sure you want to permanently remove this dynamic banner from active portal rotations?
+              {isHindi
+                ? 'क्या आप वाकई इस डायनामिक बैनर को सक्रिय पोर्टल रोटेशन से स्थायी रूप से हटाना चाहते हैं?'
+                : 'Are you sure you want to permanently remove this dynamic banner from active portal rotations?'}
             </p>
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t">
             <Button variant="outline" size="sm" onClick={() => setDeleteModalBanner(null)}>
-              Cancel
+              {isHindi ? 'रद्द करें' : 'Cancel'}
             </Button>
             <Button
               size="sm"
@@ -473,7 +475,7 @@ export default function AdminBanners() {
               disabled={isDeleting}
               onClick={handleDelete}
             >
-              {isDeleting ? 'Deleting...' : 'Confirm Delete'}
+              {isDeleting ? (isHindi ? 'हटाया जा रहा है...' : 'Deleting...') : (isHindi ? 'हटाने की पुष्टि करें' : 'Confirm Delete')}
             </Button>
           </div>
         </Card>

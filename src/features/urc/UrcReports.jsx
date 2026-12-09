@@ -6,8 +6,10 @@ import DataTable from '../../components/common/DataTable.jsx';
 import Button from '../../components/common/Button.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
 import { useGetDemandsReportQuery } from '../../redux/api/adminApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function UrcReports() {
+  const { t, locale, isHindi } = useTranslation();
   const { data: demandsData, isLoading: loading, isFetching, refetch } = useGetDemandsReportQuery();
 
   const demands = Array.isArray(demandsData)
@@ -18,38 +20,38 @@ export default function UrcReports() {
 
   const columns = [
     {
-      header: 'Demand Ref',
+      header: t('beneficiary.demands.demandNo'),
       accessor: 'demandNo',
       render: (r) => <span className="font-semibold text-brand">{r.demandNo || r._id}</span>,
     },
     {
-      header: 'Beneficiary Name',
+      header: t('checkout.beneficiaryCard.beneficiaryName'),
       accessor: 'beneficiaryId',
-      render: (r) => r.beneficiaryId?.fullName || r.beneficiaryId?.name || 'Applicant',
+      render: (r) => r.beneficiaryId?.fullName || r.beneficiaryId?.name || (isHindi ? 'आवेदक' : 'Applicant'),
     },
     {
-      header: 'Vehicle / Item Model',
+      header: isHindi ? 'वाहन / आइटम मॉडल' : 'Vehicle / Item Model',
       accessor: 'productSnapshot',
       render: (r) => r.productSnapshot?.name || 'AFD Product',
     },
     {
-      header: 'Assigned Depot',
+      header: isHindi ? 'आवंटित डिपो' : 'Assigned Depot',
       accessor: 'depotId',
-      render: (r) => r.depotId?.name || 'Depot',
+      render: (r) => r.depotId?.name || (isHindi ? 'डिपो' : 'Depot'),
     },
     {
-      header: 'Sanction Value',
+      header: isHindi ? 'स्वीकृत मूल्य' : 'Sanction Value',
       accessor: 'totalAmount',
-      render: (r) => `₹ ${(r.totalAmount || 0).toLocaleString('en-IN')}`,
+      render: (r) => `₹ ${(r.totalAmount || 0).toLocaleString(locale)}`,
     },
-    { header: 'Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
+    { header: t('common.status'), accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
   ];
 
   return (
     <div className="urc-reports-page">
       <PageHeader
-        title="URC Demands & Verification Reports"
-        subtitle="Summary of personnel applications endorsed by this canteen"
+        title={isHindi ? 'यूआरसी मांग एवं सत्यापन रिपोर्ट' : 'URC Demands & Verification Reports'}
+        subtitle={isHindi ? 'इस कैंटीन द्वारा समर्थित कार्मिक आवेदनों का सारांश' : 'Summary of personnel applications endorsed by this canteen'}
         actions={
           <Button
             variant="outline"
@@ -58,7 +60,7 @@ export default function UrcReports() {
             loading={isFetching}
             onClick={() => refetch()}
           >
-            Refresh
+            {t('common.refresh')}
           </Button>
         }
       />

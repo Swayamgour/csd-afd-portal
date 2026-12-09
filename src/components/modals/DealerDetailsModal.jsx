@@ -1,7 +1,9 @@
 import React from 'react';
 import { X, Building2 } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export function DealerDetailsModal({ isOpen, onClose, dealer }) {
+  const { t, isHindi } = useTranslation();
   if (!isOpen || !dealer) return null;
 
   return (
@@ -11,13 +13,13 @@ export function DealerDetailsModal({ isOpen, onClose, dealer }) {
         <div className="csd-modal-header">
           <div className="row align-center gap-1">
             <Building2 size={20} color="#1e4fd8" />
-            <h3 className="csd-modal-title">Dealer Details</h3>
+            <h3 className="csd-modal-title">{isHindi ? 'डीलर विवरण' : 'Dealer Details'}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="csd-modal-close-btn"
-            aria-label="Close"
+            aria-label={t('common.close')}
           >
             <X size={18} />
           </button>
@@ -26,7 +28,7 @@ export function DealerDetailsModal({ isOpen, onClose, dealer }) {
         {/* Content matching Fig. 7 */}
         <div className="csd-modal-body">
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">Dealer Code:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'डीलर कोड:' : 'Dealer Code:'}</label>
             <input
               type="text"
               readOnly
@@ -36,7 +38,7 @@ export function DealerDetailsModal({ isOpen, onClose, dealer }) {
           </div>
 
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">Name of dealer:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'डीलर का नाम:' : 'Name of dealer:'}</label>
             <input
               type="text"
               readOnly
@@ -46,7 +48,7 @@ export function DealerDetailsModal({ isOpen, onClose, dealer }) {
           </div>
 
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">Dealer's Address:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'डीलर का पता:' : "Dealer's Address:"}</label>
             <textarea
               readOnly
               rows={3}
@@ -56,7 +58,7 @@ export function DealerDetailsModal({ isOpen, onClose, dealer }) {
           </div>
 
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">Contact Person Name:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'संपर्क व्यक्ति का नाम:' : 'Contact Person Name:'}</label>
             <input
               type="text"
               readOnly
@@ -66,7 +68,7 @@ export function DealerDetailsModal({ isOpen, onClose, dealer }) {
           </div>
 
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">Mobile Number:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'मोबाइल संख्या:' : 'Mobile Number:'}</label>
             <input
               type="text"
               readOnly
@@ -76,7 +78,7 @@ export function DealerDetailsModal({ isOpen, onClose, dealer }) {
           </div>
 
           <div className="csd-modal-form-group">
-            <label className="csd-modal-form-label">Email:</label>
+            <label className="csd-modal-form-label">{isHindi ? 'ईमेल:' : 'Email:'}</label>
             <input
               type="text"
               readOnly
@@ -92,7 +94,7 @@ export function DealerDetailsModal({ isOpen, onClose, dealer }) {
             onClick={onClose}
             className="btn btn-primary btn-sm"
           >
-            Close
+            {t('common.close')}
           </button>
         </div>
       </div>

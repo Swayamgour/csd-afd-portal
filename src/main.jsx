@@ -1,6 +1,13 @@
 import '@fontsource/fraunces/400.css'
 import '@fontsource/fraunces/600.css'
 import '@fontsource/fraunces/700.css'
+import '@fontsource/noto-sans/400.css'
+import '@fontsource/noto-sans/500.css'
+import '@fontsource/noto-sans/600.css'
+import '@fontsource/noto-sans/700.css'
+import '@fontsource/noto-sans-devanagari/400.css'
+import '@fontsource/noto-sans-devanagari/600.css'
+import '@fontsource/noto-sans-devanagari/700.css'
 
 import React from 'react'
 import { createRoot } from 'react-dom/client'
@@ -11,6 +18,7 @@ import App from './App.jsx'
 
 import { store } from './redux/store.js'
 
+import { LanguageProvider } from './i18n/index.js'
 import { StoreProvider } from './context/Store.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 
@@ -24,11 +32,13 @@ createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <Provider store={store}>
       <BrowserRouter>
-        <AuthProvider>
-          <StoreProvider>
-            <App />
-          </StoreProvider>
-        </AuthProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <StoreProvider>
+              <App />
+            </StoreProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </BrowserRouter>
     </Provider>
   </React.StrictMode>

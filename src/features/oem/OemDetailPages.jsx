@@ -20,6 +20,7 @@ import {
   useGetOemOrderByIdQuery,
   useUpdateOemOrderStatusMutation,
 } from '../../redux/api/oemApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 const unwrap = (raw) => (raw && raw.data && !Array.isArray(raw.data) && typeof raw.data === 'object' ? raw.data : raw);
 
@@ -27,6 +28,7 @@ const unwrap = (raw) => (raw && raw.data && !Array.isArray(raw.data) && typeof r
 /* Dealer showroom                                                     */
 /* ------------------------------------------------------------------ */
 export function OemDealerDetail() {
+  const { isHindi, locale } = useTranslation();
   const { id } = useParams();
   const { data: raw, isLoading, isError, refetch } = useGetOemDealerByIdQuery(id);
   const { data: products = [], isLoading: loadingProducts } = useGetOemDealerProductsQuery(id);
@@ -36,43 +38,43 @@ export function OemDealerDetail() {
 
   return (
     <DetailPage
-      eyebrow="Dealership Dossier"
-      title={d.name || 'Dealership'}
-      subtitle={`Showroom Code: ${d.code || '—'} · Authorized OEM Representative`}
+      eyebrow={isHindi ? 'डीलरशिप डोज़ियर' : 'Dealership Dossier'}
+      title={d.name || (isHindi ? 'डीलरशिप' : 'Dealership')}
+      subtitle={`${isHindi ? 'शोरूम कोड:' : 'Showroom Code:'} ${d.code || '—'} · ${isHindi ? 'अधिकृत OEM प्रतिनिधि' : 'Authorized OEM Representative'}`}
       backTo="/oem/dealers"
-      backLabel="Back to Dealerships"
-      status={<Badge variant={d.active ? 'success' : 'neutral'}>{d.active ? 'Active Dealer' : 'Inactive'}</Badge>}
+      backLabel={isHindi ? 'डीलरशिप पर वापस जाएं' : 'Back to Dealerships'}
+      status={<Badge variant={d.active ? 'success' : 'neutral'}>{d.active ? (isHindi ? 'सक्रिय डीलर' : 'Active Dealer') : (isHindi ? 'निष्क्रिय' : 'Inactive')}</Badge>}
       loading={isLoading}
       error={isError || (!isLoading && !raw)}
       onRetry={refetch}
       summary={[
-        { label: 'Dealer Code', value: d.code || '—' },
-        { label: 'Location', value: location || '—' },
-        { label: 'Depot Appointments', value: appointments.length },
-        { label: 'Authorized Models', value: products.length },
+        { label: isHindi ? 'डीलर कोड' : 'Dealer Code', value: d.code || '—' },
+        { label: isHindi ? 'स्थान' : 'Location', value: location || '—' },
+        { label: isHindi ? 'डिपो नियुक्तियां' : 'Depot Appointments', value: appointments.length },
+        { label: isHindi ? 'अधिकृत मॉडल' : 'Authorized Models', value: products.length },
       ]}
     >
       <DetailColumns
         main={
           <>
-            <DetailSection title="Showroom Details" icon={Store}>
+            <DetailSection title={isHindi ? 'शोरूम विवरण' : 'Showroom Details'} icon={Store}>
               <DetailFields
                 items={[
-                  { label: 'Dealership Name', value: d.name, strong: true },
-                  { label: 'Dealer Code', value: d.code, mono: true },
-                  { label: 'Location', value: location },
-                  { label: 'Phone', value: d.phone },
-                  { label: 'Official Email', value: d.email },
-                  { label: 'Address', value: d.address, wide: true },
+                  { label: isHindi ? 'डीलरशिप नाम' : 'Dealership Name', value: d.name, strong: true },
+                  { label: isHindi ? 'डीलर कोड' : 'Dealer Code', value: d.code, mono: true },
+                  { label: isHindi ? 'स्थान' : 'Location', value: location },
+                  { label: isHindi ? 'फ़ोन' : 'Phone', value: d.phone },
+                  { label: isHindi ? 'आधिकारिक ईमेल' : 'Official Email', value: d.email },
+                  { label: isHindi ? 'पता' : 'Address', value: d.address, wide: true },
                 ]}
               />
             </DetailSection>
 
-            <DetailSection title={`Authorized Vehicle Lineup (${products.length})`} icon={Package}>
+            <DetailSection title={isHindi ? `अधिकृत वाहन श्रृंखला (${products.length})` : `Authorized Vehicle Lineup (${products.length})`} icon={Package}>
               {loadingProducts ? (
-                <Loader variant="inline" size="sm" label="Loading products" />
+                <Loader variant="inline" size="sm" label={isHindi ? 'उत्पाद लोड हो रहे हैं' : 'Loading products'} />
               ) : products.length === 0 ? (
-                <DetailNote tone="info">No individual vehicle allotments configured yet. Use the "Dealer Products" tab to map models.</DetailNote>
+                <DetailNote tone="info">{isHindi ? 'अभी तक कोई व्यक्तिगत वाहन आवंटन कॉन्फ़िगर नहीं है। मॉडल मैप करने के लिए "डीलर उत्पाद" टैब का उपयोग करें।' : 'No individual vehicle allotments configured yet. Use the "Dealer Products" tab to map models.'}</DetailNote>
               ) : (
                 <div className="dp-doc-list">
                   {products.map((p, i) => (
@@ -81,7 +83,7 @@ export function OemDealerDetail() {
                         {p.name}
                         <small style={{ display: 'block', fontWeight: 400, opacity: 0.7 }}>SKU: {p.sku}</small>
                       </span>
-                      <b>₹ {(p.price || 0).toLocaleString('en-IN')}</b>
+                      <b>₹ {(p.price || 0).toLocaleString(locale)}</b>
                     </div>
                   ))}
                 </div>
@@ -90,16 +92,16 @@ export function OemDealerDetail() {
           </>
         }
         side={
-          <DetailSection title={`Depot Appointments (${appointments.length})`} icon={Building2}>
+          <DetailSection title={isHindi ? `डिपो नियुक्तियां (${appointments.length})` : `Depot Appointments (${appointments.length})`} icon={Building2}>
             {loadingAppointments ? (
-              <Loader variant="inline" size="sm" label="Loading appointments" />
+              <Loader variant="inline" size="sm" label={isHindi ? 'नियुक्तियां लोड हो रही हैं' : 'Loading appointments'} />
             ) : appointments.length === 0 ? (
-              <DetailNote tone="info">No explicit depot appointment records. Operating under primary OEM dealership scope.</DetailNote>
+              <DetailNote tone="info">{isHindi ? 'कोई स्पष्ट डिपो नियुक्ति रिकॉर्ड नहीं। प्राथमिक OEM डीलरशिप दायरे में कार्यरत।' : 'No explicit depot appointment records. Operating under primary OEM dealership scope.'}</DetailNote>
             ) : (
               <div className="dp-thread">
                 {appointments.map((a, i) => (
                   <div key={a._id || i} className="dp-msg">
-                    <b>{a.depotId?.code || 'Depot'}</b>
+                    <b>{a.depotId?.code || (isHindi ? 'डिपो' : 'Depot')}</b>
                     {a.depotId?.name || '—'}{' '}
                     <Badge variant={a.status === 'APPROVED' || a.status === 'ACTIVE' ? 'success' : 'neutral'}>{a.status || '—'}</Badge>
                   </div>
@@ -119,6 +121,7 @@ export function OemDealerDetail() {
 const NEXT_STATUS = { PLACED: 'PROCESSING', PROCESSING: 'DISPATCHED', DISPATCHED: 'DELIVERED' };
 
 export function OemOrderDetail() {
+  const { isHindi } = useTranslation();
   const { id } = useParams();
   const { data: raw, isLoading, isError, refetch } = useGetOemOrderByIdQuery(id);
   const [updateOrderStatus, { isLoading: isUpdating }] = useUpdateOemOrderStatusMutation();
@@ -143,7 +146,7 @@ export function OemOrderDetail() {
     e.preventDefault();
     setFormError('');
     if (f.statusChoice === 'PROCESSING' && (!f.chassis.trim() || !f.engine.trim())) {
-      setFormError('Please provide Chassis VIN and Engine Number for processing allocation.');
+      setFormError(isHindi ? 'प्रोसेसिंग आवंटन के लिए कृपया चेसिस VIN और इंजन नंबर प्रदान करें।' : 'Please provide Chassis VIN and Engine Number for processing allocation.');
       return;
     }
     try {
@@ -156,83 +159,91 @@ export function OemOrderDetail() {
         trackingNo: f.tracking.trim() || f.chassis.trim() || undefined,
         note: f.note.trim() || `Status updated to ${f.statusChoice} by OEM`,
       }).unwrap();
-      setToast(`Order ${o.orderNo} updated to ${f.statusChoice}.`);
+      setToast(
+        isHindi
+          ? `ऑर्डर ${o.orderNo} की स्थिति ${f.statusChoice} पर अपडेट की गई।`
+          : `Order ${o.orderNo} updated to ${f.statusChoice}.`
+      );
       setForm(null);
       refetch();
     } catch (err) {
-      setFormError(err?.data?.message || err?.message || 'Failed to update order status.');
+      setFormError(err?.data?.message || err?.message || (isHindi ? 'ऑर्डर स्थिति अपडेट करने में विफल।' : 'Failed to update order status.'));
     }
   };
 
   return (
     <DetailPage
-      eyebrow="Supply Order Dossier"
-      title={o.orderNo || 'Supply Order'}
-      subtitle="Institutional CSD Supply Order"
+      eyebrow={isHindi ? 'सप्लाई ऑर्डर डोज़ियर' : 'Supply Order Dossier'}
+      title={o.orderNo || (isHindi ? 'सप्लाई ऑर्डर' : 'Supply Order')}
+      subtitle={isHindi ? 'संस्थागत सीएसडी सप्लाई ऑर्डर' : 'Institutional CSD Supply Order'}
       backTo="/oem/orders"
-      backLabel="Back to Supply Orders"
+      backLabel={isHindi ? 'सप्लाई ऑर्डर पर वापस जाएं' : 'Back to Supply Orders'}
       status={<StatusBadge status={o.status} />}
       loading={isLoading}
       error={isError || (!isLoading && !raw)}
       onRetry={refetch}
       summary={[
-        { label: 'Order Amount', value: formatCurrency(o.amount || 0), tone: 'ok' },
-        { label: 'Dealership', value: o.dealerId?.name || '—' },
-        { label: 'Regional Depot', value: o.depotId?.name || '—' },
-        { label: 'Created', value: formatDate(o.createdAt) },
+        { label: isHindi ? 'ऑर्डर राशि' : 'Order Amount', value: formatCurrency(o.amount || 0), tone: 'ok' },
+        { label: isHindi ? 'डीलरशिप' : 'Dealership', value: o.dealerId?.name || '—' },
+        { label: isHindi ? 'क्षेत्रीय डिपो' : 'Regional Depot', value: o.depotId?.name || '—' },
+        { label: isHindi ? 'निर्मित' : 'Created', value: formatDate(o.createdAt) },
       ]}
     >
       {toast && <DetailNote tone="ok"><CheckCircle2 size={14} style={{ verticalAlign: '-2px' }} /> {toast}</DetailNote>}
       <DetailColumns
         main={
-          <DetailSection title="Factory Dispatch & VIN Telemetry" icon={Truck}>
+          <DetailSection title={isHindi ? 'फ़ैक्टरी डिस्पैच एवं VIN टेलीमेट्री' : 'Factory Dispatch & VIN Telemetry'} icon={Truck}>
             <DetailFields
               items={[
-                { label: 'Chassis / VIN', value: o.delivery?.chassisNo || o.delivery?.trackingNo, mono: true, strong: true },
-                { label: 'Engine Number', value: o.delivery?.engineNo, mono: true },
-                { label: 'Invoice Number', value: o.delivery?.invoiceNo, mono: true },
-                { label: 'Dispatch Remarks', value: o.delivery?.remarks },
+                { label: isHindi ? 'चेसिस / VIN' : 'Chassis / VIN', value: o.delivery?.chassisNo || o.delivery?.trackingNo, mono: true, strong: true },
+                { label: isHindi ? 'इंजन संख्या' : 'Engine Number', value: o.delivery?.engineNo, mono: true },
+                { label: isHindi ? 'चालान संख्या' : 'Invoice Number', value: o.delivery?.invoiceNo, mono: true },
+                { label: isHindi ? 'डिस्पैच टिप्पणी' : 'Dispatch Remarks', value: o.delivery?.remarks },
               ]}
             />
           </DetailSection>
         }
         side={
           canUpdate && (
-            <DetailSection title="Update Order Status" icon={Edit3} subtitle="Advance the factory fulfilment lifecycle">
+            <DetailSection
+              title={isHindi ? 'ऑर्डर स्थिति अपडेट करें' : 'Update Order Status'}
+              icon={Edit3}
+              subtitle={isHindi ? 'फ़ैक्टरी पूर्ति जीवनचक्र को आगे बढ़ाएं' : 'Advance the factory fulfilment lifecycle'}
+            >
               <form onSubmit={submit}>
                 {formError && (
                   <DetailNote tone="bad"><AlertCircle size={14} style={{ verticalAlign: '-2px' }} /> {formError}</DetailNote>
                 )}
                 <div className="dp-form-row">
-                  <label htmlFor="oo-status">Target lifecycle state *</label>
+                  <label htmlFor="oo-status">{isHindi ? 'लक्ष्य जीवनचक्र स्थिति *' : 'Target lifecycle state *'}</label>
                   <select id="oo-status" className="form-control" value={f.statusChoice} onChange={set('statusChoice')} required>
-                    {o.status === 'PLACED' && <option value="PROCESSING">PROCESSING (Allocate Chassis & Engine)</option>}
-                    {o.status === 'PROCESSING' && <option value="DISPATCHED">DISPATCHED (Factory Gate-Out)</option>}
-                    {o.status === 'DISPATCHED' && <option value="DELIVERED">DELIVERED (Handover)</option>}
-                    <option value={o.status}>{o.status} (update details only)</option>
+                    {o.status === 'PLACED' && <option value="PROCESSING">{isHindi ? 'PROCESSING (चेसिस व इंजन आवंटित करें)' : 'PROCESSING (Allocate Chassis & Engine)'}</option>}
+                    {o.status === 'PROCESSING' && <option value="DISPATCHED">{isHindi ? 'DISPATCHED (फ़ैक्टरी से प्रेषित)' : 'DISPATCHED (Factory Gate-Out)'}</option>}
+                    {o.status === 'DISPATCHED' && <option value="DELIVERED">{isHindi ? 'DELIVERED (हैंडओवर)' : 'DELIVERED (Handover)'}</option>}
+                    <option value={o.status}>{o.status} ({isHindi ? 'केवल विवरण अपडेट करें' : 'update details only'})</option>
                   </select>
                 </div>
                 <div className="dp-form-row">
-                  <label htmlFor="oo-ch">Chassis / VIN</label>
+                  <label htmlFor="oo-ch">{isHindi ? 'चेसिस / VIN' : 'Chassis / VIN'}</label>
                   <input id="oo-ch" className="form-control font-mono" value={f.chassis} onChange={set('chassis')} placeholder="e.g. MA1TA2...9876" />
                 </div>
                 <div className="dp-form-row">
-                  <label htmlFor="oo-en">Engine number</label>
+                  <label htmlFor="oo-en">{isHindi ? 'इंजन संख्या' : 'Engine number'}</label>
                   <input id="oo-en" className="form-control font-mono" value={f.engine} onChange={set('engine')} placeholder="e.g. E4N123456" />
                 </div>
                 <div className="dp-form-row">
-                  <label htmlFor="oo-inv">Commercial invoice no.</label>
+                  <label htmlFor="oo-inv">{isHindi ? 'वाणिज्यिक चालान संख्या' : 'Commercial invoice no.'}</label>
                   <input id="oo-inv" className="form-control font-mono" value={f.invoice} onChange={set('invoice')} placeholder="e.g. INV-2026-9812" />
                 </div>
                 <div className="dp-form-row">
-                  <label htmlFor="oo-trk">Transit LR / tracking no.</label>
+                  <label htmlFor="oo-trk">{isHindi ? 'ट्रांजिट LR / ट्रैकिंग सं.' : 'Transit LR / tracking no.'}</label>
                   <input id="oo-trk" className="form-control font-mono" value={f.tracking} onChange={set('tracking')} placeholder="e.g. TRK-MH-9988" />
                 </div>
                 <div className="dp-form-row">
-                  <label htmlFor="oo-note">Remarks</label>
-                  <textarea id="oo-note" rows={2} className="form-control" value={f.note} onChange={set('note')} placeholder="Dispatch notes, carrier name..." />
+                  <label htmlFor="oo-note">{isHindi ? 'टिप्पणी' : 'Remarks'}</label>
+                  <textarea id="oo-note" rows={2} className="form-control" value={f.note} onChange={set('note')} placeholder={isHindi ? 'डिस्पैच नोट्स, कैरियर नाम...' : 'Dispatch notes, carrier name...'} />
                 </div>
-                <Button type="submit" variant="primary" loading={isUpdating}>Confirm Status Update</Button>
+                <Button type="submit" variant="primary" loading={isUpdating}>{isHindi ? 'स्थिति अपडेट की पुष्टि करें' : 'Confirm Status Update'}</Button>
               </form>
             </DetailSection>
           )

@@ -7,8 +7,10 @@ import Button from '../../components/common/Button.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
 import { useGetPaymentsQuery } from '../../redux/api/paymentApi.js';
 import { paymentMethodLabel } from '../../utils/demandStatus.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function DepotTransactions() {
+  const { t, locale, isHindi } = useTranslation();
   const { data: paymentsData, isLoading: loading, isFetching, refetch } = useGetPaymentsQuery();
 
   const payments = Array.isArray(paymentsData?.items)
@@ -19,12 +21,12 @@ export default function DepotTransactions() {
 
   const columns = [
     {
-      header: 'Payment No.',
+      header: t('beneficiary.payments.colPaymentNo'),
       accessor: 'paymentNo',
       render: (r) => <span className="font-semibold text-brand font-mono">{r.paymentNo || r._id}</span>,
     },
     {
-      header: 'Demand / Beneficiary',
+      header: isHindi ? 'मांग / लाभार्थी' : 'Demand / Beneficiary',
       accessor: 'demandId',
       render: (r) => (
         <div>
@@ -40,21 +42,21 @@ export default function DepotTransactions() {
       ),
     },
     {
-      header: 'Amount',
+      header: t('common.amount'),
       accessor: 'amount',
       render: (r) => (
         <span className="font-bold">
-          ₹ {Number(r.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          ₹ {Number(r.amount || 0).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </span>
       ),
     },
     {
-      header: 'Channel / Method',
+      header: isHindi ? 'माध्यम / विधि' : 'Channel / Method',
       accessor: 'method',
-      render: (r) => (r.method ? paymentMethodLabel(r.method) : r.provider || 'Online Gateway'),
+      render: (r) => (r.method ? paymentMethodLabel(r.method) : r.provider || (isHindi ? 'ऑनलाइन गेटवे' : 'Online Gateway')),
     },
     {
-      header: 'UTR / Gateway Ref',
+      header: isHindi ? 'UTR / गेटवे संदर्भ' : 'UTR / Gateway Ref',
       accessor: 'gatewayTxnId',
       render: (r) => (
         <div>
@@ -67,15 +69,15 @@ export default function DepotTransactions() {
         </div>
       ),
     },
-    { header: 'Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
+    { header: t('common.status'), accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
     {
-      header: 'Receipt',
+      header: isHindi ? 'रसीद' : 'Receipt',
       accessor: 'transferDetails',
       render: (r) =>
         r.transferDetails?.receiptUrl ? (
           <a className="btn sm out" href={r.transferDetails.receiptUrl} target="_blank" rel="noreferrer">
             <Download size={13} />
-            <span>Receipt</span>
+            <span>{isHindi ? 'रसीद' : 'Receipt'}</span>
           </a>
         ) : (
           <span className="muted small">—</span>
@@ -86,8 +88,8 @@ export default function DepotTransactions() {
   return (
     <div className="depot-transactions-page">
       <PageHeader
-        title="Regional Depot Treasury Transactions"
-        subtitle="Receipts reconciled through SBI Cyber Treasury for regional demands"
+        title={isHindi ? 'क्षेत्रीय डिपो ट्रेज़री लेनदेन' : 'Regional Depot Treasury Transactions'}
+        subtitle={isHindi ? 'क्षेत्रीय मांगों के लिए गेटवे और बैंक रसीद सत्यापन अभिलेख' : 'Receipts reconciled through SBI Cyber Treasury for regional demands'}
         actions={
           <Button
             variant="outline"
@@ -96,7 +98,7 @@ export default function DepotTransactions() {
             loading={isFetching}
             onClick={() => refetch()}
           >
-            Refresh
+            {t('common.refresh')}
           </Button>
         }
       />

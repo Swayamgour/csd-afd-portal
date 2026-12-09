@@ -9,8 +9,10 @@ import { ErrorState } from '../../components/common/States.jsx';
 import { useGetOemProfileQuery, useUpdateOemProfileMutation } from '../../redux/api/oemApi.js';
 import { useGetCategoriesQuery } from '../../redux/api/productApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function OemProfile() {
+  const { isHindi } = useTranslation();
   const { data: profileData, isLoading, isFetching, error, refetch } = useGetOemProfileQuery();
   const { data: categories = [] } = useGetCategoriesQuery();
   const [updateProfile, { isLoading: isUpdating }] = useUpdateOemProfileMutation();
@@ -89,19 +91,19 @@ export default function OemProfile() {
 
     try {
       await updateProfile(payload).unwrap();
-      setToastMessage('Corporate institutional profile updated successfully.');
+      setToastMessage(isHindi ? 'कॉर्पोरेट संस्थागत प्रोफ़ाइल सफलतापूर्वक अपडेट हो गई।' : 'Corporate institutional profile updated successfully.');
       setModalOpen(false);
       setTimeout(() => setToastMessage(null), 5000);
     } catch (err) {
-      setFormError(err?.data?.message || err?.message || 'Failed to update profile.');
+      setFormError(err?.data?.message || err?.message || (isHindi ? 'प्रोफ़ाइल अपडेट करने में विफल।' : 'Failed to update profile.'));
     }
   };
 
   if (isLoading) {
     return (
       <div className="oem-profile-page">
-        <PageHeader title="OEM Corporate Profile" subtitle="Loading institutional records..." />
-        <Loader label="Fetching official manufacturer profile from registry..." />
+        <PageHeader title={isHindi ? 'OEM कॉर्पोरेट प्रोफ़ाइल' : 'OEM Corporate Profile'} subtitle={isHindi ? 'संस्थागत रिकॉर्ड लोड हो रहे हैं...' : 'Loading institutional records...'} />
+        <Loader label={isHindi ? 'रजिस्ट्री से आधिकारिक निर्माता प्रोफ़ाइल प्राप्त की जा रही है...' : 'Fetching official manufacturer profile from registry...'} />
       </div>
     );
   }
@@ -109,10 +111,10 @@ export default function OemProfile() {
   if (error) {
     return (
       <div className="oem-profile-page">
-        <PageHeader title="OEM Corporate Profile" subtitle="Profile unavailable" />
+        <PageHeader title={isHindi ? 'OEM कॉर्पोरेट प्रोफ़ाइल' : 'OEM Corporate Profile'} subtitle={isHindi ? 'प्रोफ़ाइल अनुपलब्ध' : 'Profile unavailable'} />
         <ErrorState
-          title="Unable to load OEM Profile"
-          message={error?.data?.message || 'Failed to retrieve corporate profile.'}
+          title={isHindi ? 'OEM प्रोफ़ाइल लोड करने में असमर्थ' : 'Unable to load OEM Profile'}
+          message={error?.data?.message || (isHindi ? 'कॉर्पोरेट प्रोफ़ाइल प्राप्त करने में विफल।' : 'Failed to retrieve corporate profile.')}
           onRetry={refetch}
         />
       </div>
@@ -122,11 +124,11 @@ export default function OemProfile() {
   return (
     <div className="oem-profile-page space-y-6">
       <PageHeader
-        title="OEM Corporate Profile & Empanelment Record"
-        subtitle="Automobile manufacturer institutional credentials, vendor codes, and CSD nodal contacts"
+        title={isHindi ? 'OEM कॉर्पोरेट प्रोफ़ाइल व सूचीबद्धता रिकॉर्ड' : 'OEM Corporate Profile & Empanelment Record'}
+        subtitle={isHindi ? 'ऑटोमोबाइल निर्माता संस्थागत साख, वेंडर कोड और सीएसडी नोडल संपर्क' : 'Automobile manufacturer institutional credentials, vendor codes, and CSD nodal contacts'}
         breadcrumbs={[
-          { label: 'OEM Portal', href: '/oem/dashboard' },
-          { label: 'Corporate Profile' },
+          { label: isHindi ? 'OEM पोर्टल' : 'OEM Portal', href: '/oem/dashboard' },
+          { label: isHindi ? 'कॉर्पोरेट प्रोफ़ाइल' : 'Corporate Profile' },
         ]}
         actions={
           <div className="flex items-center gap-2">
@@ -137,7 +139,7 @@ export default function OemProfile() {
               loading={isFetching}
               onClick={refetch}
             >
-              Sync
+              {isHindi ? 'सिंक करें' : 'Sync'}
             </Button>
             <Button
               variant="primary"
@@ -145,7 +147,7 @@ export default function OemProfile() {
               icon={Edit3}
               onClick={() => setModalOpen(true)}
             >
-              Edit Details
+              {isHindi ? 'विवरण संपादित करें' : 'Edit Details'}
             </Button>
           </div>
         }
@@ -170,28 +172,28 @@ export default function OemProfile() {
       <div className="grid-2-col gap-3">
         {/* Organization Card */}
         <Card
-          title="Institutional Organization Credentials"
-          subtitle="Registered automobile manufacturer corporate details"
+          title={isHindi ? 'संस्थागत संगठन साख' : 'Institutional Organization Credentials'}
+          subtitle={isHindi ? 'पंजीकृत ऑटोमोबाइल निर्माता कॉर्पोरेट विवरण' : 'Registered automobile manufacturer corporate details'}
         >
           <div className="info-kv-list">
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Registered Entity:</span>
+              <span className="muted">{isHindi ? 'पंजीकृत इकाई:' : 'Registered Entity:'}</span>
               <span className="font-semibold text-slate-900">{org.name || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">OEM Code / Short Name:</span>
+              <span className="muted">{isHindi ? 'OEM कोड / संक्षिप्त नाम:' : 'OEM Code / Short Name:'}</span>
               <span className="font-mono font-semibold">{org.code || '—'} {org.shortName ? `(${org.shortName})` : ''}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Legal Name:</span>
+              <span className="muted">{isHindi ? 'विधिक नाम:' : 'Legal Name:'}</span>
               <span className="font-medium">{org.legalName || org.name || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Categories:</span>
+              <span className="muted">{isHindi ? 'श्रेणियां:' : 'Categories:'}</span>
               <span>{categoryLabel || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">CSD Vendor / Firm Code:</span>
+              <span className="muted">{isHindi ? 'सीएसडी वेंडर / फ़र्म कोड:' : 'CSD Vendor / Firm Code:'}</span>
               <span className="font-mono font-semibold text-brand">{org.vendorCode || org.firmCode || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
@@ -199,7 +201,7 @@ export default function OemProfile() {
               <span className="font-mono">{[org.gstin || org.gstNumber, org.panNumber].filter(Boolean).join(' · ') || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">CSD Empanelment Status:</span>
+              <span className="muted">{isHindi ? 'सीएसडी सूचीबद्धता स्थिति:' : 'CSD Empanelment Status:'}</span>
               {org.approvalStatus ? (
                 <Badge variant={org.approvalStatus === 'APPROVED' ? 'success' : 'warning'}>
                   {org.approvalStatus}
@@ -209,15 +211,15 @@ export default function OemProfile() {
               )}
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Corporate Address:</span>
+              <span className="muted">{isHindi ? 'कॉर्पोरेट पता:' : 'Corporate Address:'}</span>
               <span>{org.address || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">City / State:</span>
+              <span className="muted">{isHindi ? 'शहर / राज्य:' : 'City / State:'}</span>
               <span>{[org.city, org.state].filter(Boolean).join(', ') || '—'} {org.pincode ? `(${org.pincode})` : ''}</span>
             </div>
             <div className="kv-row between small py-tight">
-              <span className="muted">Institutional Helpline:</span>
+              <span className="muted">{isHindi ? 'संस्थागत हेल्पलाइन:' : 'Institutional Helpline:'}</span>
               <span>{[org.phone, org.alternatePhone].filter(Boolean).join(' / ') || '—'}</span>
             </div>
           </div>
@@ -225,36 +227,36 @@ export default function OemProfile() {
 
         {/* Nodal Officer & Contact Person Card */}
         <Card
-          title="Authorized Nodal Officer & Focal Point"
-          subtitle="Designated representative authorized for CSD AFD institutional transactions"
+          title={isHindi ? 'अधिकृत नोडल अधिकारी व संपर्क बिंदु' : 'Authorized Nodal Officer & Focal Point'}
+          subtitle={isHindi ? 'सीएसडी AFD संस्थागत लेनदेन के लिए अधिकृत नामित प्रतिनिधि' : 'Designated representative authorized for CSD AFD institutional transactions'}
         >
           <div className="info-kv-list">
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Authenticated User:</span>
+              <span className="muted">{isHindi ? 'प्रमाणीकृत उपयोगकर्ता:' : 'Authenticated User:'}</span>
               <span className="font-semibold text-slate-900">{user.name || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">User Role:</span>
+              <span className="muted">{isHindi ? 'उपयोगकर्ता भूमिका:' : 'User Role:'}</span>
               <Badge variant="primary">{user.role || 'OEM'}</Badge>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Official Email:</span>
+              <span className="muted">{isHindi ? 'आधिकारिक ईमेल:' : 'Official Email:'}</span>
               <span className="font-mono">{user.email || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Registered Mobile:</span>
+              <span className="muted">{isHindi ? 'पंजीकृत मोबाइल:' : 'Registered Mobile:'}</span>
               <span className="font-mono">{user.mobile || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Contact Person:</span>
+              <span className="muted">{isHindi ? 'संपर्क व्यक्ति:' : 'Contact Person:'}</span>
               <span className="font-medium">{org.contactPerson?.name || org.person || '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Contact Email:</span>
+              <span className="muted">{isHindi ? 'संपर्क ईमेल:' : 'Contact Email:'}</span>
               <span>{org.contactPerson?.email || org.email || user.email || '—'}</span>
             </div>
             <div className="kv-row between small py-tight">
-              <span className="muted">Contact Phone:</span>
+              <span className="muted">{isHindi ? 'संपर्क फ़ोन:' : 'Contact Phone:'}</span>
               <span>{org.contactPerson?.phone || org.phone || user.mobile || '—'}</span>
             </div>
           </div>
@@ -265,11 +267,11 @@ export default function OemProfile() {
       {modalOpen && (
         <Card
           className="mt-4 border-accent"
-          title="Edit Corporate Institutional Profile"
-          subtitle="Update manufacturer communication addresses and designated contact person"
+          title={isHindi ? 'कॉर्पोरेट संस्थागत प्रोफ़ाइल संपादित करें' : 'Edit Corporate Institutional Profile'}
+          subtitle={isHindi ? 'निर्माता संचार पते और नामित संपर्क व्यक्ति अपडेट करें' : 'Update manufacturer communication addresses and designated contact person'}
           headerAction={
             <Button variant="outline" size="sm" onClick={() => setModalOpen(false)}>
-              Cancel
+              {isHindi ? 'रद्द करें' : 'Cancel'}
             </Button>
           }
         >
@@ -283,7 +285,7 @@ export default function OemProfile() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="form-field">
-                <label className="form-label">Legal Entity Name</label>
+                <label className="form-label">{isHindi ? 'विधिक इकाई नाम' : 'Legal Entity Name'}</label>
                 <input
                   type="text"
                   className="form-control"
@@ -292,7 +294,7 @@ export default function OemProfile() {
                 />
               </div>
               <div className="form-field">
-                <label className="form-label">Short Name / Brand</label>
+                <label className="form-label">{isHindi ? 'संक्षिप्त नाम / ब्रांड' : 'Short Name / Brand'}</label>
                 <input
                   type="text"
                   className="form-control"
@@ -314,7 +316,7 @@ export default function OemProfile() {
                 />
               </div>
               <div className="form-field">
-                <label className="form-label">PAN Number</label>
+                <label className="form-label">{isHindi ? 'PAN संख्या' : 'PAN Number'}</label>
                 <input
                   type="text"
                   maxLength={10}
@@ -324,7 +326,7 @@ export default function OemProfile() {
                 />
               </div>
               <div className="form-field">
-                <label className="form-label">Alternate Phone</label>
+                <label className="form-label">{isHindi ? 'वैकल्पिक फ़ोन' : 'Alternate Phone'}</label>
                 <input
                   type="text"
                   maxLength={15}
@@ -336,7 +338,7 @@ export default function OemProfile() {
             </div>
 
             <div className="form-field">
-              <label className="form-label">Registered Corporate Address</label>
+              <label className="form-label">{isHindi ? 'पंजीकृत कॉर्पोरेट पता' : 'Registered Corporate Address'}</label>
               <input
                 type="text"
                 className="form-control"
@@ -347,7 +349,7 @@ export default function OemProfile() {
 
             <div className="grid grid-cols-3 gap-3">
               <div className="form-field">
-                <label className="form-label">City</label>
+                <label className="form-label">{isHindi ? 'शहर' : 'City'}</label>
                 <input
                   type="text"
                   className="form-control"
@@ -356,7 +358,7 @@ export default function OemProfile() {
                 />
               </div>
               <div className="form-field">
-                <label className="form-label">State</label>
+                <label className="form-label">{isHindi ? 'राज्य' : 'State'}</label>
                 <input
                   type="text"
                   className="form-control"
@@ -365,7 +367,7 @@ export default function OemProfile() {
                 />
               </div>
               <div className="form-field">
-                <label className="form-label">Pincode</label>
+                <label className="form-label">{isHindi ? 'पिनकोड' : 'Pincode'}</label>
                 <input
                   type="text"
                   className="form-control font-mono"
@@ -376,10 +378,10 @@ export default function OemProfile() {
             </div>
 
             <div className="p-3 bg-slate-50 rounded-lg space-y-3 border">
-              <h4 className="text-xs font-semibold text-slate-700 uppercase">Designated Contact Person</h4>
+              <h4 className="text-xs font-semibold text-slate-700 uppercase">{isHindi ? 'नामित संपर्क व्यक्ति' : 'Designated Contact Person'}</h4>
               <div className="grid grid-cols-3 gap-2">
                 <div className="form-field">
-                  <label className="form-label">Name</label>
+                  <label className="form-label">{isHindi ? 'नाम' : 'Name'}</label>
                   <input
                     type="text"
                     className="form-control"
@@ -388,7 +390,7 @@ export default function OemProfile() {
                   />
                 </div>
                 <div className="form-field">
-                  <label className="form-label">Email</label>
+                  <label className="form-label">{isHindi ? 'ईमेल' : 'Email'}</label>
                   <input
                     type="email"
                     className="form-control"
@@ -397,7 +399,7 @@ export default function OemProfile() {
                   />
                 </div>
                 <div className="form-field">
-                  <label className="form-label">Phone</label>
+                  <label className="form-label">{isHindi ? 'फ़ोन' : 'Phone'}</label>
                   <input
                     type="text"
                     className="form-control font-mono"
@@ -410,14 +412,14 @@ export default function OemProfile() {
 
             <div className="flex justify-end gap-2 pt-3 border-t">
               <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
-                Cancel
+                {isHindi ? 'रद्द करें' : 'Cancel'}
               </Button>
               <Button
                 type="submit"
                 variant="primary"
                 loading={isUpdating}
               >
-                Save Profile
+                {isHindi ? 'प्रोफ़ाइल सहेजें' : 'Save Profile'}
               </Button>
             </div>
           </form>

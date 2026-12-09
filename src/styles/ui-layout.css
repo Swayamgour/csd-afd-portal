@@ -607,3 +607,60 @@
 :root:root .app-shell-root .filter-bar-container .form-field {
   margin: 0;
 }
+
+/* ---------- 10. language switcher (EN | हिंदी) ---------- */
+.lang-switcher-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.76rem;
+  line-height: 1.2;
+}
+
+.lang-switcher-icon {
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.lang-switcher-sep {
+  opacity: 0.45;
+  font-size: 0.7rem;
+}
+
+.lang-switcher-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0.15rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: background 0.15s ease, opacity 0.15s ease, color 0.15s ease;
+}
+
+.lang-switcher-btn:hover {
+  opacity: 1;
+}
+
+.lang-switcher-btn.active {
+  opacity: 1;
+  background: var(--saffron, #ff8a1f);
+  color: #0c1f47;
+}
+
+.app-header-bar .lang-switcher-control {
+  border-color: var(--line, #dfe5f0);
+  background: var(--color-slate-50, #f8fafc);
+  color: var(--ink, #0f1c38);
+}
+
+.app-header-bar .lang-switcher-btn.active {
+  background: var(--brand, #1a3f8f);
+  color: #ffffff;
+}

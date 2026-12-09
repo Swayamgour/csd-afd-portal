@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { Card } from '../../components/common/Card.jsx';
@@ -8,11 +8,17 @@ import { Button } from '../../components/common/Button.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useGetUsersQuery, useApproveUserMutation, useRejectUserMutation } from '../../redux/api/adminApi.js';
 import { UserX, Clock, Eye, Edit2, Search, X, ShieldCheck, CheckCircle, AlertTriangle, CreditCard, Check } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export function DirectorApprovals({ defaultTab = 'PENDING' }) {
+  const { isHindi } = useTranslation();
   const navigate = useNavigate();
   const [statusTab, setStatusTab] = useState(defaultTab);
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    setStatusTab(defaultTab);
+  }, [defaultTab]);
   const debouncedSearch = useDebounce(searchQuery, 300);
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [toastMessage, setToastMessage] = useState('');
@@ -47,11 +53,15 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
     setActionLoadingId(targetId);
     try {
       await approveUserMutation({ id: targetId, remarks: 'Verified and approved by CS Director' }).unwrap();
-      showToast(`✓ Beneficiary "${user.name || user.username}" approved successfully. Entitlement unlocked!`);
+      showToast(
+        isHindi
+          ? `✓ लाभार्थी "${user.name || user.username}" सफलतापूर्वक स्वीकृत। पात्रता अनलॉक हो गई!`
+          : `✓ Beneficiary "${user.name || user.username}" approved successfully. Entitlement unlocked!`
+      );
       refetch();
     } catch (err) {
       console.error('[DirectorApprovals] approval error:', err);
-      alert(err?.data?.message || err.message || 'Failed to approve registration.');
+      alert(err?.data?.message || err.message || (isHindi ? 'पंजीकरण स्वीकृत करने में विफल।' : 'Failed to approve registration.'));
     } finally {
       setActionLoadingId(null);
     }
@@ -70,20 +80,28 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
     setActionLoadingId(targetId);
     try {
       await rejectUserMutation({ id: targetId, remarks: finalRemarks }).unwrap();
-      showToast(`Application for "${rejectModalUser.name || rejectModalUser.username}" was REJECTED.`);
+      showToast(
+        isHindi
+          ? `"${rejectModalUser.name || rejectModalUser.username}" का आवेदन अस्वीकृत किया गया।`
+          : `Application for "${rejectModalUser.name || rejectModalUser.username}" was REJECTED.`
+      );
       setRejectModalUser(null);
       setRejectCustomRemarks('');
       refetch();
     } catch (err) {
       console.error('[DirectorApprovals] reject error:', err);
-      alert(err?.data?.message || err.message || 'Failed to reject registration.');
+      alert(err?.data?.message || err.message || (isHindi ? 'पंजीकरण अस्वीकार करने में विफल।' : 'Failed to reject registration.'));
     } finally {
       setActionLoadingId(null);
     }
   };
 
   const handleUserUpdated = (updatedUser) => {
-    showToast(`✓ Details updated for "${updatedUser.name || updatedUser.username}".`);
+    showToast(
+      isHindi
+        ? `✓ "${updatedUser.name || updatedUser.username}" का विवरण अपडेट किया गया।`
+        : `✓ Details updated for "${updatedUser.name || updatedUser.username}".`
+    );
     refetch();
   };
 
@@ -140,7 +158,7 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
 
   const columns = [
     {
-      header: 'Beneficiary Information',
+      header: isHindi ? 'लाभार्थी जानकारी' : 'Beneficiary Information',
       accessor: 'name',
       render: (u) => {
         const b = u.beneficiary || {};
@@ -151,12 +169,12 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
             </div>
             <div>
               <div className="portal-profile-name font-semibold">
-                {u.name || 'Unknown Beneficiary'}
+                {u.name || (isHindi ? 'अज्ञात लाभार्थी' : 'Unknown Beneficiary')}
               </div>
               <div className="portal-subtext-muted flex-align-center-gap-xs">
-                <span className="portal-text-brand font-semibold">{b.rank || u.rank || 'Armed Forces'}</span>
+                <span className="portal-text-brand font-semibold">{b.rank || u.rank || (isHindi ? 'सशस्त्र बल' : 'Armed Forces')}</span>
                 <span>•</span>
-                <span>{b.serviceNumber || u.serviceNumber || 'No Svc No'}</span>
+                <span>{b.serviceNumber || u.serviceNumber || (isHindi ? 'सेवा सं. नहीं' : 'No Svc No')}</span>
               </div>
               <div className="portal-subtext-muted fs-xs">
                 {b.organization || u.service || 'Indian Army'} ({b.category || 'SERVING'})
@@ -167,7 +185,7 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
       }
     },
     {
-      header: 'CSD Card & Identity',
+      header: isHindi ? 'सीएसडी कार्ड व पहचान' : 'CSD Card & Identity',
       accessor: 'cardId',
       render: (u) => {
         const b = u.beneficiary || {};
@@ -175,37 +193,37 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
           <div className="fs-sm">
             <div className="portal-flex-align-center-gap-xs font-semibold portal-text-slate">
               <CreditCard size={14} color="var(--color-primary)" />
-              <span>Card: {b.cardId || u.cardId || 'Not Assigned'}</span>
+              <span>{isHindi ? 'कार्ड:' : 'Card:'} {b.cardId || u.cardId || (isHindi ? 'आवंटित नहीं' : 'Not Assigned')}</span>
             </div>
             <div className="portal-subtext-muted fs-xs">
-              Chip: {b.chipNumber || u.chipNumber || 'N/A'}
+              {isHindi ? 'चिप:' : 'Chip:'} {b.chipNumber || u.chipNumber || 'N/A'}
             </div>
             <div className="portal-text-success font-semibold fs-xs">
-              Entitlement: {b.entitlement || u.eligibility?.category || 'Standard'}
+              {isHindi ? 'पात्रता:' : 'Entitlement:'} {b.entitlement || u.eligibility?.category || (isHindi ? 'मानक' : 'Standard')}
             </div>
           </div>
         );
       }
     },
     {
-      header: 'Contact & Station',
+      header: isHindi ? 'संपर्क व स्टेशन' : 'Contact & Station',
       accessor: 'contact',
       render: (u) => {
         const b = u.beneficiary || {};
         const addr = b.address || u.address || {};
         return (
           <div className="fs-sm portal-text-slate">
-            <div>{u.email || 'No email registered'}</div>
-            <div className="portal-profile-name font-semibold">{u.mobile || u.phone || 'No phone'}</div>
+            <div>{u.email || (isHindi ? 'कोई ईमेल पंजीकृत नहीं' : 'No email registered')}</div>
+            <div className="portal-profile-name font-semibold">{u.mobile || u.phone || (isHindi ? 'फ़ोन नहीं' : 'No phone')}</div>
             <div className="portal-subtext-muted fs-xs">
-              {addr.city ? `${addr.city}, ${addr.state || ''}` : (b.unit || 'Station N/A')}
+              {addr.city ? `${addr.city}, ${addr.state || ''}` : (b.unit || (isHindi ? 'स्टेशन N/A' : 'Station N/A'))}
             </div>
           </div>
         );
       }
     },
     {
-      header: 'Approval State',
+      header: isHindi ? 'अनुमोदन स्थिति' : 'Approval State',
       accessor: 'status',
       render: (u) => {
         const vStatus = u.verificationStatus || u.beneficiary?.verificationStatus || '';
@@ -216,20 +234,20 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
           <div>
             {isPending ? (
               <span className="badge-status-awaiting">
-                <Clock size={12} /> Awaiting CS Director
+                <Clock size={12} /> {isHindi ? 'सीएस निदेशक प्रतीक्षित' : 'Awaiting CS Director'}
               </span>
             ) : isApproved ? (
               <span className="badge-status-approved">
-                <CheckCircle size={12} /> Approved / Verified
+                <CheckCircle size={12} /> {isHindi ? 'स्वीकृत / सत्यापित' : 'Approved / Verified'}
               </span>
             ) : (
               <span className="badge-status-rejected">
-                <UserX size={12} /> Rejected
+                <UserX size={12} /> {isHindi ? 'अस्वीकृत' : 'Rejected'}
               </span>
             )}
             {u.remarks && (
               <div className="portal-subtext-muted fs-xs mt-xs truncate-max-w-160" title={u.remarks}>
-                Note: {u.remarks}
+                {isHindi ? 'टिप्पणी:' : 'Note:'} {u.remarks}
               </div>
             )}
           </div>
@@ -237,7 +255,7 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
       }
     },
     {
-      header: 'CS Director Actions',
+      header: isHindi ? 'सीएस निदेशक कार्रवाई' : 'CS Director Actions',
       accessor: 'actions',
       render: (u) => {
         const targetId = u.id || u._id;
@@ -255,9 +273,9 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
                 className="btn-approve-success-pill"
                 disabled={isLoading}
                 onClick={() => handleApprove(u)}
-                title="Approve Beneficiary Registration and Authorize AFD Purchase"
+                title={isHindi ? 'लाभार्थी पंजीकरण स्वीकृत करें और AFD खरीद अधिकृत करें' : 'Approve Beneficiary Registration and Authorize AFD Purchase'}
               >
-                {isLoading ? '...' : (<span className="ic-inline"><Check size={14} /> Approve</span>)}
+                {isLoading ? '...' : (<span className="ic-inline"><Check size={14} /> {isHindi ? 'स्वीकृत करें' : 'Approve'}</span>)}
               </Button>
             )}
 
@@ -269,9 +287,9 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
                 className="btn-deny-danger-pill"
                 disabled={isLoading}
                 onClick={() => setRejectModalUser(u)}
-                title="Reject with reasons"
+                title={isHindi ? 'कारण सहित अस्वीकार करें' : 'Reject with reasons'}
               >
-                Reject
+                {isHindi ? 'अस्वीकार करें' : 'Reject'}
               </Button>
             )}
 
@@ -282,9 +300,9 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
                 className="btn-approve-success-pill"
                 disabled={isLoading}
                 onClick={() => handleApprove(u)}
-                title="Re-evaluate & Approve"
+                title={isHindi ? 'पुनः मूल्यांकन व स्वीकृत करें' : 'Re-evaluate & Approve'}
               >
-                <span className="ic-inline"><Check size={14} /> Re-Approve</span>
+                <span className="ic-inline"><Check size={14} /> {isHindi ? 'पुनः स्वीकृत करें' : 'Re-Approve'}</span>
               </Button>
             )}
 
@@ -292,7 +310,7 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
             <button
               type="button"
               className="circle btn-icon-action-edit"
-              title="Edit Beneficiary Details & Service Records"
+              title={isHindi ? 'लाभार्थी विवरण व सेवा रिकॉर्ड संपादित करें' : 'Edit Beneficiary Details & Service Records'}
               onClick={() => navigate(`/director/users/${u.id || u._id}/edit`)}
             >
               <Edit2 size={14} />
@@ -302,7 +320,7 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
             <button
               type="button"
               className="circle btn-icon-action-inspect"
-              title="View Full Profile Details"
+              title={isHindi ? 'पूरा प्रोफ़ाइल विवरण देखें' : 'View Full Profile Details'}
               onClick={() => navigate(`/director/users/${u.id || u._id}`)}
             >
               <Eye size={14} />
@@ -331,20 +349,24 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
           <div className="portal-flex-align-center-gap-sm mb-xs">
             <ShieldCheck size={20} color="var(--color-primary-light)" />
             <span className="director-authority-title">
-              CANTEEN STORES DEPARTMENT • DIRECTORATE DESK
+              {isHindi ? 'कैंटीन स्टोर्स डिपार्टमेंट • निदेशालय डेस्क' : 'CANTEEN STORES DEPARTMENT • DIRECTORATE DESK'}
             </span>
           </div>
           <div className="director-authority-desc">
-            Under revised CSD portal guidelines, <strong>all newly registered users require authorization exclusively by the CS Director</strong> before demand generation is enabled. System administrators possess view-only oversight.
+            {isHindi ? (
+              <>संशोधित सीएसडी पोर्टल दिशानिर्देशों के तहत, मांग जनरेट करने से पहले <strong>सभी नए पंजीकृत उपयोगकर्ताओं का अनुमोदन केवल सीएस निदेशक द्वारा</strong> आवश्यक है। सिस्टम प्रशासकों के पास केवल अवलोकन अधिकार हैं।</>
+            ) : (
+              <>Under revised CSD portal guidelines, <strong>all newly registered users require authorization exclusively by the CS Director</strong> before demand generation is enabled. System administrators possess view-only oversight.</>
+            )}
           </div>
         </div>
         <div className="director-authority-metrics">
           <div>
-            <div className="director-authority-metric-label">Pending Actions</div>
+            <div className="director-authority-metric-label">{isHindi ? 'लंबित कार्रवाइयां' : 'Pending Actions'}</div>
             <div className="director-authority-metric-pending">{metrics.pending}</div>
           </div>
           <div className="director-metric-divider">
-            <div className="director-authority-metric-label">Total Verified</div>
+            <div className="director-authority-metric-label">{isHindi ? 'कुल सत्यापित' : 'Total Verified'}</div>
             <div className="director-authority-metric-approved">{metrics.approved}</div>
           </div>
         </div>
@@ -353,37 +375,41 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
       {/* Metric Cards */}
       <div className="csd-kpi-grid">
         <StatCard
-          title="Pending Approvals"
+          title={isHindi ? 'लंबित अनुमोदन' : 'Pending Approvals'}
           value={String(metrics.pending)}
-          subtitle={metrics.pending > 0 ? 'Requires CS Director Action' : 'All Clear'}
+          subtitle={metrics.pending > 0 ? (isHindi ? 'सीएस निदेशक कार्रवाई आवश्यक' : 'Requires CS Director Action') : (isHindi ? 'सब स्पष्ट' : 'All Clear')}
           isPositive={metrics.pending === 0}
           className={metrics.pending > 0 ? 'director-card-pending-alert' : ''}
         />
         <StatCard
-          title="Approved Beneficiaries"
+          title={isHindi ? 'स्वीकृत लाभार्थी' : 'Approved Beneficiaries'}
           value={String(metrics.approved)}
           change={`+${metrics.approved}`}
           isPositive={true}
-          subtitle="Entitled for Demand Generation"
+          subtitle={isHindi ? 'मांग जनरेट करने के पात्र' : 'Entitled for Demand Generation'}
         />
         <StatCard
-          title="Rejected Registrations"
+          title={isHindi ? 'अस्वीकृत पंजीकरण' : 'Rejected Registrations'}
           value={String(metrics.rejected)}
-          subtitle="Flagged / Mismatched"
+          subtitle={isHindi ? 'चिह्नित / असंगत' : 'Flagged / Mismatched'}
         />
         <StatCard
-          title="Total Registered Beneficiaries"
+          title={isHindi ? 'कुल पंजीकृत लाभार्थी' : 'Total Registered Beneficiaries'}
           value={String(metrics.total)}
-          subtitle="Indian Armed Forces Stakeholders"
+          subtitle={isHindi ? 'भारतीय सशस्त्र बल हितधारक' : 'Indian Armed Forces Stakeholders'}
         />
       </div>
 
       {/* Main Table Card */}
       <Card
-        title="Beneficiary Verification & Record Editing Desk"
+        title={isHindi ? 'लाभार्थी सत्यापन एवं रिकॉर्ड संपादन डेस्क' : 'Beneficiary Verification & Record Editing Desk'}
         actions={
           <div className="portal-subtext-muted fs-sm">
-            Showing <strong>{filteredUsers.length}</strong> of <strong>{users.length}</strong> records
+            {isHindi ? (
+              <><strong>{users.length}</strong> में से <strong>{filteredUsers.length}</strong> रिकॉर्ड प्रदर्शित</>
+            ) : (
+              <>Showing <strong>{filteredUsers.length}</strong> of <strong>{users.length}</strong> records</>
+            )}
           </div>
         }
       >
@@ -392,10 +418,10 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
           {/* Status Tabs */}
           <div className="portal-flex-wrap-gap-xs">
             {[
-              { id: 'PENDING', label: 'Pending Approvals', count: metrics.pending, alert: metrics.pending > 0 },
-              { id: 'APPROVED', label: 'Approved & Active', count: metrics.approved },
-              { id: 'REJECTED', label: 'Rejected', count: metrics.rejected },
-              { id: 'ALL', label: 'All Beneficiaries', count: metrics.total }
+              { id: 'PENDING', label: isHindi ? 'लंबित अनुमोदन' : 'Pending Approvals', count: metrics.pending, alert: metrics.pending > 0 },
+              { id: 'APPROVED', label: isHindi ? 'स्वीकृत व सक्रिय' : 'Approved & Active', count: metrics.approved },
+              { id: 'REJECTED', label: isHindi ? 'अस्वीकृत' : 'Rejected', count: metrics.rejected },
+              { id: 'ALL', label: isHindi ? 'सभी लाभार्थी' : 'All Beneficiaries', count: metrics.total }
             ].map((tab) => {
               const active = statusTab === tab.id;
               return (
@@ -407,7 +433,7 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`director-tab-badge ${active ? 'active' : tab.alert ? 'alert' : ''}`}
+                    className={`director-tab-badge ${active ? 'active' : tab.alert ? 'is-alert' : ''}`}
                   >
                     {tab.count}
                   </span>
@@ -417,21 +443,23 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
           </div>
 
           {/* Search & Category Filter */}
-          <div className="portal-flex-align-center-gap-sm flex-wrap">
+          <div className="director-filter-controls">
             <div className="pos-relative-min-w-240">
-              <Search size={15} className="director-search-icon" />
+              <Search size={15} className="director-search-icon" aria-hidden="true" />
               <input
                 type="text"
-                placeholder="Search name, svc no, card, email..."
+                placeholder={isHindi ? 'नाम, सेवा सं., कार्ड, ईमेल खोजें...' : 'Search name, svc no, card, email...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="form-control"
+                aria-label={isHindi ? 'नाम, सेवा सं., कार्ड या ईमेल खोजें' : 'Search name, svc no, card, or email'}
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   className="director-search-clear-btn"
+                  aria-label={isHindi ? 'खोज साफ़ करें' : 'Clear search'}
                 >
                   <X size={14} />
                 </button>
@@ -441,13 +469,14 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="form-control"
+              className="form-control director-filter-select"
+              aria-label={isHindi ? 'श्रेणी फ़िल्टर' : 'Filter by category'}
             >
-              <option value="ALL">All Categories</option>
-              <option value="SERVING">Serving Personnel</option>
-              <option value="EX_SERVICEMAN">Ex-Servicemen</option>
-              <option value="DEFENCE_CIVILIAN">Defence Civilians</option>
-              <option value="WIDOW">Widow / NOK</option>
+              <option value="ALL">{isHindi ? 'सभी श्रेणियां' : 'All Categories'}</option>
+              <option value="SERVING">{isHindi ? 'सेवारत कार्मिक' : 'Serving Personnel'}</option>
+              <option value="EX_SERVICEMAN">{isHindi ? 'भूतपूर्व सैनिक' : 'Ex-Servicemen'}</option>
+              <option value="DEFENCE_CIVILIAN">{isHindi ? 'रक्षा नागरिक' : 'Defence Civilians'}</option>
+              <option value="WIDOW">{isHindi ? 'विधवा / NOK' : 'Widow / NOK'}</option>
             </select>
           </div>
         </div>
@@ -459,8 +488,8 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
           loading={loading}
           emptyText={
             searchQuery || statusTab !== 'ALL' || categoryFilter !== 'ALL'
-              ? 'No beneficiary applications match your current filters.'
-              : 'No beneficiary records found.'
+              ? (isHindi ? 'आपके वर्तमान फ़िल्टर से कोई लाभार्थी आवेदन मेल नहीं खाता।' : 'No beneficiary applications match your current filters.')
+              : (isHindi ? 'कोई लाभार्थी रिकॉर्ड नहीं मिला।' : 'No beneficiary records found.')
           }
         />
       </Card>
@@ -471,51 +500,53 @@ export function DirectorApprovals({ defaultTab = 'PENDING' }) {
           <div className="card-header" style={{ background: '#fef2f2', borderBottomColor: '#fecaca' }}>
             <h3 className="card-title text-danger row align-center gap-1">
               <AlertTriangle size={18} />
-              Reject Beneficiary Application: {rejectModalUser.name || rejectModalUser.username}
+              {isHindi
+                ? `लाभार्थी आवेदन अस्वीकार करें: ${rejectModalUser.name || rejectModalUser.username}`
+                : `Reject Beneficiary Application: ${rejectModalUser.name || rejectModalUser.username}`}
             </h3>
           </div>
           <form onSubmit={handleConfirmReject} className="card-body">
             <div className="form-group">
               <label className="form-label">
-                Primary Reason for Rejection *
+                {isHindi ? 'अस्वीकृति का मुख्य कारण *' : 'Primary Reason for Rejection *'}
               </label>
               <select
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 className="form-select"
               >
-                <option value="Service records mismatch with Armed Forces database">Service records mismatch with Armed Forces database</option>
-                <option value="CSD smart canteen card invalid or expired">CSD smart canteen card invalid or expired</option>
-                <option value="Incomplete or unverified identity documentation">Incomplete or unverified identity documentation</option>
-                <option value="Entitlement category does not match rank/pay level">Entitlement category does not match rank/pay level</option>
-                <option value="Duplicate beneficiary account detected">Duplicate beneficiary account detected</option>
-                <option value="Other administrative grounds">Other administrative grounds</option>
+                <option value="Service records mismatch with Armed Forces database">{isHindi ? 'सशस्त्र बल डेटाबेस से सेवा रिकॉर्ड मेल नहीं खाता' : 'Service records mismatch with Armed Forces database'}</option>
+                <option value="CSD smart canteen card invalid or expired">{isHindi ? 'सीएसडी स्मार्ट कैंटीन कार्ड अमान्य या समाप्त' : 'CSD smart canteen card invalid or expired'}</option>
+                <option value="Incomplete or unverified identity documentation">{isHindi ? 'अपूर्ण या असत्यापित पहचान दस्तावेज़' : 'Incomplete or unverified identity documentation'}</option>
+                <option value="Entitlement category does not match rank/pay level">{isHindi ? 'पात्रता श्रेणी रैंक/वेतन स्तर से मेल नहीं खाती' : 'Entitlement category does not match rank/pay level'}</option>
+                <option value="Duplicate beneficiary account detected">{isHindi ? 'डुप्लिकेट लाभार्थी खाता पाया गया' : 'Duplicate beneficiary account detected'}</option>
+                <option value="Other administrative grounds">{isHindi ? 'अन्य प्रशासनिक कारण' : 'Other administrative grounds'}</option>
               </select>
             </div>
 
             <div className="form-group">
               <label className="form-label">
-                Additional Remarks / Correction Instructions for Beneficiary
+                {isHindi ? 'लाभार्थी के लिए अतिरिक्त टिप्पणियां / सुधार निर्देश' : 'Additional Remarks / Correction Instructions for Beneficiary'}
               </label>
               <textarea
                 rows={3}
                 value={rejectCustomRemarks}
                 onChange={(e) => setRejectCustomRemarks(e.target.value)}
-                placeholder="Explain the required documents or correction so the user can rectify and re-apply..."
+                placeholder={isHindi ? 'आवश्यक दस्तावेज़ या सुधार स्पष्ट करें ताकि उपयोगकर्ता सुधार करके पुनः आवेदन कर सके...' : 'Explain the required documents or correction so the user can rectify and re-apply...'}
                 className="form-textarea"
               />
             </div>
 
             <div className="form-actions">
               <Button variant="outline" type="button" onClick={() => setRejectModalUser(null)}>
-                Cancel
+                {isHindi ? 'रद्द करें' : 'Cancel'}
               </Button>
               <Button
                 variant="danger"
                 type="submit"
                 loading={actionLoadingId === (rejectModalUser.id || rejectModalUser._id)}
               >
-                Confirm Rejection
+                {isHindi ? 'अस्वीकृति की पुष्टि करें' : 'Confirm Rejection'}
               </Button>
             </div>
           </form>

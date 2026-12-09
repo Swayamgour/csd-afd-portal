@@ -7,8 +7,10 @@ import Button from '../../components/common/Button.jsx';
 
 import { useGetOemDealersQuery, useGetOemProductsQuery, useCreateOemDealerProductMutation } from '../../redux/api/oemApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function OemDealerProductFormPage() {
+  const { isHindi, locale } = useTranslation();
   const navigate = useNavigate();
 
   const { data: dealersData, isLoading: isLoadingDealers } = useGetOemDealersQuery({ limit: 100, active: true });
@@ -32,7 +34,7 @@ export default function OemDealerProductFormPage() {
     setFormError('');
 
     if (!formDealerId || !formProductId) {
-      setFormError('Please select both an authorized dealership showroom and an empaneled vehicle model.');
+      setFormError(isHindi ? 'कृपया एक अधिकृत डीलरशिप शोरूम और एक सूचीबद्ध वाहन मॉडल दोनों चुनें।' : 'Please select both an authorized dealership showroom and an empaneled vehicle model.');
       return;
     }
 
@@ -45,17 +47,21 @@ export default function OemDealerProductFormPage() {
       }).unwrap();
 
       navigate('/oem/dealer-products', {
-        state: { toast: `Dealership showroom authorized for ${selectedProduct?.name || 'vehicle model'} successfully.` },
+        state: {
+          toast: isHindi
+            ? `${selectedProduct?.name || 'वाहन मॉडल'} के लिए डीलरशिप शोरूम सफलतापूर्वक अधिकृत हो गया।`
+            : `Dealership showroom authorized for ${selectedProduct?.name || 'vehicle model'} successfully.`,
+        },
       });
     } catch (err) {
-      setFormError(err?.data?.message || err?.message || 'Failed to authorize dealership for model.');
+      setFormError(err?.data?.message || err?.message || (isHindi ? 'मॉडल के लिए डीलरशिप अधिकृत करने में विफल।' : 'Failed to authorize dealership for model.'));
     }
   };
 
   if (isLoadingDealers || isLoadingProducts) {
     return (
       <div className="py-xxl">
-        <Loader label="Loading authorized dealerships and vehicle models..." />
+        <Loader label={isHindi ? 'अधिकृत डीलरशिप और वाहन मॉडल लोड हो रहे हैं...' : 'Loading authorized dealerships and vehicle models...'} />
       </div>
     );
   }
@@ -63,12 +69,12 @@ export default function OemDealerProductFormPage() {
   return (
     <div className="oem-dealer-product-form-page space-y-6 maxw-4xl mx-auto">
       <PageHeader
-        title="Authorize Dealership for Vehicle Model"
-        subtitle="Grant an empaneled regional dealership showroom permission to stock, book, and handover defense rate vehicles"
+        title={isHindi ? 'वाहन मॉडल के लिए डीलरशिप अधिकृत करें' : 'Authorize Dealership for Vehicle Model'}
+        subtitle={isHindi ? 'एक सूचीबद्ध क्षेत्रीय डीलरशिप शोरूम को रक्षा दर वाहनों के स्टॉक, बुकिंग और हैंडओवर की अनुमति दें' : 'Grant an empaneled regional dealership showroom permission to stock, book, and handover defense rate vehicles'}
         breadcrumbs={[
-          { label: 'OEM Portal', href: '/oem/dashboard' },
-          { label: 'Dealer Products', href: '/oem/dealer-products' },
-          { label: 'Authorize Showroom' },
+          { label: isHindi ? 'OEM पोर्टल' : 'OEM Portal', href: '/oem/dashboard' },
+          { label: isHindi ? 'डीलर उत्पाद' : 'Dealer Products', href: '/oem/dealer-products' },
+          { label: isHindi ? 'शोरूम अधिकृत करें' : 'Authorize Showroom' },
         ]}
         actions={
           <Button
@@ -77,7 +83,7 @@ export default function OemDealerProductFormPage() {
             icon={ArrowLeft}
             onClick={() => navigate('/oem/dealer-products')}
           >
-            Back to Allotments
+            {isHindi ? 'आवंटनों पर वापस जाएं' : 'Back to Allotments'}
           </Button>
         }
       />
@@ -87,20 +93,20 @@ export default function OemDealerProductFormPage() {
           <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm flex items-start gap-3 shadow-sm">
             <AlertCircle size={18} className="mt-hair flex-shrink-0" />
             <div>
-              <div className="font-semibold">Validation Error</div>
+              <div className="font-semibold">{isHindi ? 'सत्यापन त्रुटि' : 'Validation Error'}</div>
               <div>{formError}</div>
             </div>
           </div>
         )}
 
         <Card
-          title="Dealership Showroom & Vehicle Selection"
-          subtitle="Pair an empaneled dealership location with an authorized vehicle SKU"
+          title={isHindi ? 'डीलरशिप शोरूम व वाहन चयन' : 'Dealership Showroom & Vehicle Selection'}
+          subtitle={isHindi ? 'अधिकृत वाहन SKU के साथ सूचीबद्ध डीलरशिप स्थान जोड़ें' : 'Pair an empaneled dealership location with an authorized vehicle SKU'}
         >
           <div className="grid grid-cols-1 cols-md-2 gap-4">
             <div className="form-field">
               <label className="form-label font-medium text-slate-700">
-                Select Dealership Showroom <span className="text-red-500">*</span>
+                {isHindi ? 'डीलरशिप शोरूम चुनें' : 'Select Dealership Showroom'} <span className="text-red-500">*</span>
               </label>
               <select
                 className="form-control"
@@ -108,19 +114,19 @@ export default function OemDealerProductFormPage() {
                 onChange={(e) => setFormDealerId(e.target.value)}
                 required
               >
-                <option value="">-- Choose Dealership Showroom --</option>
+                <option value="">{isHindi ? '-- डीलरशिप शोरूम चुनें --' : '-- Choose Dealership Showroom --'}</option>
                 {dealers.map((d) => (
                   <option key={d._id} value={d._id}>
                     {d.name} · {d.city}, {d.state} ({d.code})
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-slate-500 mt-1">Must be an active showroom certified in the CSD network.</p>
+              <p className="text-xs text-slate-500 mt-1">{isHindi ? 'सीएसडी नेटवर्क में प्रमाणित सक्रिय शोरूम होना चाहिए।' : 'Must be an active showroom certified in the CSD network.'}</p>
             </div>
 
             <div className="form-field">
               <label className="form-label font-medium text-slate-700">
-                Select Empaneled Vehicle Model <span className="text-red-500">*</span>
+                {isHindi ? 'सूचीबद्ध वाहन मॉडल चुनें' : 'Select Empaneled Vehicle Model'} <span className="text-red-500">*</span>
               </label>
               <select
                 className="form-control"
@@ -128,36 +134,36 @@ export default function OemDealerProductFormPage() {
                 onChange={(e) => setFormProductId(e.target.value)}
                 required
               >
-                <option value="">-- Choose Vehicle Model --</option>
+                <option value="">{isHindi ? '-- वाहन मॉडल चुनें --' : '-- Choose Vehicle Model --'}</option>
                 {products.map((p) => (
                   <option key={p._id} value={p._id}>
-                    {p.name} (SKU: {p.sku}) · ₹ {(p.price || 0).toLocaleString('en-IN')}
+                    {p.name} (SKU: {p.sku}) · ₹ {(p.price || 0).toLocaleString(locale)}
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-slate-500 mt-1">Active model listed in OEM catalog for AFD release.</p>
+              <p className="text-xs text-slate-500 mt-1">{isHindi ? 'AFD रिलीज़ के लिए OEM कैटलॉग में सक्रिय मॉडल।' : 'Active model listed in OEM catalog for AFD release.'}</p>
             </div>
           </div>
 
           {(selectedDealer || selectedProduct) && (
             <div className="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs">
-              <div className="font-semibold text-slate-800">Allotment Summary:</div>
+              <div className="font-semibold text-slate-800">{isHindi ? 'आवंटन सारांश:' : 'Allotment Summary:'}</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600">
                 <div>
-                  <span className="font-medium text-slate-500">Showroom:</span>{' '}
-                  <span className="font-semibold text-slate-800">{selectedDealer?.name || 'Not selected'}</span>
+                  <span className="font-medium text-slate-500">{isHindi ? 'शोरूम:' : 'Showroom:'}</span>{' '}
+                  <span className="font-semibold text-slate-800">{selectedDealer?.name || (isHindi ? 'चयनित नहीं' : 'Not selected')}</span>
                   {selectedDealer?.code && ` (${selectedDealer.code})`}
                 </div>
                 <div>
-                  <span className="font-medium text-slate-500">Location:</span>{' '}
+                  <span className="font-medium text-slate-500">{isHindi ? 'स्थान:' : 'Location:'}</span>{' '}
                   <span>{selectedDealer?.city ? `${selectedDealer.city}, ${selectedDealer.state}` : '—'}</span>
                 </div>
                 <div>
-                  <span className="font-medium text-slate-500">Vehicle:</span>{' '}
-                  <span className="font-semibold text-slate-800">{selectedProduct?.name || 'Not selected'}</span>
+                  <span className="font-medium text-slate-500">{isHindi ? 'वाहन:' : 'Vehicle:'}</span>{' '}
+                  <span className="font-semibold text-slate-800">{selectedProduct?.name || (isHindi ? 'चयनित नहीं' : 'Not selected')}</span>
                 </div>
                 <div>
-                  <span className="font-medium text-slate-500">Index / SKU:</span>{' '}
+                  <span className="font-medium text-slate-500">{isHindi ? 'इंडेक्स / SKU:' : 'Index / SKU:'}</span>{' '}
                   <span className="font-mono">{selectedProduct?.sku || '—'}</span>
                 </div>
               </div>
@@ -166,42 +172,42 @@ export default function OemDealerProductFormPage() {
         </Card>
 
         <Card
-          title="Availability & Handover Commitments"
-          subtitle="Configure default showroom inventory posture and estimated customer delivery timeline"
+          title={isHindi ? 'उपलब्धता एवं हैंडओवर प्रतिबद्धताएं' : 'Availability & Handover Commitments'}
+          subtitle={isHindi ? 'डिफ़ॉल्ट शोरूम इन्वेंटरी स्थिति और अनुमानित ग्राहक डिलीवरी समयरेखा कॉन्फ़िगर करें' : 'Configure default showroom inventory posture and estimated customer delivery timeline'}
         >
           <div className="grid grid-cols-1 cols-md-2 gap-4">
             <div className="form-field">
               <label className="form-label font-medium text-slate-700">
-                Initial Stock Availability
+                {isHindi ? 'प्रारंभिक स्टॉक उपलब्धता' : 'Initial Stock Availability'}
               </label>
               <select
                 className="form-control font-medium"
                 value={formAvailability}
                 onChange={(e) => setFormAvailability(e.target.value)}
               >
-                <option value="AVAILABLE">AVAILABLE (In Stock for Immediate Allotment)</option>
-                <option value="WAITING_PERIOD">WAITING_PERIOD (Transit / Booking Queue)</option>
-                <option value="UNAVAILABLE">UNAVAILABLE (Temporary Hold)</option>
+                <option value="AVAILABLE">{isHindi ? 'AVAILABLE (तत्काल आवंटन के लिए स्टॉक में)' : 'AVAILABLE (In Stock for Immediate Allotment)'}</option>
+                <option value="WAITING_PERIOD">{isHindi ? 'WAITING_PERIOD (पारगमन / बुकिंग कतार)' : 'WAITING_PERIOD (Transit / Booking Queue)'}</option>
+                <option value="UNAVAILABLE">{isHindi ? 'UNAVAILABLE (अस्थायी रोक)' : 'UNAVAILABLE (Temporary Hold)'}</option>
               </select>
-              <p className="text-xs text-slate-500 mt-1">Status shown to beneficiaries in showroom inventory view.</p>
+              <p className="text-xs text-slate-500 mt-1">{isHindi ? 'शोरूम इन्वेंटरी दृश्य में लाभार्थियों को दिखाई देने वाली स्थिति।' : 'Status shown to beneficiaries in showroom inventory view.'}</p>
             </div>
 
             <div className="form-field">
               <label className="form-label font-medium text-slate-700">
-                Estimated Handover Days
+                {isHindi ? 'अनुमानित हैंडओवर दिन' : 'Estimated Handover Days'}
               </label>
               <div className="relative">
                 <input
                   type="number"
                   className="form-control font-mono font-medium"
-                  placeholder="e.g. 15"
+                  placeholder={isHindi ? 'उदा. 15' : 'e.g. 15'}
                   value={formDeliveryDays}
                   onChange={(e) => setFormDeliveryDays(e.target.value)}
                   min="1"
                   max="180"
                 />
               </div>
-              <p className="text-xs text-slate-500 mt-1">Expected business days from demand approval to vehicle handover.</p>
+              <p className="text-xs text-slate-500 mt-1">{isHindi ? 'मांग अनुमोदन से वाहन हैंडओवर तक अपेक्षित कार्यदिवस।' : 'Expected business days from demand approval to vehicle handover.'}</p>
             </div>
           </div>
         </Card>
@@ -212,7 +218,7 @@ export default function OemDealerProductFormPage() {
             variant="outline"
             onClick={() => navigate('/oem/dealer-products')}
           >
-            Cancel
+            {isHindi ? 'रद्द करें' : 'Cancel'}
           </Button>
 
           <Button
@@ -221,7 +227,7 @@ export default function OemDealerProductFormPage() {
             icon={Save}
             loading={isCreating}
           >
-            Authorize Showroom Allotment
+            {isHindi ? 'शोरूम आवंटन अधिकृत करें' : 'Authorize Showroom Allotment'}
           </Button>
         </div>
       </form>

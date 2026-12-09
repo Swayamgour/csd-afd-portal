@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { CheckCircle2, FileText, Building, Store, CreditCard, ArrowRight, ShoppingBag, ShieldCheck } from 'lucide-react';
+import { useTranslation } from '../i18n/index.js';
 
 export default function CheckoutSuccess() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { t, locale, isHindi } = useTranslation();
 
   const [demand] = useState(() => {
     if (location.state?.demand) return location.state.demand;
@@ -25,14 +27,14 @@ export default function CheckoutSuccess() {
     return (
       <div className="checkout-success-container text-center py-lg">
         <div className="success-card p-5">
-          <h2>No Demand Found</h2>
-          <p className="muted mb-4">No recent demand record found in session. Please check your Demands dashboard.</p>
+          <h2>{t('checkout.demands.noDemandsTitle')}</h2>
+          <p className="muted mb-4">{t('checkout.demands.noDemandsText')}</p>
           <div className="row justify-center gap-2">
             <Link to="/demands" className="btn-primary-action">
-              <FileText size={16} /> Go to My Demands
+              <FileText size={16} /> {t('checkout.successPage.goToMyDemands')}
             </Link>
             <Link to="/products" className="btn-secondary-action">
-              Browse Products
+              {t('checkout.checkout.browseCatalogue')}
             </Link>
           </div>
         </div>
@@ -53,21 +55,21 @@ export default function CheckoutSuccess() {
         </div>
 
         <span className="success-tag-pill">
-          Demand Lodged • Pending Depot Approval
+          {t('checkout.checkout.successTag')}
         </span>
 
         <h1 className="success-title">
-          Demand Submitted for Depot Approval
+          {t('checkout.checkout.successTitle')}
         </h1>
 
         <p className="success-description">
-          Your demand has been sent to your CSD Depot for scrutiny. Payment will be enabled once the depot approves it.
+          {t('checkout.successPage.description')}
         </p>
 
         {/* Highlighted Demand Number Box */}
         <div className="success-demand-box">
           <span className="success-demand-box-label">
-            Official Demand Number
+            {t('checkout.successPage.officialDemandNo')}
           </span>
           <span className="success-demand-box-value">
             {cleanDemandId}
@@ -78,11 +80,11 @@ export default function CheckoutSuccess() {
         <div className="csd-alert-banner info alert-banner-max-w" style={{ textAlign: 'left', marginTop: '1.25rem' }}>
           <ShieldCheck size={22} className="alert-banner-icon" color="#1e4fd8" />
           <div>
-            <strong style={{ fontSize: '0.95rem' }}>Next Steps</strong>
+            <strong style={{ fontSize: '0.95rem' }}>{t('checkout.successPage.nextSteps')}</strong>
             <p className="mb-0 text-xs" style={{ marginTop: '0.35rem', lineHeight: 1.6, color: '#334155' }}>
-              1. <strong>Depot approval:</strong> the depot verifies your documents and entitlement.<br />
-              2. <strong>Payment:</strong> after approval the payment button is enabled — pay online, or by NEFT/RTGS and upload the receipt.<br />
-              3. <strong>Depot verification & Supply Order:</strong> the depot verifies the payment and approves again; the Local Supply Order then goes to the URC.
+              1. <strong>{t('checkout.successPage.step1Title')}</strong> {t('checkout.successPage.step1Desc')}<br />
+              2. <strong>{t('checkout.successPage.step2Title')}</strong> {t('checkout.successPage.step2Desc')}<br />
+              3. <strong>{t('checkout.successPage.step3Title')}</strong> {t('checkout.successPage.step3Desc')}
             </p>
           </div>
         </div>
@@ -93,17 +95,17 @@ export default function CheckoutSuccess() {
         <div className="checkout-card-header">
           <h2 className="success-card-title success-title-clean">
             <FileText size={18} color="var(--brand)" />
-            <span>Demand Particulars</span>
+            <span>{t('checkout.successPage.demandParticulars')}</span>
           </h2>
           <span className="checkout-spec-pill" style={{ background: '#eff6ff', color: '#1e40af', fontWeight: 600 }}>
-            Status: {demand.statusLabel || 'Pending depot approval'}
+            {t('checkout.successPage.statusPrefix')}: {demand.statusLabel || t('checkout.successPage.pendingDepotApproval')}
           </span>
         </div>
 
         <div className="beneficiary-read-only-grid">
           <div className="beneficiary-field-box">
             <div className="beneficiary-field-label">
-              Product / Vehicle
+              {t('checkout.successPage.productVehicle')}
             </div>
             <div className="beneficiary-field-value">
               {demand.productName || demand.productSnapshot?.name}
@@ -111,59 +113,59 @@ export default function CheckoutSuccess() {
             {(demand.sku || demand.productSnapshot?.sku) && (
               <div className="csd-form-helper-text">
                 SKU: <strong>{demand.sku || demand.productSnapshot?.sku}</strong>
-                {(demand.color || demand.selectedColor) && ` • Color: ${demand.color || demand.selectedColor}`}
+                {(demand.color || demand.selectedColor) && ` • ${t('checkout.successPage.colorLabel')}: ${demand.color || demand.selectedColor}`}
               </div>
             )}
           </div>
 
           <div className="beneficiary-field-box">
             <div className="beneficiary-field-label">
-              Net Amount Payable
+              {t('checkout.successPage.netAmountPayable')}
             </div>
             <div className="beneficiary-field-value text-success-val">
-              ₹ {displayAmount?.toLocaleString('en-IN')}
+              ₹ {displayAmount?.toLocaleString(locale)}
             </div>
             <div className="csd-form-helper-text">
-              Authoritative Net CSD Concessional Amount
+              {t('checkout.successPage.authoritativeNet')}
             </div>
           </div>
 
           <div className="beneficiary-field-box">
             <div className="beneficiary-field-label">
-              Allocated Dealer
+              {t('checkout.successPage.allocatedDealer')}
             </div>
             <div className="beneficiary-field-value flex-align-center-gap-xs">
               <Building size={15} color="var(--color-slate-400)" />
-              <span>{demand.dealerName || demand.dealer?.name || demand.dealer || 'Authorized Dealer'}</span>
+              <span>{demand.dealerName || demand.dealer?.name || demand.dealer || t('checkout.summary.authorizedDealerFallback')}</span>
             </div>
           </div>
 
           <div className="beneficiary-field-box">
             <div className="beneficiary-field-label">
-              Regional Depot & URC
+              {t('checkout.successPage.regionalDepotUrc')}
             </div>
             <div className="beneficiary-field-value flex-align-center-gap-xs">
               <Store size={15} color="var(--color-slate-400)" />
-              <span>Depot: {demand.depotName || demand.depot?.name || demand.depot || 'Authorized Depot'} • URC: {demand.urcName || demand.urc?.name || demand.urc || 'Authorized URC'}</span>
+              <span>{t('checkout.beneficiaryCard.depot')}: {demand.depotName || demand.depot?.name || demand.depot || (isHindi ? 'अधिकृत डिपो' : 'Authorized Depot')} • {t('checkout.beneficiaryCard.urc')}: {demand.urcName || demand.urc?.name || demand.urc || (isHindi ? 'अधिकृत यूआरसी' : 'Authorized URC')}</span>
             </div>
           </div>
 
           <div className="beneficiary-field-box">
             <div className="beneficiary-field-label">
-              Payment Method
+              {t('checkout.successPage.paymentMethod')}
             </div>
             <div className="beneficiary-field-value flex-align-center-gap-xs">
               <CreditCard size={15} color="var(--color-slate-400)" />
-              <span>{demand.paymentMethod || (isDirectTransfer ? 'Direct Bank Transfer' : 'Online Payment')}</span>
+              <span>{demand.paymentMethod || (isDirectTransfer ? t('checkout.checkout.directTransferTitle') : t('checkout.checkout.onlinePaymentTitle'))}</span>
             </div>
           </div>
 
           <div className="beneficiary-field-box">
             <div className="beneficiary-field-label">
-              Submission Date
+              {t('checkout.successPage.submissionDate')}
             </div>
             <div className="beneficiary-field-value">
-              {demand.createdAt ? new Date(demand.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+              {(demand.createdAt ? new Date(demand.createdAt) : new Date()).toLocaleDateString(locale, { month: 'long', day: 'numeric', year: 'numeric' })}
             </div>
           </div>
         </div>
@@ -175,7 +177,7 @@ export default function CheckoutSuccess() {
           to={`/demands/${encodeURIComponent(cleanDemandId)}`}
           className="btn-primary-action"
         >
-          <span>View Demand</span>
+          <span>{t('checkout.successPage.viewDemand')}</span>
           <ArrowRight size={18} />
         </Link>
 
@@ -184,7 +186,7 @@ export default function CheckoutSuccess() {
           className="btn-secondary-action"
         >
           <FileText size={18} color="#64748b" />
-          <span>Go to My Demands</span>
+          <span>{t('checkout.successPage.goToMyDemands')}</span>
         </Link>
 
         <Link
@@ -192,7 +194,7 @@ export default function CheckoutSuccess() {
           className="btn-secondary-action"
         >
           <ShoppingBag size={18} />
-          <span>Continue Shopping</span>
+          <span>{t('checkout.successPage.continueShopping')}</span>
         </Link>
       </div>
     </div>

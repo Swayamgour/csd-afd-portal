@@ -6,7 +6,9 @@ import { useStore } from "../context/Store.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import SearchBox from "./SearchBox.jsx";
 import FontSizeResizer from "./common/FontSizeResizer.jsx";
+import LanguageSwitcher from "./common/LanguageSwitcher.jsx";
 import { normalizeRole } from "../permissions/roles.js";
+import { useTranslation } from "../i18n/index.js";
 
 const AUTH_PATHS = [
   "/login",
@@ -19,21 +21,20 @@ const AUTH_PATHS = [
 ];
 
 const nav = [
-  ["/", "Home"],
-  ["/products?cat=car", "Cars"],
-  ["/products?cat=bike", "Bikes"],
-  ["/products?cat=white-goods", "Appliances"],
-  ["/demands", "Demands"],
-  // ["/info/buying-process", "Buying Process"],
-  // ["/info/about", "About CSD"],
-  ["/info/contact", "Contact"],
+  ["/", "common.nav.home"],
+  ["/products?cat=car", "common.nav.cars"],
+  ["/products?cat=bike", "common.nav.bikes"],
+  ["/products?cat=white-goods", "common.nav.appliances"],
+  ["/demands", "common.nav.demands"],
+  ["/info/contact", "common.nav.contact"],
 ];
 import { useGetBannersQuery } from "../redux/api/adminApi.js";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const { t } = useTranslation();
   const loc = useLocation(),
-    { cart, wish } = useStore();
+    { cart } = useStore();
   const { isAuthenticated, user, roleHome, role } = useAuth();
   // Logos come from the server banners only (nothing hard-coded)
   const { data: dynamicBanners } = useGetBannersQuery({ position: 'forces_header' });
@@ -62,13 +63,13 @@ export default function Header() {
       <div className="hdr-util">
         <div className="hdr-util-in">
           <p>
-            <ShieldCheck size={14} aria-hidden /> Services on this portal are
-            free — never pay anyone for registration or supply order.
+            <ShieldCheck size={14} aria-hidden /> {t("common.header.freeBanner")}
           </p>
           <div className="hdr-util-r">
             <FontSizeResizer />
+            <LanguageSwitcher />
             <Link to="/info/help-desk">
-              <Phone size={13} aria-hidden /> Help Desk
+              <Phone size={13} aria-hidden /> {t("common.nav.helpDesk")}
             </Link>
             <span className="forces" aria-hidden>
               {forcesList.map((item, idx) => {
@@ -94,7 +95,7 @@ export default function Header() {
           className="icon menu"
           aria-expanded={open}
           aria-controls="mainnav"
-          aria-label="Menu"
+          aria-label={t("common.nav.menu")}
           onClick={() => setOpen(!open)}
         >
           {open ? <X /> : <Menu />}
@@ -111,7 +112,7 @@ export default function Header() {
           <span className="brand-txt"><strong>AFD Online</strong><small>Canteen Stores Department</small></span>
         </Link> */}
         {!isAuthPage && (
-          <SearchBox variant="header" placeholder="Search cars, bikes, SKU, Mfr code..." />
+          <SearchBox variant="header" placeholder={t("common.nav.searchPlaceholder")} />
         )}
         <div className="actions">
           {!isAuthPage && isAuthenticated && (
@@ -128,11 +129,11 @@ export default function Header() {
               <Link
                 to="/cart"
                 className="act"
-                aria-label={`Cart, ${cart.length} items`}
+                aria-label={`${t("common.nav.cart")}, ${cart.length}`}
               >
                 <ShoppingCart size={20} />
                 {cart.length > 0 && <b>{cart.length}</b>}
-                <span>Cart</span>
+                <span>{t("common.nav.cart")}</span>
               </Link>
 
             </>
@@ -142,22 +143,22 @@ export default function Header() {
             <Link
               to="/beneficiary/notifications"
               className="act"
-              aria-label={`Notifications, ${unreadCount} unread`}
-              title="Notifications"
+              aria-label={`${t("common.nav.alerts")}, ${unreadCount}`}
+              title={t("common.nav.alerts")}
             >
               <Bell size={20} />
               {unreadCount > 0 && <b>{unreadCount}</b>}
-              <span>Alerts</span>
+              <span>{t("common.nav.alerts")}</span>
             </Link>
           )}
           {isAuthenticated && normalizeRole(role || user?.role) !== 'beneficiary' && (
             <Link
               to={roleHome || '/depot/dashboard'}
               className="act header-dashboard-link"
-              aria-label="Department Dashboard"
-              title="Go to Departmental Dashboard"
+              aria-label={t("common.nav.dashboard")}
+              title={t("common.nav.dashboard")}
             >
-              <span>Dashboard</span>
+              <span>{t("common.nav.dashboard")}</span>
             </Link>
           )}
           {isAuthenticated && user ? (
@@ -165,17 +166,17 @@ export default function Header() {
               to={normalizeRole(role || user.role) === 'beneficiary' ? '/beneficiary/profile' : (roleHome || '/depot/dashboard')}
               className="act"
               aria-label="User Profile"
-              title={normalizeRole(role || user.role) === 'beneficiary' ? "View Beneficiary Profile" : "Go to Dashboard"}
+              title={normalizeRole(role || user.role) === 'beneficiary' ? t("common.sidebar.profileRecords") : t("common.nav.dashboard")}
             >
               <User size={20} color="var(--brand)" />
               <span className="header-user-label">
-                {user?.name ? user.name.split(" ")[0] : (user?.username || "Profile")}
+                {user?.name ? user.name.split(" ")[0] : (user?.username || t("common.sidebar.profileRecords"))}
               </span>
             </Link>
           ) : (
-            <Link to="/login" className="act" aria-label="Login" title="Login to CSD AFD Portal">
+            <Link to="/login" className="act" aria-label={t("common.nav.login")} title={t("common.nav.login")}>
               <User size={20} />
-              <span>Login</span>
+              <span>{t("common.nav.login")}</span>
             </Link>
           )}
         </div>
@@ -188,15 +189,15 @@ export default function Header() {
           className={open ? "nav open" : "nav"}
         >
           <ul>
-            {nav.map(([to, l]) => (
-              <li key={l}>
+            {nav.map(([to, key]) => (
+              <li key={to}>
                 <Link
                   to={to}
                   className={isActive(to) ? "active" : ""}
                   aria-current={isActive(to) ? "page" : undefined}
                   onClick={() => setOpen(false)}
                 >
-                  {l}
+                  {t(key)}
                 </Link>
               </li>
             ))}

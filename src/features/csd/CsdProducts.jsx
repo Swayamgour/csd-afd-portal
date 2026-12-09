@@ -13,8 +13,10 @@ import { useGetProductsQuery, useGetCategoriesQuery, useUpdateProductMutation, u
 import { useGetOemsQuery } from '../../redux/api/orgApi.js';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function CsdProducts() {
+  const { isHindi } = useTranslation();
   const navigate = useNavigate();
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [oemFilter, setOemFilter] = useState('all');
@@ -99,35 +101,35 @@ export default function CsdProducts() {
 
     return [
       {
-        title: 'Total AFD Products',
+        title: isHindi ? 'कुल AFD उत्पाद' : 'Total AFD Products',
         value: total,
-        subtitle: 'Catalogued Models',
+        subtitle: isHindi ? 'सूचीबद्ध मॉडल' : 'Catalogued Models',
         icon: Package,
         variant: 'primary',
       },
       {
-        title: 'Active in Catalogue',
+        title: isHindi ? 'कैटलॉग में सक्रिय' : 'Active in Catalogue',
         value: active,
-        subtitle: `${total > 0 ? Math.round((active / total) * 100) : 0}% Active Rate`,
+        subtitle: isHindi ? `${total > 0 ? Math.round((active / total) * 100) : 0}% सक्रिय दर` : `${total > 0 ? Math.round((active / total) * 100) : 0}% Active Rate`,
         icon: CheckCircle2,
         variant: 'success',
       },
       {
-        title: 'Four-Wheelers (Cars)',
+        title: isHindi ? 'चार-पहिया (कारें)' : 'Four-Wheelers (Cars)',
         value: fourWheelers,
-        subtitle: 'AFD-I Quota',
+        subtitle: isHindi ? 'AFD-I कोटा' : 'AFD-I Quota',
         icon: Car,
         variant: 'warning',
       },
       {
-        title: 'Two-Wheelers & Others',
+        title: isHindi ? 'दो-पहिया व अन्य' : 'Two-Wheelers & Others',
         value: twoWheelers || total - fourWheelers,
-        subtitle: 'Entitled Products',
+        subtitle: isHindi ? 'पात्र उत्पाद' : 'Entitled Products',
         icon: Bike,
         variant: 'default',
       },
     ];
-  }, [productsList]);
+  }, [productsList, isHindi]);
 
   const openCreateModal = () => {
     navigate('/csd/products/new');
@@ -144,21 +146,25 @@ export default function CsdProducts() {
         id: product._id || product.id,
         status: nextStatus,
       }).unwrap();
-      showToast(`Product "${product.name}" marked as ${nextStatus}.`);
+      showToast(
+        isHindi
+          ? `उत्पाद "${product.name}" की स्थिति ${nextStatus === 'ACTIVE' ? 'सक्रिय' : 'निष्क्रिय'} की गई।`
+          : `Product "${product.name}" marked as ${nextStatus}.`
+      );
     } catch (err) {
-      alert(err?.data?.message || 'Failed to update status');
+      alert(err?.data?.message || (isHindi ? 'स्थिति अपडेट करने में विफल' : 'Failed to update status'));
     }
   };
 
 
   const columns = [
     {
-      header: 'Product Details',
+      header: isHindi ? 'उत्पाद विवरण' : 'Product Details',
       accessor: 'name',
       width: '280px',
       render: (row) => {
         const img = row.images?.[0] || row.image || 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=200';
-        const brandName = row.oemId?.name || row.brandId?.name || row.brand || 'Authorized OEM';
+        const brandName = row.oemId?.name || row.brandId?.name || row.brand || (isHindi ? 'अधिकृत OEM' : 'Authorized OEM');
         const variantText = row.variant || row.type || '';
         return (
           <div className="csd-product-cell">
@@ -184,17 +190,17 @@ export default function CsdProducts() {
       },
     },
     {
-      header: 'Index / SKU',
+      header: isHindi ? 'इंडेक्स / SKU' : 'Index / SKU',
       accessor: 'sku',
       width: '120px',
       render: (row) => (
-        <span className="csd-code-badge" title="AFD Item Index Code">
+        <span className="csd-code-badge" title={isHindi ? 'AFD आइटम इंडेक्स कोड' : 'AFD Item Index Code'}>
           {row.indexNo || row.sku || 'N/A'}
         </span>
       ),
     },
     {
-      header: 'Category',
+      header: isHindi ? 'श्रेणी' : 'Category',
       accessor: 'categoryId',
       width: '110px',
       render: (row) => {
@@ -208,7 +214,7 @@ export default function CsdProducts() {
       },
     },
     {
-      header: 'CSD Concessional Price',
+      header: isHindi ? 'सीएसडी रियायती मूल्य' : 'CSD Concessional Price',
       accessor: 'price',
       width: '150px',
       render: (row) => {
@@ -218,13 +224,13 @@ export default function CsdProducts() {
             <span className="csd-price-val">
               {formatCurrency(finalVal)}
             </span>
-            <span className="csd-price-hint">Concessional Net</span>
+            <span className="csd-price-hint">{isHindi ? 'रियायती शुद्ध मूल्य' : 'Concessional Net'}</span>
           </div>
         );
       },
     },
     {
-      header: 'Civil MRP',
+      header: isHindi ? 'नागरिक MRP' : 'Civil MRP',
       accessor: 'mrp',
       width: '110px',
       render: (row) => {
@@ -237,7 +243,7 @@ export default function CsdProducts() {
       },
     },
     {
-      header: 'Engine / Specs',
+      header: isHindi ? 'इंजन / विनिर्देश' : 'Engine / Specs',
       accessor: 'engineCapacity',
       width: '110px',
       render: (row) => (
@@ -247,7 +253,7 @@ export default function CsdProducts() {
       ),
     },
     {
-      header: 'Fuel Type',
+      header: isHindi ? 'ईंधन प्रकार' : 'Fuel Type',
       accessor: 'fuelType',
       width: '95px',
       render: (row) => {
@@ -256,20 +262,20 @@ export default function CsdProducts() {
       },
     },
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'status',
       width: '100px',
       render: (row) => {
         const isActive = row.status === 'ACTIVE' || !row.status;
         return (
           <span className={isActive ? 'csd-badge-active' : 'csd-badge-inactive'}>
-            {isActive ? 'ACTIVE' : 'INACTIVE'}
+            {isActive ? (isHindi ? 'सक्रिय' : 'ACTIVE') : (isHindi ? 'निष्क्रिय' : 'INACTIVE')}
           </span>
         );
       },
     },
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       width: '150px',
       render: (row) => {
@@ -280,19 +286,19 @@ export default function CsdProducts() {
               type="button"
               className="csd-btn-action-edit"
               onClick={() => openEditModal(row)}
-              title="Edit Product Details"
+              title={isHindi ? 'उत्पाद विवरण संपादित करें' : 'Edit Product Details'}
             >
               <Edit3 size={13} />
-              <span>Edit</span>
+              <span>{isHindi ? 'संपादित करें' : 'Edit'}</span>
             </button>
             <button
               type="button"
               onClick={() => handleToggleStatus(row)}
               className={isActive ? 'csd-btn-action-delete' : 'csd-btn-action-activate'}
-              title={isActive ? 'Deactivate Product' : 'Activate Product'}
+              title={isActive ? (isHindi ? 'उत्पाद निष्क्रिय करें' : 'Deactivate Product') : (isHindi ? 'उत्पाद सक्रिय करें' : 'Activate Product')}
             >
               {isActive ? <X size={13} /> : <Check size={13} />}
-              <span>{isActive ? 'Deactivate' : 'Activate'}</span>
+              <span>{isActive ? (isHindi ? 'निष्क्रिय करें' : 'Deactivate') : (isHindi ? 'सक्रिय करें' : 'Activate')}</span>
             </button>
           </div>
         );
@@ -310,23 +316,23 @@ export default function CsdProducts() {
       )}
 
       <PageHeader
-        title="CSD AFD Product Catalogue Management"
-        subtitle="Maintain approved manufacturer vehicle models, sanctioned concessional prices, and AFD quota categories."
+        title={isHindi ? 'सीएसडी AFD उत्पाद कैटलॉग प्रबंधन' : 'CSD AFD Product Catalogue Management'}
+        subtitle={isHindi ? 'अनुमोदित निर्माता वाहन मॉडल, स्वीकृत रियायती मूल्य और AFD कोटा श्रेणियां बनाए रखें।' : 'Maintain approved manufacturer vehicle models, sanctioned concessional prices, and AFD quota categories.'}
         breadcrumbs={[
-          { label: 'Portal Administration', href: '/admin/dashboard' },
-          { label: 'Product Catalogue' },
+          { label: isHindi ? 'पोर्टल प्रशासन' : 'Portal Administration', href: '/admin/dashboard' },
+          { label: isHindi ? 'उत्पाद कैटलॉग' : 'Product Catalogue' },
         ]}
         actions={
           <div className="csd-toolbar-actions">
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
               {isFetching ? <Loader variant="inline" size="sm" className="mr-xs" /> : <RefreshCw size={14} className="mr-xs" />}
-              {isFetching ? 'Syncing...' : 'Sync Products'}
+              {isFetching ? (isHindi ? 'सिंक हो रहा है...' : 'Syncing...') : (isHindi ? 'उत्पाद सिंक करें' : 'Sync Products')}
             </Button>
             <Button variant="outline" size="sm" onClick={() => navigate('/csd/excel-import')}>
-              <FileSpreadsheet size={14} className="mr-xs" /> Upload Excel
+              <FileSpreadsheet size={14} className="mr-xs" /> {isHindi ? 'एक्सेल अपलोड करें' : 'Upload Excel'}
             </Button>
             <Button variant="primary" size="sm" onClick={openCreateModal}>
-              <PlusCircle size={14} className="mr-xs" /> Catalogue New Product
+              <PlusCircle size={14} className="mr-xs" /> {isHindi ? 'नया उत्पाद जोड़ें' : 'Catalogue New Product'}
             </Button>
           </div>
         }
@@ -348,12 +354,12 @@ export default function CsdProducts() {
 
       {/* Main Table Card with Integrated Search & Filter Bar */}
       <Card
-        title="Approved AFD Product Directory"
-        subtitle={`Showing ${productsList.length} items actively retrieved from server database`}
+        title={isHindi ? 'अनुमोदित AFD उत्पाद निर्देशिका' : 'Approved AFD Product Directory'}
+        subtitle={isHindi ? `सर्वर डेटाबेस से प्राप्त ${productsList.length} आइटम प्रदर्शित` : `Showing ${productsList.length} items actively retrieved from server database`}
         actions={
           <div className="csd-toolbar-actions">
             <span className="csd-count-pill">
-              {productsList.length} Models Catalogued
+              {isHindi ? `${productsList.length} मॉडल सूचीबद्ध` : `${productsList.length} Models Catalogued`}
             </span>
           </div>
         }
@@ -364,7 +370,7 @@ export default function CsdProducts() {
             <Search size={14} className="csd-search-icon-pos" />
             <input
               type="text"
-              placeholder="Search by model, SKU, brand, body type..."
+              placeholder={isHindi ? 'मॉडल, SKU, ब्रांड, बॉडी प्रकार से खोजें...' : 'Search by model, SKU, brand, body type...'}
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -383,9 +389,9 @@ export default function CsdProducts() {
                 setPage(1);
               }}
               className="form-control"
-              aria-label="Filter by Category"
+              aria-label={isHindi ? 'श्रेणी के अनुसार फ़िल्टर करें' : 'Filter by Category'}
             >
-              <option value="all">All Categories</option>
+              <option value="all">{isHindi ? 'सभी श्रेणियां' : 'All Categories'}</option>
               {categories.map((c) => (
                 <option key={c._id || c.code} value={c._id || c.code}>
                   {c.name} ({c.code})
@@ -401,9 +407,9 @@ export default function CsdProducts() {
                 setPage(1);
               }}
               className="form-control"
-              aria-label="Filter by OEM"
+              aria-label={isHindi ? 'OEM के अनुसार फ़िल्टर करें' : 'Filter by OEM'}
             >
-              <option value="all">All OEMs / Brands</option>
+              <option value="all">{isHindi ? 'सभी OEM / ब्रांड' : 'All OEMs / Brands'}</option>
               {oems.map((o) => (
                 <option key={o._id || o.code} value={o._id || o.code}>
                   {o.name}
@@ -419,11 +425,11 @@ export default function CsdProducts() {
                 setPage(1);
               }}
               className="form-control"
-              aria-label="Filter by Status"
+              aria-label={isHindi ? 'स्थिति के अनुसार फ़िल्टर करें' : 'Filter by Status'}
             >
-              <option value="">All Statuses</option>
-              <option value="ACTIVE">Active in Catalogue</option>
-              <option value="INACTIVE">Inactive / Deactivated</option>
+              <option value="">{isHindi ? 'सभी स्थितियां' : 'All Statuses'}</option>
+              <option value="ACTIVE">{isHindi ? 'कैटलॉग में सक्रिय' : 'Active in Catalogue'}</option>
+              <option value="INACTIVE">{isHindi ? 'निष्क्रिय' : 'Inactive / Deactivated'}</option>
             </select>
 
             {(categoryFilter !== 'all' || oemFilter !== 'all' || statusFilter || searchTerm) && (
@@ -437,9 +443,9 @@ export default function CsdProducts() {
                   setPage(1);
                 }}
                 className="csd-btn-reset-filters"
-                title="Reset all filters"
+                title={isHindi ? 'सभी फ़िल्टर रीसेट करें' : 'Reset all filters'}
               >
-                Reset Filters
+                {isHindi ? 'फ़िल्टर रीसेट करें' : 'Reset Filters'}
               </button>
             )}
           </div>
@@ -447,14 +453,14 @@ export default function CsdProducts() {
 
         {loadingProducts ? (
           <div className="table-state-cell">
-            <Loader label="Synchronizing catalogue from database" />
+            <Loader label={isHindi ? 'डेटाबेस से कैटलॉग सिंक हो रहा है' : 'Synchronizing catalogue from database'} />
           </div>
         ) : productsList.length === 0 ? (
           <div className="table-state-cell">
             <div className="table-empty">
               <Package size={36} className="text-muted" />
-              <h4 className="table-empty-title">No products match filter</h4>
-              <p className="muted small">Try adjusting your category, OEM or search criteria</p>
+              <h4 className="table-empty-title">{isHindi ? 'फ़िल्टर से कोई उत्पाद मेल नहीं खाता' : 'No products match filter'}</h4>
+              <p className="muted small">{isHindi ? 'कृपया अपनी श्रेणी, OEM या खोज मानदंड बदलकर देखें' : 'Try adjusting your category, OEM or search criteria'}</p>
             </div>
           </div>
         ) : (
@@ -487,7 +493,7 @@ export default function CsdProducts() {
         }}
         onImport={importProductsExcel}
         templateUrl="/api/v1/products/import-template"
-        title="CSD Master Product & Pricing Excel Import"
+        title={isHindi ? 'सीएसडी मास्टर उत्पाद व मूल्य निर्धारण एक्सेल आयात' : 'CSD Master Product & Pricing Excel Import'}
       />
     </div>
   );

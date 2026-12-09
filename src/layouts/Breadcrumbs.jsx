@@ -3,10 +3,12 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ROLE_HOMES } from '../permissions/roles.js';
+import { useTranslation } from '../i18n/index.js';
 
 export default function Breadcrumbs({ customItems }) {
   const location = useLocation();
   const { role } = useAuth();
+  const { t } = useTranslation();
   const homePath = ROLE_HOMES[role] || '/beneficiary/dashboard';
 
   if (customItems && customItems.length > 0) {
@@ -16,7 +18,7 @@ export default function Breadcrumbs({ customItems }) {
           <li>
             <Link to={homePath} className="bc-home row align-center gap-1 small">
               <Home size={13} aria-hidden="true" />
-              <span>Dashboard</span>
+              <span>{t('common.nav.dashboard')}</span>
             </Link>
           </li>
           {customItems.map(([label, to], idx) => {
@@ -59,13 +61,13 @@ export default function Breadcrumbs({ customItems }) {
         <li>
           <Link to={homePath} className="bc-home row align-center gap-1 small">
             <Home size={13} aria-hidden="true" />
-            <span>Dashboard</span>
+            <span>{t('common.nav.dashboard')}</span>
           </Link>
         </li>
         {segments.slice(1).map((seg, idx) => {
           const isLast = idx === segments.length - 2;
           const looksLikeId = /^[a-f0-9]{24}$/i.test(seg) || /^[0-9a-f-]{32,36}$/i.test(seg) || /^\d{5,}$/.test(seg);
-          const formatted = looksLikeId ? 'Details' : seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+          const formatted = looksLikeId ? t('common.header.details') : seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
           return (
             <React.Fragment key={idx}>
               <li aria-hidden="true" className="bc-separator">

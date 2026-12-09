@@ -6,8 +6,10 @@ import DataTable from '../../components/common/DataTable.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
 import Button from '../../components/common/Button.jsx';
 import { useGetOrdersQuery } from '../../redux/api/demandApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function UrcOrders() {
+  const { t, isHindi } = useTranslation();
   const { data: ordersData, isLoading: loading, isFetching, refetch } = useGetOrdersQuery();
 
   const orders = Array.isArray(ordersData?.items)
@@ -18,17 +20,17 @@ export default function UrcOrders() {
 
   const columns = [
     {
-      header: 'Order Ref',
+      header: isHindi ? 'ऑर्डर संदर्भ' : 'Order Ref',
       accessor: 'orderNo',
       render: (r) => <span className="font-semibold text-brand">{r.orderNo || r._id}</span>,
     },
     {
-      header: 'Beneficiary',
+      header: isHindi ? 'लाभार्थी' : 'Beneficiary',
       accessor: 'beneficiaryId',
       render: (r) => (
         <div>
           <span className="font-semibold block">
-            {r.beneficiaryId?.name || r.beneficiaryId?.fullName || r.userId?.name || 'Applicant'}
+            {r.beneficiaryId?.name || r.beneficiaryId?.fullName || r.userId?.name || (isHindi ? 'आवेदक' : 'Applicant')}
           </span>
           {r.beneficiaryId?.cardId && (
             <span className="micro muted font-mono">{r.beneficiaryId.cardId}</span>
@@ -37,17 +39,17 @@ export default function UrcOrders() {
       ),
     },
     {
-      header: 'Item / Vehicle',
+      header: isHindi ? 'वाहन / उत्पाद' : 'Item / Vehicle',
       accessor: 'items',
       render: (r) => r.items?.[0]?.name || r.productName || 'AFD Product',
     },
     {
-      header: 'Dealer Showroom',
+      header: isHindi ? 'डीलर शोरूम' : 'Dealer Showroom',
       accessor: 'dealerId',
-      render: (r) => r.dealerId?.name || r.dealer || 'Authorized Dealership',
+      render: (r) => r.dealerId?.name || r.dealer || t('checkout.summary.authorizedDealerFallback'),
     },
     {
-      header: 'Status',
+      header: t('common.status'),
       accessor: 'status',
       render: (r) => <StatusBadge status={r.status} />,
     },
@@ -56,8 +58,8 @@ export default function UrcOrders() {
   return (
     <div className="urc-orders-page">
       <PageHeader
-        title="Unit Supply Orders Tracking"
-        subtitle="Track delivery execution for personnel under this unit canteen"
+        title={t('portals.urc.ordersTitle')}
+        subtitle={isHindi ? 'इस यूनिट कैंटीन के अंतर्गत कर्मियों के लिए डिलीवरी निष्पादन ट्रैक करें' : 'Track delivery execution for personnel under this unit canteen'}
         actions={
           <Button
             variant="outline"
@@ -66,7 +68,7 @@ export default function UrcOrders() {
             loading={isFetching}
             onClick={() => refetch()}
           >
-            Refresh
+            {t('common.refresh')}
           </Button>
         }
       />

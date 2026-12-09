@@ -1,25 +1,27 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, CheckCircle2 } from 'lucide-react';
+import { useTranslation } from '../../i18n/index.js';
 
 export function CheckoutBreadcrumbs() {
+  const { t } = useTranslation();
   const steps = [
-    { step: 1, label: 'Product Selection', state: 'completed' },
-    { step: 2, label: 'Eligibility Verified', state: 'completed' },
-    { step: 3, label: 'Demand Lodgement', state: 'current' },
-    { step: 4, label: 'Depot Approval', state: 'upcoming' },
-    { step: 5, label: 'Payment & Supply Order', state: 'upcoming' },
+    { step: 1, label: t('checkout.breadcrumbs.productSelection'), state: 'completed' },
+    { step: 2, label: t('checkout.breadcrumbs.eligibilityVerified'), state: 'completed' },
+    { step: 3, label: t('checkout.breadcrumbs.demandLodgement'), state: 'current' },
+    { step: 4, label: t('checkout.breadcrumbs.depotApproval'), state: 'upcoming' },
+    { step: 5, label: t('checkout.breadcrumbs.paymentAndSupplyOrder'), state: 'upcoming' },
   ];
 
   return (
     <>
       <nav aria-label="Breadcrumb" className="checkout-breadcrumb-nav">
         <ol className="checkout-breadcrumb-list">
-          <li><Link to="/" className="checkout-breadcrumb-link">Home</Link></li>
+          <li><Link to="/" className="checkout-breadcrumb-link">{t('checkout.breadcrumbs.home')}</Link></li>
           <li><ChevronRight size={13} /></li>
-          <li><Link to="/products" className="checkout-breadcrumb-link">Products</Link></li>
+          <li><Link to="/products" className="checkout-breadcrumb-link">{t('checkout.breadcrumbs.products')}</Link></li>
           <li><ChevronRight size={13} /></li>
-          <li><span aria-current="page" className="checkout-breadcrumb-active">Checkout</span></li>
+          <li><span aria-current="page" className="checkout-breadcrumb-active">{t('checkout.breadcrumbs.checkout')}</span></li>
         </ol>
       </nav>
 

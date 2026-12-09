@@ -1,13 +1,18 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { startDigiLocker } from '../../utils/digilocker.js';
+import { useTranslation } from '../../i18n/index.js';
 
 /**
  * "Sign in / Register with DigiLocker" button. Beneficiaries only.
  * mode: 'LOGIN' | 'REGISTER'
  */
 export default function DigiLockerButton({ mode = 'LOGIN', disabled = false, label }) {
-  const text = label || (mode === 'REGISTER' ? 'Register with DigiLocker' : 'Beneficiary: Sign in with DigiLocker');
+  const { isHindi } = useTranslation();
+  const defaultLabel = mode === 'REGISTER'
+    ? (isHindi ? 'डिजिलॉकर से पंजीकरण करें' : 'Register with DigiLocker')
+    : (isHindi ? 'लाभार्थी: डिजिलॉकर से लॉगिन करें' : 'Beneficiary: Sign in with DigiLocker');
+  const text = label || defaultLabel;
   return (
     <button
       type="button"

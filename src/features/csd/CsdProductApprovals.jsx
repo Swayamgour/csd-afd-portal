@@ -19,11 +19,12 @@ import {
   useApproveProductsManyMutation,
   useRejectProductMutation,
 } from '../../redux/api/productApprovalApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
 const TYPE_CHIPS = [
-  { key: '', label: 'All' },
-  { key: 'NEW', label: 'New products' },
-  { key: 'UPDATE', label: 'Price & image updates' },
+  { key: '', label: 'All', labelHi: 'सभी' },
+  { key: 'NEW', label: 'New products', labelHi: 'नए उत्पाद' },
+  { key: 'UPDATE', label: 'Price & image updates', labelHi: 'मूल्य व छवि अपडेट' },
 ];
 
 const Row = ({ label, children }) => (
@@ -50,29 +51,32 @@ const Thumbs = ({ urls = [] }) =>
 
 /** what the OEM changed (UPDATE) or the main facts of a new product (NEW) */
 function ReviewBody({ p }) {
+  const { isHindi } = useTranslation();
   const ap = p.approval || {};
   const ch = ap.pendingChanges || {};
   if (ap.type === 'UPDATE') {
     return (
       <div>
         <p className="small" style={{ marginTop: 0 }}>
-          The OEM changed the price / images of a live product. The product is Draft until you approve; on rejection it goes back with its old values.
+          {isHindi
+            ? 'OEM ने एक लाइव उत्पाद का मूल्य / छवियां बदली हैं। आपके अनुमोदन तक उत्पाद प्रारूप (Draft) में रहेगा; अस्वीकृति पर यह अपने पुराने मानों के साथ वापस चला जाएगा।'
+            : 'The OEM changed the price / images of a live product. The product is Draft until you approve; on rejection it goes back with its old values.'}
         </p>
-        {ch.price !== undefined && <Row label="CSD price">{formatCurrency(p.price)} → <b>{formatCurrency(ch.price)}</b></Row>}
-        {ch.mrp !== undefined && <Row label="Civil MRP">{p.mrp ? formatCurrency(p.mrp) : '—'} → <b>{formatCurrency(ch.mrp)}</b></Row>}
+        {ch.price !== undefined && <Row label={isHindi ? 'सीएसडी मूल्य' : 'CSD price'}>{formatCurrency(p.price)} → <b>{formatCurrency(ch.price)}</b></Row>}
+        {ch.mrp !== undefined && <Row label={isHindi ? 'नागरिक MRP' : 'Civil MRP'}>{p.mrp ? formatCurrency(p.mrp) : '—'} → <b>{formatCurrency(ch.mrp)}</b></Row>}
         {(ch.statePrices || []).map((r) => (
-          <Row key={r.state} label={`State price - ${r.state}`}>
-            Base {formatCurrency(r.basePrice)} · Sale <b>{formatCurrency(r.salePrice)}</b>{r.taxPercent ? ` · GST ${r.taxPercent}%` : ''}
+          <Row key={r.state} label={isHindi ? `राज्य मूल्य - ${r.state}` : `State price - ${r.state}`}>
+            {isHindi ? 'मूल' : 'Base'} {formatCurrency(r.basePrice)} · {isHindi ? 'विक्रय' : 'Sale'} <b>{formatCurrency(r.salePrice)}</b>{r.taxPercent ? ` · GST ${r.taxPercent}%` : ''}
           </Row>
         ))}
         {ch.images !== undefined && (
           <>
-            <Row label="Current images"><Thumbs urls={p.images?.length ? p.images : p.imageUrl ? [p.imageUrl] : []} /></Row>
-            <Row label="New images"><Thumbs urls={ch.images} /></Row>
+            <Row label={isHindi ? 'वर्तमान छवियां' : 'Current images'}><Thumbs urls={p.images?.length ? p.images : p.imageUrl ? [p.imageUrl] : []} /></Row>
+            <Row label={isHindi ? 'नई छवियां' : 'New images'}><Thumbs urls={ch.images} /></Row>
           </>
         )}
         {Array.isArray(ch.colors) && (
-          <Row label="Colour variants">
+          <Row label={isHindi ? 'रंग विकल्प' : 'Colour variants'}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {ch.colors.map((c, idx) => (
                 <div key={`${c.name}-${idx}`}>
@@ -88,20 +92,21 @@ function ReviewBody({ p }) {
   }
   return (
     <div>
-      <Row label="SKU / Index">{p.indexNo || p.sku}</Row>
-      <Row label="Category">{p.categoryId?.name}</Row>
-      <Row label="Variant / Fuel">{[p.variant, p.fuelType].filter(Boolean).join(' · ')}</Row>
-      <Row label="AFD type">{p.afdType}</Row>
-      <Row label="CSD price">{formatCurrency(p.price)}</Row>
-      <Row label="Civil MRP">{p.mrp ? formatCurrency(p.mrp) : '—'}</Row>
+      <Row label={isHindi ? 'SKU / इंडेक्स' : 'SKU / Index'}>{p.indexNo || p.sku}</Row>
+      <Row label={isHindi ? 'श्रेणी' : 'Category'}>{p.categoryId?.name}</Row>
+      <Row label={isHindi ? 'वेरिएंट / ईंधन' : 'Variant / Fuel'}>{[p.variant, p.fuelType].filter(Boolean).join(' · ')}</Row>
+      <Row label={isHindi ? 'AFD प्रकार' : 'AFD type'}>{p.afdType}</Row>
+      <Row label={isHindi ? 'सीएसडी मूल्य' : 'CSD price'}>{formatCurrency(p.price)}</Row>
+      <Row label={isHindi ? 'नागरिक MRP' : 'Civil MRP'}>{p.mrp ? formatCurrency(p.mrp) : '—'}</Row>
       <Row label="GST">{p.taxPercent !== undefined ? `${p.taxPercent}%` : '—'}</Row>
-      <Row label="Description">{p.description}</Row>
-      <Row label="Images"><Thumbs urls={p.images?.length ? p.images : p.imageUrl ? [p.imageUrl] : []} /></Row>
+      <Row label={isHindi ? 'विवरण' : 'Description'}>{p.description}</Row>
+      <Row label={isHindi ? 'छवियां' : 'Images'}><Thumbs urls={p.images?.length ? p.images : p.imageUrl ? [p.imageUrl] : []} /></Row>
     </div>
   );
 }
 
 export default function CsdProductApprovals() {
+  const { isHindi } = useTranslation();
   const [tab, setTab] = useState('PENDING');
   const [type, setType] = useState('');
   const [q, setQ] = useState('');
@@ -135,39 +140,49 @@ export default function CsdProductApprovals() {
   const doApprove = async (p, remarks) => {
     try {
       await approve({ id: p._id, remarks: remarks?.trim() || undefined }).unwrap();
-      say(p.approval?.type === 'UPDATE' ? `Update of "${p.name}" approved and live.` : `"${p.name}" approved - product is now active.`);
+      say(
+        p.approval?.type === 'UPDATE'
+          ? (isHindi ? `"${p.name}" का अपडेट स्वीकृत और लाइव हो गया।` : `Update of "${p.name}" approved and live.`)
+          : (isHindi ? `"${p.name}" स्वीकृत - उत्पाद अब सक्रिय है।` : `"${p.name}" approved - product is now active.`)
+      );
       closeReview();
     } catch (e) { setErr(getErrorMessage(e)); }
   };
   const doReject = async () => {
-    if (text.trim().length < 3) return setErr('Give the OEM a reason (min 3 characters).');
+    if (text.trim().length < 3) return setErr(isHindi ? 'OEM को कारण बताएं (न्यूनतम 3 अक्षर)।' : 'Give the OEM a reason (min 3 characters).');
     try {
       await reject({ id: open._id, reason: text.trim() }).unwrap();
-      say(`"${open.name}" rejected. The OEM has been told why.`);
+      say(isHindi ? `"${open.name}" अस्वीकृत किया गया। OEM को कारण बता दिया गया है।` : `"${open.name}" rejected. The OEM has been told why.`);
       closeReview();
     } catch (e) { setErr(getErrorMessage(e)); }
   };
   const doApproveAll = async () => {
     try {
       const r = await approveMany({ ids: items.map((i) => i._id) }).unwrap();
-      say(`${r.approved} approved${r.failed?.length ? `, ${r.failed.length} could not be approved` : ''}.`);
+      say(
+        isHindi
+          ? `${r.approved} स्वीकृत${r.failed?.length ? `, ${r.failed.length} स्वीकृत नहीं हो सके` : ''}।`
+          : `${r.approved} approved${r.failed?.length ? `, ${r.failed.length} could not be approved` : ''}.`
+      );
     } catch (e) { say(getErrorMessage(e)); }
     setConfirmAll(false);
   };
 
   const columns = [
     {
-      header: 'Product',
+      header: isHindi ? 'उत्पाद' : 'Product',
       accessor: 'name',
       render: (r) => <ProductCell product={r} />,
     },
     { header: 'OEM', accessor: 'oemId', render: (r) => r.oemId?.name || '—' },
     {
-      header: 'Request',
+      header: isHindi ? 'अनुरोध' : 'Request',
       accessor: 'approval',
       render: (r) => (
         <div>
-          <span className="badge status-badge">{r.approval?.type === 'UPDATE' ? 'Price / image update' : 'New product'}</span>
+          <span className="badge status-badge">
+            {r.approval?.type === 'UPDATE' ? (isHindi ? 'मूल्य / छवि अपडेट' : 'Price / image update') : (isHindi ? 'नया उत्पाद' : 'New product')}
+          </span>
           {r.approval?.type === 'UPDATE' && r.approval?.pendingChanges?.price !== undefined && (
             <div className="micro">{formatCurrency(r.price)} → <b>{formatCurrency(r.approval.pendingChanges.price)}</b></div>
           )}
@@ -176,36 +191,36 @@ export default function CsdProductApprovals() {
       ),
     },
     {
-      header: tab === 'PENDING' ? 'Requested' : 'Reviewed',
+      header: tab === 'PENDING' ? (isHindi ? 'अनुरोधित' : 'Requested') : (isHindi ? 'समीक्षित' : 'Reviewed'),
       accessor: 'createdAt',
       render: (r) => <span className="small">{formatDate(tab === 'PENDING' ? r.approval?.requestedAt : r.approval?.reviewedAt || r.approval?.requestedAt, true)}</span>,
     },
-    ...(tab === 'REJECTED' ? [{ header: 'Reason', accessor: 'remarks', render: (r) => <span className="small">{r.approval?.remarks || '—'}</span> }] : []),
+    ...(tab === 'REJECTED' ? [{ header: isHindi ? 'कारण' : 'Reason', accessor: 'remarks', render: (r) => <span className="small">{r.approval?.remarks || '—'}</span> }] : []),
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       render: (r) => (
         <div className="row gap-1">
-          <Button size="sm" variant="outline" icon={Eye} onClick={() => { setOpen(r); setMode(null); }}>Review</Button>
-          {tab === 'PENDING' && <Button size="sm" icon={CheckCircle2} loading={approving} onClick={() => doApprove(r)}>Approve</Button>}
+          <Button size="sm" variant="outline" icon={Eye} onClick={() => { setOpen(r); setMode(null); }}>{isHindi ? 'समीक्षा करें' : 'Review'}</Button>
+          {tab === 'PENDING' && <Button size="sm" icon={CheckCircle2} loading={approving} onClick={() => doApprove(r)}>{isHindi ? 'स्वीकृत करें' : 'Approve'}</Button>}
         </div>
       ),
     },
   ];
 
   const tabs = [
-    { id: 'PENDING', label: 'Waiting for approval', badge: summary?.PENDING?.total },
-    { id: 'REJECTED', label: 'Rejected', badge: summary?.REJECTED?.total },
-    { id: 'APPROVED', label: 'Approved', badge: summary?.APPROVED?.total },
+    { id: 'PENDING', label: isHindi ? 'अनुमोदन प्रतीक्षित' : 'Waiting for approval', badge: summary?.PENDING?.total },
+    { id: 'REJECTED', label: isHindi ? 'अस्वीकृत' : 'Rejected', badge: summary?.REJECTED?.total },
+    { id: 'APPROVED', label: isHindi ? 'स्वीकृत' : 'Approved', badge: summary?.APPROVED?.total },
   ];
 
   return (
     <div className="page-container">
       <PageHeader
-        title="Product Approvals"
-        subtitle="New products and price / image updates sent by OEMs. Nothing goes live until you approve it."
-        breadcrumbs={[{ label: 'CSD-HO Directorate', href: '/csd/dashboard' }, { label: 'Product Approvals' }]}
-        actions={<Button variant="outline" icon={RefreshCw} onClick={refetch} loading={isFetching}>Refresh</Button>}
+        title={isHindi ? 'उत्पाद अनुमोदन' : 'Product Approvals'}
+        subtitle={isHindi ? 'OEM द्वारा भेजे गए नए उत्पाद और मूल्य / छवि अपडेट। आपके अनुमोदन के बिना कुछ भी लाइव नहीं होता।' : 'New products and price / image updates sent by OEMs. Nothing goes live until you approve it.'}
+        breadcrumbs={[{ label: isHindi ? 'सीएसडी मुख्यालय निदेशालय' : 'CSD-HO Directorate', href: '/csd/dashboard' }, { label: isHindi ? 'उत्पाद अनुमोदन' : 'Product Approvals' }]}
+        actions={<Button variant="outline" icon={RefreshCw} onClick={refetch} loading={isFetching}>{isHindi ? 'रीफ़्रेश करें' : 'Refresh'}</Button>}
       />
 
       {toast && <div className="alert-banner success small mb-2" role="status">{toast}</div>}
@@ -214,16 +229,19 @@ export default function CsdProductApprovals() {
         <Tabs tabs={tabs} activeTab={tab} onChange={(t) => { setTab(t); setPage(1); }} />
 
         <div className="row gap-1 flex-wrap align-center" style={{ margin: '12px 0' }}>
-          {TYPE_CHIPS.map((c) => (
-            <button key={c.key} type="button" className={`btn sm ${type === c.key ? 'primary' : 'out'}`} onClick={() => { setType(c.key); setPage(1); }}>
-              {summary && c.key ? `${c.label} (${summary[tab]?.[c.key] ?? 0})` : c.label}
-            </button>
-          ))}
+          {TYPE_CHIPS.map((c) => {
+            const lbl = isHindi ? c.labelHi : c.label;
+            return (
+              <button key={c.key} type="button" className={`btn sm ${type === c.key ? 'primary' : 'out'}`} onClick={() => { setType(c.key); setPage(1); }}>
+                {summary && c.key ? `${lbl} (${summary[tab]?.[c.key] ?? 0})` : lbl}
+              </button>
+            );
+          })}
           <div className="bar-search" style={{ marginLeft: 'auto' }}>
-            <SearchInput value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search product, SKU…" debounceMs={300} />
+            <SearchInput value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={isHindi ? 'उत्पाद, SKU खोजें…' : 'Search product, SKU…'} debounceMs={300} />
           </div>
           {tab === 'PENDING' && items.length > 1 && (
-            <Button size="sm" icon={CheckCircle2} onClick={() => setConfirmAll(true)}>Approve all shown ({items.length})</Button>
+            <Button size="sm" icon={CheckCircle2} onClick={() => setConfirmAll(true)}>{isHindi ? `प्रदर्शित सभी स्वीकृत करें (${items.length})` : `Approve all shown (${items.length})`}</Button>
           )}
         </div>
 
@@ -231,8 +249,8 @@ export default function CsdProductApprovals() {
           columns={columns}
           data={items}
           loading={isLoading}
-          emptyTitle={tab === 'PENDING' ? 'Nothing is waiting for approval' : 'No products here'}
-          emptyText={tab === 'PENDING' ? 'New products and price / image updates from OEMs will appear here.' : 'Nothing matched this view.'}
+          emptyTitle={tab === 'PENDING' ? (isHindi ? 'अनुमोदन के लिए कुछ लंबित नहीं' : 'Nothing is waiting for approval') : (isHindi ? 'यहां कोई उत्पाद नहीं' : 'No products here')}
+          emptyText={tab === 'PENDING' ? (isHindi ? 'OEM से नए उत्पाद और मूल्य / छवि अपडेट यहां दिखाई देंगे।' : 'New products and price / image updates from OEMs will appear here.') : (isHindi ? 'इस दृश्य से कुछ भी मेल नहीं खाया।' : 'Nothing matched this view.')}
           pagination={{
             page: meta.page || page,
             totalPages: meta.totalPages || meta.pages || Math.ceil((meta.total || 0) / 15) || 1,
@@ -246,7 +264,7 @@ export default function CsdProductApprovals() {
       <Modal
         isOpen={Boolean(open)}
         onClose={closeReview}
-        title={open ? `${open.approval?.type === 'UPDATE' ? 'Review update' : 'Review new product'}: ${open.name}` : ''}
+        title={open ? `${open.approval?.type === 'UPDATE' ? (isHindi ? 'अपडेट की समीक्षा' : 'Review update') : (isHindi ? 'नए उत्पाद की समीक्षा' : 'Review new product')}: ${open.name}` : ''}
         subtitle={open ? `${open.oemId?.name || 'OEM'} · ${open.indexNo || open.sku}` : ''}
         maxWidth="720px"
         footer={
@@ -254,19 +272,19 @@ export default function CsdProductApprovals() {
             <div className="modal-footer-btns">
               {!mode && (
                 <>
-                  <Button variant="danger" icon={XCircle} onClick={() => { setMode('reject'); setErr(''); }}>Reject</Button>
-                  <Button icon={CheckCircle2} loading={approving} onClick={() => doApprove(open)}>Approve</Button>
+                  <Button variant="danger" icon={XCircle} onClick={() => { setMode('reject'); setErr(''); }}>{isHindi ? 'अस्वीकार करें' : 'Reject'}</Button>
+                  <Button icon={CheckCircle2} loading={approving} onClick={() => doApprove(open)}>{isHindi ? 'स्वीकृत करें' : 'Approve'}</Button>
                 </>
               )}
               {mode === 'reject' && (
                 <>
-                  <Button variant="outline" onClick={() => setMode(null)} disabled={rejecting}>Back</Button>
-                  <Button variant="danger" loading={rejecting} onClick={doReject}>Confirm reject</Button>
+                  <Button variant="outline" onClick={() => setMode(null)} disabled={rejecting}>{isHindi ? 'वापस' : 'Back'}</Button>
+                  <Button variant="danger" loading={rejecting} onClick={doReject}>{isHindi ? 'अस्वीकृति की पुष्टि करें' : 'Confirm reject'}</Button>
                 </>
               )}
             </div>
           ) : (
-            <Button variant="outline" onClick={closeReview}>Close</Button>
+            <Button variant="outline" onClick={closeReview}>{isHindi ? 'बंद करें' : 'Close'}</Button>
           )
         }
       >
@@ -274,11 +292,11 @@ export default function CsdProductApprovals() {
           <div>
             {err && <div className="alert-banner danger small mb-2" role="alert">{err}</div>}
             <ReviewBody p={open} />
-            {open.approval?.status === 'REJECTED' && <Row label="Rejection reason">{open.approval.remarks}</Row>}
+            {open.approval?.status === 'REJECTED' && <Row label={isHindi ? 'अस्वीकृति कारण' : 'Rejection reason'}>{open.approval.remarks}</Row>}
             {mode === 'reject' && (
               <div className="form-group" style={{ marginTop: 14 }}>
-                <label className="form-label" htmlFor="rej-reason">Reason for the OEM *</label>
-                <textarea id="rej-reason" className="form-control" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="What should the OEM correct?" />
+                <label className="form-label" htmlFor="rej-reason">{isHindi ? 'OEM के लिए कारण *' : 'Reason for the OEM *'}</label>
+                <textarea id="rej-reason" className="form-control" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={isHindi ? 'OEM को क्या सुधारना चाहिए?' : 'What should the OEM correct?'} />
               </div>
             )}
           </div>
@@ -291,9 +309,9 @@ export default function CsdProductApprovals() {
         onConfirm={doApproveAll}
         loading={approvingMany}
         variant="primary"
-        title="Approve all shown?"
-        message={`${items.length} request(s) on this page will be approved. New products go live and price / image updates are applied.`}
-        confirmLabel="Approve all"
+        title={isHindi ? 'प्रदर्शित सभी स्वीकृत करें?' : 'Approve all shown?'}
+        message={isHindi ? `इस पृष्ठ पर ${items.length} अनुरोध स्वीकृत किए जाएंगे। नए उत्पाद लाइव हो जाएंगे और मूल्य / छवि अपडेट लागू हो जाएंगे।` : `${items.length} request(s) on this page will be approved. New products go live and price / image updates are applied.`}
+        confirmLabel={isHindi ? 'सभी स्वीकृत करें' : 'Approve all'}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Mail, ShieldCheck, Clock, RefreshCw, AlertCircle, CheckCircle2, X } from 'lucide-react';
 import Loader from '../common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 /**
  * Dedicated CSD Email OTP Verification Modal
@@ -16,6 +17,7 @@ export default function EmailOtpModal({
   onResendOtp,
   isSubmitting = false
 }) {
+  const { isHindi } = useTranslation();
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const [activeDevOtp, setActiveDevOtp] = useState(devOtp || '');
   const [expiresAt, setExpiresAt] = useState(Date.now() + 5 * 60 * 1000);
@@ -262,10 +264,10 @@ export default function EmailOtpModal({
             </div>
             <div>
               <h3 className="csd-modal-title text-white">
-                Email Verification
+                {isHindi ? 'ईमेल सत्यापन' : 'Email Verification'}
               </h3>
               <span className="csd-otp-header-badge">
-                CSD AFD OTP Security
+                {isHindi ? 'सीएसडी एएफडी OTP सुरक्षा' : 'CSD AFD OTP Security'}
               </span>
             </div>
           </div>
@@ -274,7 +276,7 @@ export default function EmailOtpModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close modal"
+              aria-label={isHindi ? 'मॉडल बंद करें' : 'Close modal'}
               className="csd-otp-modal-close"
             >
               <X size={18} />
@@ -285,7 +287,7 @@ export default function EmailOtpModal({
         {/* Modal Body */}
         <div className="csd-otp-modal-body">
           <p className="small muted">
-            We have generated a 6-digit verification code and dispatched it to your official email:
+            {isHindi ? 'हमने 6-अंकीय सत्यापन कोड बनाया है और आपके आधिकारिक ईमेल पर भेजा है:' : 'We have generated a 6-digit verification code and dispatched it to your official email:'}
           </p>
           <div className="csd-otp-target-email">
             {email}
@@ -309,7 +311,7 @@ export default function EmailOtpModal({
           {activeDevOtp && (
             <div className="dev-otp" style={{ marginBottom: 0 }}>
               <span>
-                <b>Development OTP:</b>{' '}
+                <b>{isHindi ? 'डेवलपमेंट OTP:' : 'Development OTP:'}</b>{' '}
                 <span className="font-mono ls-wide text-sm font-bold">{activeDevOtp}</span>
               </span>
               <button
@@ -333,7 +335,7 @@ export default function EmailOtpModal({
                   inputsRef.current[Math.min(5, code.length - 1)]?.focus();
                 }}
               >
-                Auto Fill
+                {isHindi ? 'स्वतः भरें' : 'Auto Fill'}
               </button>
             </div>
           )}
@@ -342,7 +344,7 @@ export default function EmailOtpModal({
           <div className="fgrp">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
               <label className="small font-bold" style={{ margin: 0 }}>
-                ENTER 6-DIGIT VERIFICATION CODE
+                {isHindi ? '6-अंकीय सत्यापन कोड दर्ज करें' : 'ENTER 6-DIGIT VERIFICATION CODE'}
               </label>
               {digits.some((d) => d !== '') && (
                 <button
@@ -363,7 +365,7 @@ export default function EmailOtpModal({
                     padding: 0
                   }}
                 >
-                  Clear Code
+                  {isHindi ? 'कोड साफ़ करें' : 'Clear Code'}
                 </button>
               )}
             </div>
@@ -395,9 +397,9 @@ export default function EmailOtpModal({
                 <Clock size={15} />
                 <span>
                   {isExpired ? (
-                    <strong>Code Expired</strong>
+                    <strong>{isHindi ? 'कोड की समय-सीमा समाप्त' : 'Code Expired'}</strong>
                   ) : (
-                    <>Expires in: <strong className="csd-otp-timer-highlight">{formatTime(timeLeft)}</strong></>
+                    <>{isHindi ? 'समाप्ति:' : 'Expires in:'} <strong className="csd-otp-timer-highlight">{formatTime(timeLeft)}</strong></>
                   )}
                 </span>
               </div>
@@ -412,24 +414,15 @@ export default function EmailOtpModal({
                 {isSending ? <Loader variant="inline" size="sm" /> : <RefreshCw size={13} />}
                 <span>
                   {isSending
-                    ? 'Transmitting...'
+                    ? (isHindi ? 'भेजा जा रहा है...' : 'Transmitting...')
                     : resendCooldown > 0
-                    ? `Resend in ${resendCooldown}s`
-                    : 'Resend OTP'}
+                    ? (isHindi ? `${resendCooldown}s में पुनः भेजें` : `Resend in ${resendCooldown}s`)
+                    : (isHindi ? 'OTP पुनः भेजें' : 'Resend OTP')}
                 </span>
               </button>
             </div>
           </div>
 
-          {/* Workflow Explanation Banner */}
-          {/* <div className="csd-otp-statutory-notice">
-            <strong className="block text-navy mb-1">
-              Statutory Security Requirement
-            </strong>
-            Email verification confirms your official contact for supply order sanctions. Once verified, your profile will transition to <b>PENDING ADMIN APPROVAL</b> for rank entitlement validation.
-          </div> */}
-
-          {/* Action Buttons */}
           <div className="csd-otp-modal-actions">
             <button
               type="button"
@@ -437,7 +430,7 @@ export default function EmailOtpModal({
               disabled={isSubmitting}
               className="csd-otp-cancel-btn"
             >
-              Cancel / Edit Form
+              {isHindi ? 'रद्द करें / फ़ॉर्म संपादित करें' : 'Cancel / Edit Form'}
             </button>
 
             <button
@@ -448,12 +441,12 @@ export default function EmailOtpModal({
             >
               {isSubmitting ? (
                 <>
-                  <Loader variant="inline" size="sm" label="Completing Registration..." />
+                  <Loader variant="inline" size="sm" label={isHindi ? 'पंजीकरण पूरा किया जा रहा है...' : 'Completing Registration...'} />
                 </>
               ) : (
                 <>
                   <ShieldCheck size={18} />
-                  <span>Verify OTP & Register</span>
+                  <span>{isHindi ? 'OTP सत्यापित करें और पंजीकरण करें' : 'Verify OTP & Register'}</span>
                 </>
               )}
             </button>

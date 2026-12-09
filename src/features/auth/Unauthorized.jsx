@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft, Home } from 'lucide-react';
-
 import { useAuth } from '../../context/AuthContext.jsx';
 import { ROLE_HOMES } from '../../permissions/roles.js';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function Unauthorized() {
-  const { role, user } = useAuth();
+  const { role } = useAuth();
+  const { t } = useTranslation();
   const homePath = ROLE_HOMES[role] || '/';
 
   return (
@@ -15,19 +16,19 @@ export default function Unauthorized() {
         <div className="shield-icon-circle mx-auto mb-2 text-danger">
           <ShieldAlert size={48} />
         </div>
-        <h1 className="h2 mb-1">403 — Unauthorized Access</h1>
+        <h1 className="h2 mb-1">{t('auth.session.unauthorizedTitle')}</h1>
         <p className="muted small mb-3">
-          Your current security clearance ({role || 'Guest'}) does not possess authorization to view this internal administrative module or resource.
+          {t('auth.session.unauthorizedText', { role: role || 'Guest' })}
         </p>
 
         <div className="row justify-center gap-1">
           <Link to={homePath} className="btn">
             <Home size={16} />
-            <span>Return to Authorized Home</span>
+            <span>{t('auth.session.returnAuthorizedHome')}</span>
           </Link>
           <Link to="/login" className="btn out">
             <ArrowLeft size={16} />
-            <span>Switch Role / Re-login</span>
+            <span>{t('auth.session.switchRoleLogin')}</span>
           </Link>
         </div>
       </div>

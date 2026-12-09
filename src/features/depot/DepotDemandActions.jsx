@@ -16,12 +16,10 @@ import {
   depotCanApprove,
   depotCanStage1Approve,
 } from '../../utils/demandStatus.js';
+import { useTranslation } from '../../i18n/index.js';
 
-/**
- * Depot Manual actions for a demand: Summary, Notes, Payment Received By CSD,
- * Upload Local Supply Order, Approve (=> Supply Order Issued), Reject (=> refund).
- */
 export default function DepotDemandActions({ demand, onChanged }) {
+  const { isHindi } = useTranslation();
   const [modal, setModal] = useState(null);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
@@ -37,7 +35,7 @@ export default function DepotDemandActions({ demand, onChanged }) {
       close();
       onChanged && onChanged();
     } catch (e) {
-      setErr(getErrorMessage(e, 'Could not save payment details.'));
+      setErr(getErrorMessage(e, isHindi ? 'भुगतान विवरण सहेजा नहीं जा सका।' : 'Could not save payment details.'));
     } finally {
       setSaving(false);
     }
@@ -47,28 +45,28 @@ export default function DepotDemandActions({ demand, onChanged }) {
   return (
     <>
       <div className="row-actions">
-        <button className="btn out" style={btn} onClick={() => setModal('summary')}><Eye size={13} /> Summary</button>
-        <button className="btn out" style={btn} onClick={() => setModal('notes')}><MessageSquare size={13} /> Notes</button>
+        <button className="btn out" style={btn} onClick={() => setModal('summary')}><Eye size={13} /> {isHindi ? 'सारांश' : 'Summary'}</button>
+        <button className="btn out" style={btn} onClick={() => setModal('notes')}><MessageSquare size={13} /> {isHindi ? 'टिप्पणियां' : 'Notes'}</button>
         {depotCanRecordPayment(demand) && !hasPaymentDetails(demand) && (
-          <button className="btn" style={btn} onClick={() => setModal('payment')}><Banknote size={13} /> Record payment</button>
+          <button className="btn" style={btn} onClick={() => setModal('payment')}><Banknote size={13} /> {isHindi ? 'भुगतान दर्ज करें' : 'Record payment'}</button>
         )}
         {depotCanUploadSupplyOrder(demand) && (
           <button className="btn out" style={btn} onClick={() => setModal('upload')}>
-            <Upload size={13} /> {hasSupplyOrderDocs(demand) ? 'Replace supply order' : 'Upload supply order'}
+            <Upload size={13} /> {hasSupplyOrderDocs(demand) ? (isHindi ? 'सप्लाई ऑर्डर बदलें' : 'Replace supply order') : (isHindi ? 'सप्लाई ऑर्डर अपलोड' : 'Upload supply order')}
           </button>
         )}
         {(depotCanStage1Approve(demand) || depotCanRecordPayment(demand)) && (
           <button
             className="btn approve"
             style={btn}
-            title={depotCanApprove(demand) ? '' : 'Record payment details and upload supply order first'}
+            title={depotCanApprove(demand) ? '' : (isHindi ? 'पहले भुगतान विवरण दर्ज करें और सप्लाई ऑर्डर अपलोड करें' : 'Record payment details and upload supply order first')}
             onClick={() => setModal('approve')}
           >
-            <CheckCircle2 size={13} /> {depotCanStage1Approve(demand) ? 'Approve' : 'Approve & issue'}
+            <CheckCircle2 size={13} /> {depotCanStage1Approve(demand) ? (isHindi ? 'स्वीकृत करें' : 'Approve') : (isHindi ? 'स्वीकृत एवं जारी करें' : 'Approve & issue')}
           </button>
         )}
         {depotCanReject(demand) && (
-          <button className="btn reject" style={btn} onClick={() => setModal('reject')}><XCircle size={13} /> Reject</button>
+          <button className="btn reject" style={btn} onClick={() => setModal('reject')}><XCircle size={13} /> {isHindi ? 'अस्वीकार करें' : 'Reject'}</button>
         )}
       </div>
 

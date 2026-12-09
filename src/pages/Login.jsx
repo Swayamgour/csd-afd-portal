@@ -5,9 +5,11 @@ import OTPVerification from '../features/auth/OTPVerification.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getRoleNavigatePath, isPathAllowedForRole } from '../permissions/roles.js';
 import AuthArt from './AuthArt';
+import { useTranslation } from '../i18n/index.js';
 
 export default function Login() {
   const { isAuthenticated, user, loading } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [step, setStep] = useState('login'); // 'login' | 'otp'
   const [sessionData, setSessionData] = useState(null);
@@ -31,8 +33,8 @@ export default function Login() {
   return (
     <div className="wrap auth">
       <AuthArt
-        title="Welcome back to CSD AFD."
-        text="Sign in with your User ID and password to place demands, track orders and pay in one place."
+        title={t('auth.login.artTitle')}
+        text={t('auth.login.artText')}
       />
 
       {step === 'login' ? (

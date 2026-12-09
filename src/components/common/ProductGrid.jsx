@@ -3,6 +3,7 @@ import { Tag } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters.js';
 import Badge from './Badge.jsx';
 import Loader from './Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 
 export const FALLBACK_IMG = '/assets/maruti1.png';
@@ -106,17 +107,20 @@ export default function ProductGrid({
   loading = false,
   fallback,
   renderActions,
-  emptyTitle = 'No products found',
-  emptyText = 'Try adjusting your search query or category filter.'
+  emptyTitle,
+  emptyText
 }) {
-  if (loading) return <Loader label="Loading catalogue..." />;
+  const { isHindi } = useTranslation();
+  const resolvedEmptyTitle = emptyTitle || (isHindi ? 'कोई उत्पाद नहीं मिला' : 'No products found');
+  const resolvedEmptyText = emptyText || (isHindi ? 'अपनी खोज या श्रेणी फ़िल्टर बदलकर देखें।' : 'Try adjusting your search query or category filter.');
+  if (loading) return <Loader label={isHindi ? 'कैटलॉग लोड हो रहा है...' : 'Loading catalogue...'} />;
 
   if (!products.length) {
     return (
       <div className="catalog-empty">
         <Tag size={36} aria-hidden="true" />
-        <h4>{emptyTitle}</h4>
-        <p className="muted small">{emptyText}</p>
+        <h4>{resolvedEmptyTitle}</h4>
+        <p className="muted small">{resolvedEmptyText}</p>
       </div>
     );
   }
@@ -153,7 +157,7 @@ export default function ProductGrid({
 
               <div className="catalog-card-price">
                 <div>
-                  <span className="catalog-card-price-label">CSD Concession Price</span>
+                  <span className="catalog-card-price-label">{isHindi ? 'सीएसडी रियायती मूल्य' : 'CSD Concession Price'}</span>
                   <span className="catalog-price catalog-price-lg">{formatCurrency(csd)}</span>
                 </div>
                 {/* {savings > 0 && (

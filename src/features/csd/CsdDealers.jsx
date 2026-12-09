@@ -9,8 +9,10 @@ import Button from '../../components/common/Button.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useGetDealersQuery, useGetOemsQuery, useUpdateDealerMutation } from '../../redux/api/orgApi.js';
 import Loader from '../../components/common/Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export default function CsdDealers() {
+  const { isHindi } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -43,9 +45,13 @@ export default function CsdDealers() {
         id: dealer._id || dealer.id,
         active: nextActive,
       }).unwrap();
-      showToast(`Dealership "${dealer.name}" is now ${nextActive ? 'ACTIVE' : 'INACTIVE'}.`);
+      showToast(
+        isHindi
+          ? `डीलरशिप "${dealer.name}" अब ${nextActive ? 'सक्रिय' : 'निष्क्रिय'} है।`
+          : `Dealership "${dealer.name}" is now ${nextActive ? 'ACTIVE' : 'INACTIVE'}.`
+      );
     } catch (err) {
-      showToast('⚠️ ' + (err?.data?.message || err.message || 'Failed to toggle status'));
+      showToast('⚠️ ' + (err?.data?.message || err.message || (isHindi ? 'स्थिति बदलने में विफल' : 'Failed to toggle status')));
     }
   };
 
@@ -71,7 +77,7 @@ export default function CsdDealers() {
 
   const columns = [
     {
-      header: 'Showroom / Dealership',
+      header: isHindi ? 'शोरूम / डीलरशिप' : 'Showroom / Dealership',
       accessor: 'name',
       render: (row) => (
         <div>
@@ -83,7 +89,7 @@ export default function CsdDealers() {
     },
 
     {
-      header: 'Dealer Code',
+      header: isHindi ? 'डीलर कोड' : 'Dealer Code',
       accessor: 'code',
       render: (row) => (
         <span className="csd-code-badge">
@@ -111,7 +117,7 @@ export default function CsdDealers() {
     },
 
     {
-      header: 'Jurisdiction & City',
+      header: isHindi ? 'क्षेत्राधिकार व शहर' : 'Jurisdiction & City',
       accessor: 'city',
       render: (row) => (
         <div>
@@ -127,12 +133,12 @@ export default function CsdDealers() {
     },
 
     {
-      header: 'Contact Person',
+      header: isHindi ? 'संपर्क व्यक्ति' : 'Contact Person',
       accessor: 'person',
       render: (row) => (
         <div>
           <span className="csd-contact-name">
-            {row.person || 'Nodal Officer'}
+            {row.person || (isHindi ? 'नोडल अधिकारी' : 'Nodal Officer')}
           </span>
 
           <span className="csd-contact-phone">
@@ -143,7 +149,7 @@ export default function CsdDealers() {
     },
 
     {
-      header: 'Status',
+      header: isHindi ? 'स्थिति' : 'Status',
       accessor: 'active',
       render: (row) => (
         <span
@@ -153,13 +159,13 @@ export default function CsdDealers() {
  : 'csd-badge-inactive'
  }
         >
-          {row.active ? 'ACTIVE' : 'INACTIVE'}
+          {row.active ? (isHindi ? 'सक्रिय' : 'ACTIVE') : (isHindi ? 'निष्क्रिय' : 'INACTIVE')}
         </span>
       ),
     },
 
     {
-      header: 'Actions',
+      header: isHindi ? 'कार्रवाई' : 'Actions',
       accessor: '_id',
       render: (row) => (
         <div className="csd-action-row">
@@ -167,7 +173,7 @@ export default function CsdDealers() {
             type="button"
             onClick={() => navigate('/csd/dealer-products')}
             className="csd-btn-action-view"
-            title="Authorize Products (DealerProduct Matrix)"
+            title={isHindi ? 'उत्पाद अधिकृत करें (DealerProduct मैट्रिक्स)' : 'Authorize Products (DealerProduct Matrix)'}
             style={{
               color: '#047857',
               borderColor: '#a7f3d0',
@@ -175,27 +181,27 @@ export default function CsdDealers() {
             }}
           >
             <ShieldCheck size={13} />
-            Products
+            {isHindi ? 'उत्पाद' : 'Products'}
           </button>
 
           <button
             type="button"
             onClick={() => navigate(`/csd/dealers/${row._id || row.id}`)}
             className="csd-btn-action-view"
-            title="Inspect Dealership"
+            title={isHindi ? 'डीलरशिप देखें' : 'Inspect Dealership'}
           >
             <Eye size={13} />
-            View
+            {isHindi ? 'देखें' : 'View'}
           </button>
 
           <button
             type="button"
             onClick={() => navigate(`/csd/dealers/${row._id || row.id}/edit`)}
             className="csd-btn-action-edit"
-            title="Edit Details"
+            title={isHindi ? 'विवरण संपादित करें' : 'Edit Details'}
           >
             <Edit2 size={13} />
-            Edit
+            {isHindi ? 'संपादित करें' : 'Edit'}
           </button>
 
           <button
@@ -207,7 +213,7 @@ export default function CsdDealers() {
  : 'csd-btn-action-view'
  }
           >
-            {row.active ? 'Deactivate' : 'Activate'}
+            {row.active ? (isHindi ? 'निष्क्रिय करें' : 'Deactivate') : (isHindi ? 'सक्रिय करें' : 'Activate')}
           </button>
         </div>
       ),
@@ -224,31 +230,31 @@ export default function CsdDealers() {
       )}
 
       <PageHeader
-        title="Authorized Dealership Network"
-        subtitle="Zero-handling fee delivery showrooms affiliated with authorized OEM manufacturers"
-        breadcrumbs={[{ label: 'Catalog Master', href: '/csd/products' }, { label: 'Dealers' }]}
+        title={isHindi ? 'अधिकृत डीलरशिप नेटवर्क' : 'Authorized Dealership Network'}
+        subtitle={isHindi ? 'अधिकृत OEM निर्माताओं से संबद्ध शून्य-हैंडलिंग शुल्क डिलीवरी शोरूम' : 'Zero-handling fee delivery showrooms affiliated with authorized OEM manufacturers'}
+        breadcrumbs={[{ label: isHindi ? 'कैटलॉग मास्टर' : 'Catalog Master', href: '/csd/products' }, { label: isHindi ? 'डीलर' : 'Dealers' }]}
         actions={
           <div className="csd-toolbar-actions">
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={refreshing}>
               {refreshing ? <Loader variant="inline" size="sm" className="mr-xs" /> : <RefreshCw size={14} className="mr-xs" />}
-              {refreshing ? 'Syncing...' : 'Sync Dealers'}
+              {refreshing ? (isHindi ? 'सिंक हो रहा है...' : 'Syncing...') : (isHindi ? 'डीलर सिंक करें' : 'Sync Dealers')}
             </Button>
             <Button variant="primary" size="sm" onClick={() => navigate('/csd/dealers/new')}>
-              <Plus size={14} className="mr-xs" /> Add New Dealer
+              <Plus size={14} className="mr-xs" /> {isHindi ? 'नया डीलर जोड़ें' : 'Add New Dealer'}
             </Button>
           </div>
         }
       />
 
       <Card
-        title="Dealer Network Roster"
-        subtitle="Empaneled delivery points across all national price zones"
+        title={isHindi ? 'डीलर नेटवर्क रोस्टर' : 'Dealer Network Roster'}
+        subtitle={isHindi ? 'सभी राष्ट्रीय मूल्य क्षेत्रों में सूचीबद्ध डिलीवरी बिंदु' : 'Empaneled delivery points across all national price zones'}
         actions={
           <div className="csd-search-wrap">
             <Search size={14} className="csd-search-icon-pos" />
             <input
               type="text"
-              placeholder="Search dealer name, city, OEM..."
+              placeholder={isHindi ? 'डीलर नाम, शहर, OEM खोजें...' : 'Search dealer name, city, OEM...'}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -277,7 +283,7 @@ export default function CsdDealers() {
               setPage(1);
             },
           }}
-          emptyText="No dealerships registered yet. Click 'Add New Dealer' to register."
+          emptyText={isHindi ? "अभी तक कोई डीलरशिप पंजीकृत नहीं है। पंजीकृत करने के लिए 'नया डीलर जोड़ें' पर क्लिक करें।" : "No dealerships registered yet. Click 'Add New Dealer' to register."}
         />
       </Card>
 

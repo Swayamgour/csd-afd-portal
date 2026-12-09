@@ -4,14 +4,16 @@ import Card from '../../components/common/Card.jsx';
 import Badge from '../../components/common/Badge.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useGetDepotByIdQuery, useGetUrcsQuery } from '../../redux/api/orgApi.js';
+import { useTranslation } from '../../i18n/index.js';
 
-function formatDate(value) {
+function formatDate(value, locale = 'en-IN') {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('en-IN');
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(locale);
 }
 
 export default function DepotProfile() {
+  const { t, locale, isHindi } = useTranslation();
   const { user } = useAuth();
   const depotId = typeof user?.depotId === 'object' ? user.depotId?._id : user?.depotId;
   const fallbackDepot = user?.depotDetails || (typeof user?.depotId === 'object' ? user.depotId : null);
@@ -82,60 +84,60 @@ export default function DepotProfile() {
   return (
     <div className="depot-profile-page">
       <PageHeader
-        title="Regional Depot Profile & Authority"
-        subtitle="Command jurisdiction, Price Zone mapping, and operational parameters"
+        title={isHindi ? 'क्षेत्रीय डिपो प्रोफ़ाइल एवं अधिकार क्षेत्र' : 'Regional Depot Profile & Authority'}
+        subtitle={isHindi ? 'कमांड क्षेत्राधिकार, मूल्य क्षेत्र मानचित्रण और परिचालन मापदंड' : 'Command jurisdiction, Price Zone mapping, and operational parameters'}
       />
 
       {isLoading && !depot && (
-        <Card title="Loading Profile">
-          <p className="small muted mb-0">Fetching live depot details...</p>
+        <Card title={isHindi ? 'प्रोफ़ाइल लोड हो रही है' : 'Loading Profile'}>
+          <p className="small muted mb-0">{isHindi ? 'लाइव डिपो विवरण लाया जा रहा है...' : 'Fetching live depot details...'}</p>
         </Card>
       )}
 
       {isError && (
-        <Card title="Sync Notice">
+        <Card title={isHindi ? 'सिंक सूचना' : 'Sync Notice'}>
           <div className="kv-row between small">
             <span className="muted">
-              Unable to refresh full depot record from server; showing session details where available.
+              {isHindi ? 'सर्वर से पूर्ण डिपो रिकॉर्ड रीफ्रेश करने में असमर्थ; सत्र विवरण दिखाया जा रहा है।' : 'Unable to refresh full depot record from server; showing session details where available.'}
             </span>
             <button type="button" className="btn btn-sm btn-outline" onClick={() => refetch()}>
-              Retry
+              {t('common.retry')}
             </button>
           </div>
         </Card>
       )}
 
       <div className="grid-2-col gap-2">
-        <Card title="Depot Command Details">
+        <Card title={isHindi ? 'डिपो कमांड विवरण' : 'Depot Command Details'}>
           <div className="info-kv-list">
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Depot Designation:</span>
+              <span className="muted">{isHindi ? 'डिपो पदनाम:' : 'Depot Designation:'}</span>
               <span className="font-semibold">{depotName}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Depot Code:</span>
+              <span className="muted">{isHindi ? 'डिपो कोड:' : 'Depot Code:'}</span>
               <span className="font-mono font-bold text-brand">{depotCode}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Operational Status:</span>
+              <span className="muted">{isHindi ? 'परिचालन स्थिति:' : 'Operational Status:'}</span>
               <Badge variant={isActive ? 'success' : 'neutral'}>
-                {isActive ? 'Active' : 'Inactive'}
+                {isActive ? t('common.active') : t('common.inactive')}
               </Badge>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Officer-in-Charge:</span>
+              <span className="muted">{isHindi ? 'प्रभारी अधिकारी:' : 'Officer-in-Charge:'}</span>
               <span className="font-semibold">{officerName}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Official Email:</span>
+              <span className="muted">{isHindi ? 'आधिकारिक ईमेल:' : 'Official Email:'}</span>
               <span>{officialEmail}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Phone / Helpline:</span>
+              <span className="muted">{isHindi ? 'फ़ोन / हेल्पलाइन:' : 'Phone / Helpline:'}</span>
               <span>{officialPhone}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">City / State:</span>
+              <span className="muted">{isHindi ? 'शहर / राज्य:' : 'City / State:'}</span>
               <span>
                 {locationCity !== '—' || locationState !== '—'
                   ? `${locationCity}, ${locationState}`
@@ -143,57 +145,57 @@ export default function DepotProfile() {
               </span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Pincode:</span>
+              <span className="muted">{isHindi ? 'पिनकोड:' : 'Pincode:'}</span>
               <span className="font-mono">{locationPincode}</span>
             </div>
             <div className="kv-row between small py-tight">
-              <span className="muted">Depot Address:</span>
+              <span className="muted">{isHindi ? 'डिपो पता:' : 'Depot Address:'}</span>
               <span className="text-right">{locationAddress}</span>
             </div>
           </div>
         </Card>
 
-        <Card title="Jurisdiction & URC Mapping">
+        <Card title={isHindi ? 'क्षेत्राधिकार एवं यूआरसी मानचित्रण' : 'Jurisdiction & URC Mapping'}>
           <div className="info-kv-list mb-2">
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Price Zone:</span>
+              <span className="muted">{isHindi ? 'मूल्य क्षेत्र:' : 'Price Zone:'}</span>
               <span className="font-semibold">{zoneName}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Price Zone Code:</span>
+              <span className="muted">{isHindi ? 'मूल्य क्षेत्र कोड:' : 'Price Zone Code:'}</span>
               <span className="font-mono">{zoneCode}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Zone Status:</span>
+              <span className="muted">{isHindi ? 'ज़ोन स्थिति:' : 'Zone Status:'}</span>
               {priceZone ? (
                 <Badge variant={priceZone.active !== false ? 'success' : 'neutral'}>
-                  {priceZone.active !== false ? 'Active' : 'Inactive'}
+                  {priceZone.active !== false ? t('common.active') : t('common.inactive')}
                 </Badge>
               ) : (
                 <span>—</span>
               )}
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Covered States:</span>
+              <span className="muted">{isHindi ? 'आच्छादित राज्य:' : 'Covered States:'}</span>
               <span>{coveredStates.length > 0 ? coveredStates.join(', ') : '—'}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Attached URCs:</span>
+              <span className="muted">{isHindi ? 'संबद्ध यूआरसी:' : 'Attached URCs:'}</span>
               <span className="font-semibold">{resolvedUrcs.length}</span>
             </div>
             <div className="kv-row between small py-tight border-bottom">
-              <span className="muted">Created:</span>
-              <span>{formatDate(depot?.createdAt)}</span>
+              <span className="muted">{isHindi ? 'निर्मित तिथि:' : 'Created:'}</span>
+              <span>{formatDate(depot?.createdAt, locale)}</span>
             </div>
             <div className="kv-row between small py-tight">
-              <span className="muted">Last Updated:</span>
-              <span>{formatDate(depot?.updatedAt)}</span>
+              <span className="muted">{isHindi ? 'अंतिम अपडेट:' : 'Last Updated:'}</span>
+              <span>{formatDate(depot?.updatedAt, locale)}</span>
             </div>
           </div>
 
           {resolvedUrcs.length > 0 && (
             <div className="mb-2">
-              <div className="small muted mb-1">Attached URC Units:</div>
+              <div className="small muted mb-1">{isHindi ? 'संबद्ध यूआरसी इकाइयां:' : 'Attached URC Units:'}</div>
               <div className="flex flex-wrap gap-1">
                 {resolvedUrcs.map((urc) => (
                   <Badge key={urc.id} variant="info">
@@ -205,10 +207,9 @@ export default function DepotProfile() {
           )}
 
           <p className="small muted mb-0">
-            This depot exercises sanction authority for{' '}
-            {resolvedUrcs.length > 0 ? `${resolvedUrcs.length} attached URC(s)` : 'all assigned URCs'}{' '}
-            within {coveredStates.length > 0 ? coveredStates.join(', ') : locationState}
-            {zoneName !== '—' ? ` (${zoneName})` : ''}.
+            {isHindi
+              ? `यह डिपो ${coveredStates.length > 0 ? coveredStates.join(', ') : locationState}${zoneName !== '—' ? ` (${zoneName})` : ''} के अंतर्गत ${resolvedUrcs.length > 0 ? `${resolvedUrcs.length} संबद्ध यूआरसी` : 'सभी आवंटित यूआरसी'} के लिए स्वीकृति अधिकार रखता है।`
+              : `This depot exercises sanction authority for ${resolvedUrcs.length > 0 ? `${resolvedUrcs.length} attached URC(s)` : 'all assigned URCs'} within ${coveredStates.length > 0 ? coveredStates.join(', ') : locationState}${zoneName !== '—' ? ` (${zoneName})` : ''}.`}
           </p>
         </Card>
       </div>

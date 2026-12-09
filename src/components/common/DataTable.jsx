@@ -4,17 +4,21 @@ import {
 } from 'lucide-react';
 import Pagination from './Pagination.jsx';
 import Loader from './Loader.jsx';
+import { useTranslation } from '../../i18n/index.js';
 
 export function DataTable({
   columns = [],
   data = [],
   loading = false,
-  emptyTitle = 'No records found',
-  emptyText = 'There are no items to display matching the criteria.',
+  emptyTitle,
+  emptyText,
   pagination, // { page, totalPages, pages, totalItems, total, onPageChange, pageSize, onPageSizeChange }
   onRowClick,
   className = ''
 }) {
+  const { t, isHindi } = useTranslation();
+  const resolvedEmptyTitle = emptyTitle || (isHindi ? 'कोई अभिलेख नहीं मिला' : 'No records found');
+  const resolvedEmptyText = emptyText || (isHindi ? 'मापदंड से मेल खाने वाला कोई विवरण उपलब्ध नहीं है।' : 'There are no items to display matching the criteria.');
   const currentPage = Number(pagination?.page) || 1;
   const pageSize = Number(pagination?.pageSize) || 15;
   const totalItems = Number(pagination?.totalItems ?? pagination?.total ?? data.length) || 0;
@@ -41,7 +45,7 @@ export function DataTable({
             {loading ? (
               <tr>
                 <td colSpan={columns.length} className="table-state-cell">
-                  <Loader label="Loading records" />
+                  <Loader label={isHindi ? 'अभिलेख लोड हो रहे हैं' : 'Loading records'} />
                 </td>
               </tr>
             ) : data.length === 0 ? (
@@ -49,8 +53,8 @@ export function DataTable({
                 <td colSpan={columns.length} className="table-state-cell">
                   <div className="table-empty">
                     <SearchX size={32} className="text-muted" aria-hidden="true" />
-                    <h4>{emptyTitle}</h4>
-                    <p className="muted small">{emptyText}</p>
+                    <h4>{resolvedEmptyTitle}</h4>
+                    <p className="muted small">{resolvedEmptyText}</p>
                   </div>
                 </td>
               </tr>
@@ -77,14 +81,15 @@ export function DataTable({
         <div className="table-pagination-footer between">
           <div className="flex items-center gap-3">
             <span className="small muted">
-              Showing <b>{startItem}</b>–<b>{endItem}</b> of <b>{totalItems}</b> records
-              {totalPages > 1 && (
-                <> (Page <b>{currentPage}</b> of <b>{totalPages}</b>)</>
+              {isHindi ? (
+                <>कुल <b>{totalItems}</b> में से <b>{startItem}</b>–<b>{endItem}</b> दर्शाया जा रहा है{totalPages > 1 && <> (पृष्ठ <b>{currentPage}</b> / <b>{totalPages}</b>)</>}</>
+              ) : (
+                <>Showing <b>{startItem}</b>–<b>{endItem}</b> of <b>{totalItems}</b> records{totalPages > 1 && <> (Page <b>{currentPage}</b> of <b>{totalPages}</b>)</>}</>
               )}
             </span>
             {pagination.onPageSizeChange && (
               <div className="per-page small muted">
-                <span>Per page:</span>
+                <span>{isHindi ? 'प्रति पृष्ठ:' : 'Per page:'}</span>
                 <select
                   className="form-control"
                   value={pageSize}
