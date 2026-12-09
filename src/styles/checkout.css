@@ -927,7 +927,7 @@
 .btn-action-notes {
   border: none;
   border-radius: 4px;
-  padding: 10px   10px;
+  padding: 10px 10px;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -1310,9 +1310,7 @@
   color: var(--color-slate-900);
 }
 
-/* 8. Online Payment Gateway (Razorpay Simulator) Styles */
-
-/* 9. Product Details Page (Procurement Form) Classes */
+/* 8. Product Details Page (Procurement Form) Classes */
 .pdp-eyebrow-row {
   display: flex;
   align-items: center;
@@ -1538,9 +1536,7 @@
   background: var(--color-white);
 }
 
-/* 11. Accessibility Font Size Resizer Controller (| A- A A+ |) */
-
-/* 12. Product Display, Range Sliders & Storefront Interactive Controls */
+/* 10. Product Display, Range Sliders & Storefront Interactive Controls */
 .range input[type="range"].range-pct-0 {
   --pct: 0%;
 }

@@ -860,8 +860,6 @@ section.hero {
     transform: rotate(45deg)
 }
 
-/* ---------- perks ---------- */
-
 /* ---------- section headers ---------- */
 .sec-h {
     display: flex;
@@ -1903,8 +1901,6 @@ article.card .card-body {
 .brands small {
     color: var(--muted)
 }
-
-/* ---------- news ---------- */
 
 /* ---------- product detail ---------- */
 .pdp-top {
@@ -2970,13 +2966,8 @@ article.card .card-body {
     }
 }
 
-/* ---------- captcha (login + register) ---------- */
-
-/* ---------- register ---------- */
-
 /* =====================================================================
    Auth pages (Login + Register) – shared split-screen design.
-   Paste at the END of your main stylesheet (replaces register-additions.css).
    ===================================================================== */
 
 .auth,
@@ -3183,16 +3174,7 @@ article.card .card-body {
 /* register sections */
 .reg-warn {
     color: var(--red);
-    /* background: #fff4f2;
-  */
-    /* border: 1px solid #f4c7c3;
-  */
-    /* border-left: 4px solid var(--red);
-  */
-    color: var(--red);
     border-radius: 12px;
-    /* padding: .7rem .9rem;
-  */
     font-size: .84rem;
     font-weight: 500;
     margin-top: .6rem;
@@ -3295,9 +3277,7 @@ article.card .card-body {
 }
 
 /* =====================================================================
-   News & notices – new design.
-   Paste at the END of your main stylesheet.
-   (The old .nw-* rules are no longer used; you can delete that block.)
+   News & notices
    ===================================================================== */
 
 .news-grid {
@@ -3670,18 +3650,9 @@ article.card .card-body {
 
     section.hero {
         min-height: 250px;
-        /* margin:1rem;
-  */
-        ;
         width: calc(100% - 2rem);
-        /* left + right 1rem, perks cards ke saath aligned */
-        min-height: 250px;
         margin: 1rem auto 1.5rem;
     }
-
-
-
-    /* baaki rules same rehne do */
 }
 
 @media (max-width: 640px) {
@@ -5282,14 +5253,6 @@ svg.h-12,
     height: 3rem !important;
 }
 
-.w-12 {
-    width: 3rem !important;
-}
-
-.h-12 {
-    height: 3rem !important;
-}
-
 /* Form Group & Input System */
 .fgrp {
     display: flex !important;
@@ -5399,8 +5362,6 @@ img.product-table-thumb {
     flex-shrink: 0 !important;
     display: block !important;
 }
-
-/* Catalogue Filter Bar */
 
 /* File Upload Dropzone */
 .file-dropzone {
@@ -6468,11 +6429,7 @@ img.product-table-thumb {
     color: #991b1b;
 }
 
-/* OTP step: .logincard input rule (width:100%, padding, border) digit boxes ko tod rahi thi.
-   Yahan higher specificity se 6 boxes ek row mein fix kiye hain. */
-
-/* OTP step: .logincard input rule (width:100%, padding, border) digit boxes ko tod rahi thi.
-   Yahan higher specificity se 6 boxes ek row mein fix kiye hain. */
+/* OTP step: ensure 6 digit boxes stay in one row with higher specificity over .logincard input */
 
 .authcard .otp-inputs-row {
     flex-direction: row;
@@ -7438,18 +7395,6 @@ img.product-table-thumb {
     --av-muted: #5a6785;
     --av-line: #dfe5f0;
 }
-
-/* ---------- Left panel ---------- */
-
-/* ---------- Right panel ---------- */
-
-/* Input: icon + text + optional action, all in one flex row = always aligned */
-
-/* Captcha: [code][refresh][input] */
-
-/* Submit */
-
-/* Banners + role chip */
 
 .av2-role-chip {
     display: inline-flex;
