@@ -17,24 +17,24 @@ export function EligibilityModal({
   const type = eligibilityResult?.type;
 
   return (
-    <div className="csd-modal-backdrop" onClick={onClose}>
-      <div className="csd-modal-window" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop admin-portal" onClick={onClose}>
+      <div className="modal-container" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className={`csd-modal-header ${isEligible ? 'eligibility-header-eligible' : 'eligibility-header-ineligible'}`}>
+        <div className={`modal-header ${isEligible ? 'eligibility-header-eligible' : 'eligibility-header-ineligible'}`}>
           <div className="row align-center gap-1">
             {isEligible ? (
               <CheckCircle2 size={22} color="#16a34a" />
             ) : (
               <ShieldAlert size={22} color="#e11d48" />
             )}
-            <h3 className="csd-modal-title">
+            <h3 className="modal-title">
               {isHindi ? 'पात्रता सत्यापन' : 'Eligibility Validation'}
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="csd-modal-close-btn"
+            className="modal-close-btn"
             aria-label={t('common.close')}
           >
             <X size={18} />
@@ -42,7 +42,7 @@ export function EligibilityModal({
         </div>
 
         {/* Body matching Fig. 9 and Fig. 11 */}
-        <div className="csd-modal-body eligibility-body-center">
+        <div className="modal-body eligibility-body-center">
           {isEligible ? (
             <div>
               <div className="eligibility-icon-circle-eligible">
@@ -98,7 +98,7 @@ export function EligibilityModal({
         </div>
 
         {/* Footer */}
-        <div className="csd-modal-footer eligibility-footer-split">
+        <div className="modal-footer eligibility-footer-split">
           <button
             type="button"
             onClick={onClose}

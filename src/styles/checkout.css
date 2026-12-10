@@ -695,114 +695,6 @@
   cursor: not-allowed;
 }
 
-/* 3. Modals Design System (Enterprise / CSD Style) */
-.csd-modal-backdrop,
-.csd-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 99999;
-  padding: 1rem;
-  overflow-y: auto;
-}
-
-.csd-modal-window,
-.csd-modal-container {
-  background: var(--color-white, #ffffff);
-  border-radius: 12px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
-  width: 100%;
-  max-width: 640px;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  position: relative;
-  z-index: 100000;
-  animation: csdModalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.csd-modal-window.large,
-.csd-modal-container.large {
-  max-width: 840px;
-}
-
-.csd-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.csd-modal-title {
-  margin: 0;
-  font-weight: 700;
-  color: var(--color-slate-900);
-}
-
-.csd-modal-close-btn {
-  background: transparent;
-  border: none;
-  color: var(--color-slate-500);
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.csd-modal-close-btn:hover {
-  background: var(--color-slate-200);
-  color: var(--color-slate-900);
-}
-
-.csd-modal-body {
-  padding: 1.25rem;
-  overflow-y: auto;
-  flex: 1;
-}
-
-.csd-modal-footer {
-  padding: 0.85rem 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-}
-
-.csd-modal-form-group {
-  margin-bottom: 0.85rem;
-}
-
-.csd-modal-form-label {
-  display: block;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--color-slate-600);
-  margin-bottom: 0.25rem;
-}
-
-.csd-modal-form-input {
-  width: 100%;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--color-slate-300);
-  border-radius: 6px;
-  font-size: 0.88rem;
-  background: var(--color-slate-50);
-  color: var(--color-slate-800);
-  box-sizing: border-box;
-}
-
-.csd-modal-form-input:read-only {
-  background: var(--color-slate-100);
-  color: var(--color-slate-700);
-  cursor: default;
-}
-
 /* 4. Demands Page & Demand Details Styles */
 .demands-page-container {
   max-width: 1280px;
@@ -1524,7 +1416,7 @@
   margin: 0;
 }
 
-.eligibility-footer-split {
+.modal-footer.eligibility-footer-split {
   justify-content: space-between;
 }
 

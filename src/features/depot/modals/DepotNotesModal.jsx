@@ -31,19 +31,19 @@ export default function DepotNotesModal({ isOpen, onClose, demand }) {
   };
 
   return (
-    <div className="csd-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="csd-modal-container depot-notes-modal-box" onClick={(e) => e.stopPropagation()}>
-        <div className="csd-modal-header between">
+    <div className="modal-backdrop admin-portal" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="modal-container depot-notes-modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
           <div className="row align-center gap-1">
             <MessageSquare size={18} className="text-brand" />
-            <h3 className="csd-modal-title">{isHindi ? 'टिप्पणियां' : 'Notes'} · {demand.demandNo || id}</h3>
+            <h3 className="modal-title">{isHindi ? 'टिप्पणियां' : 'Notes'} · {demand.demandNo || id}</h3>
           </div>
-          <button type="button" className="csd-modal-close-btn" onClick={onClose} aria-label={isHindi ? 'मोडल बंद करें' : 'Close modal'}>
+          <button type="button" className="modal-close-btn" onClick={onClose} aria-label={isHindi ? 'मोडल बंद करें' : 'Close modal'}>
             <X size={18} />
           </button>
         </div>
 
-        <div className="csd-modal-body">
+        <div className="modal-body">
           <div className="depot-notes-history-list">
             {isLoading ? (
               <Loader variant="inline" size="sm" label={isHindi ? 'टिप्पणियां लोड हो रही हैं' : 'Loading notes'} />
@@ -87,7 +87,7 @@ export default function DepotNotesModal({ isOpen, onClose, demand }) {
           </form>
         </div>
 
-        <div className="csd-modal-footer justify-end">
+        <div className="modal-footer">
           <button type="button" className="btn-depot-manual-close" onClick={onClose}>
             {isHindi ? 'बंद करें' : 'CLOSE'}
           </button>

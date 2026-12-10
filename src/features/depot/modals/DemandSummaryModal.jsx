@@ -30,16 +30,16 @@ export default function DemandSummaryModal({ isOpen, onClose, demand }) {
   const pd = s?.paymentDetails;
 
   return (
-    <div className="csd-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="csd-modal-container" style={{ maxWidth: 860, maxHeight: '90vh', overflow: 'auto' }} onClick={(e) => e.stopPropagation()}>
-        <div className="csd-modal-header between">
+    <div className="modal-backdrop admin-portal" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="modal-container" style={{ maxWidth: 860, maxHeight: '90vh', overflow: 'auto' }} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
           <div className="row align-center gap-1">
             <FileText size={18} className="text-brand" />
-            <h3 className="csd-modal-title">{isHindi ? 'सारांश' : 'Summary'} · {demand.demandNo || id}</h3>
+            <h3 className="modal-title">{isHindi ? 'सारांश' : 'Summary'} · {demand.demandNo || id}</h3>
           </div>
-          <button type="button" className="csd-modal-close-btn" onClick={onClose} aria-label={isHindi ? 'मोडल बंद करें' : 'Close modal'}><X size={18} /></button>
+          <button type="button" className="modal-close-btn" onClick={onClose} aria-label={isHindi ? 'मोडल बंद करें' : 'Close modal'}><X size={18} /></button>
         </div>
-        <div className="csd-modal-body">
+        <div className="modal-body">
           {isLoading && <Loader variant="inline" size="sm" label={isHindi ? 'सारांश लोड हो रहा है' : 'Loading summary'} />}
           {error && <div className="alert-banner error">{isHindi ? 'सारांश लोड नहीं हो सका।' : 'Could not load summary.'}</div>}
           {s && (
@@ -133,7 +133,7 @@ export default function DemandSummaryModal({ isOpen, onClose, demand }) {
             </>
           )}
         </div>
-        <div className="csd-modal-footer justify-end">
+        <div className="modal-footer">
           <button type="button" className="btn-depot-manual-close" onClick={onClose}>{isHindi ? 'बंद करें' : 'CLOSE'}</button>
         </div>
       </div>

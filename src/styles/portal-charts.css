@@ -19,7 +19,6 @@
   --dp-warn-soft: var(--pp-warn-soft, #fff4e0);
   --dp-bad: var(--pp-bad, #d92d20);
   --dp-bad-soft: var(--pp-bad-soft, #fef3f2);
-  --dp-info: var(--pp-info, #0e7490);
   --dp-info-soft: var(--pp-info-soft, #e0f4f8);
 }
 
@@ -352,43 +351,10 @@
 /* ------------------------------------------------------------------ */
 /* Dashboard: pipeline / insight strips                                */
 /* ------------------------------------------------------------------ */
-.app-shell-root .insight-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: .75rem;
-}
-
-.app-shell-root .insight-tile {
-  background: #f8fafd;
-  border: 1px solid var(--dp-line);
-  border-radius: 12px;
-  padding: .75rem .9rem;
-  display: flex;
-  flex-direction: column;
-  gap: .15rem;
-}
-
-.app-shell-root .insight-tile b {
-  font-size: 1.35rem;
-  color: var(--dp-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.app-shell-root .insight-tile span {
-  font-size: .78rem;
-  color: var(--dp-muted);
-}
 
 /* ------------------------------------------------------------------ */
 /* Table "View" button - clearer affordance                            */
 /* ------------------------------------------------------------------ */
-.app-shell-root .row-link {
-  cursor: pointer;
-}
-
-.app-shell-root .row-link:hover td {
-  background: #f6f9ff;
-}
 
 /* ------------------------------------------------------------------ */
 /* Detail page                                                         */

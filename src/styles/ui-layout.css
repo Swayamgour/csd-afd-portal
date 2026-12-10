@@ -105,19 +105,9 @@
   }
 }
 
-@media (min-width: 640px) {
-  .show-sm-inline {
-    display: inline !important;
-  }
-}
-
 /* ---------- 3. visibility / position ---------- */
 .is-hidden {
   display: none !important;
-}
-
-.show-sm-inline {
-  display: none;
 }
 
 .pos-fixed {
@@ -315,10 +305,6 @@
   padding-top: 1rem !important;
 }
 
-.stack-tight>*+* {
-  margin-top: .375rem;
-}
-
 .stack-hair>*+* {
   margin-top: .125rem;
 }
@@ -329,19 +315,6 @@
 
 .inline-gap-sm>*+* {
   margin-left: .5rem;
-}
-
-.icon-14 {
-  width: 14px !important;
-  height: 14px !important;
-}
-
-.w-xs {
-  width: 5rem !important;
-}
-
-.h-compact {
-  height: 1.75rem !important;
 }
 
 .maxw-xs {
@@ -369,20 +342,12 @@
   max-height: 6rem !important;
 }
 
-.maxh-md {
-  max-height: 12rem !important;
-}
-
 .maxh-lg {
   max-height: 15rem !important;
 }
 
 .minw-280 {
   min-width: 280px !important;
-}
-
-.minw-max {
-  min-width: max-content !important;
 }
 
 .icon-center-y {
@@ -551,18 +516,11 @@
 }
 
 /* ---------- 8. filter panel fields ---------- */
-.filter-bar-fields,
-.filter-panel-fields {
+.filter-bar-fields {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 1rem;
-}
-
-.filter-panel-fields>.fld-group {
-  display: flex;
-  flex-direction: column;
-  gap: .25rem;
 }
 
 /* tab-style underline: "border-b-thick border-accent" must only draw the bottom line */

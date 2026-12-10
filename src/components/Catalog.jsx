@@ -217,10 +217,10 @@ export default function Catalog({
     <aside className={drawer ? "filters open" : "filters"} aria-label="Filters">
       <div className="filters-head">
         <h2>
-          <SlidersHorizontal size={17} aria-hidden /> Filters
+          <SlidersHorizontal size={17} aria-hidden /> {t("public.catalog.filters")}
         </h2>
         <button className="link" onClick={reset} disabled={!chips.length}>
-          Clear all
+          {t("public.catalog.clearAll")}
         </button>
         <button
           className="icon sm close-drawer"
@@ -232,7 +232,7 @@ export default function Catalog({
       </div>
 
       <fieldset className="fgroup">
-        <legend>Sort by</legend>
+        <legend>{t("public.catalog.sortBy")}</legend>
         {SORTS.filter(
           ([k]) =>
             (k !== "dc" || (cat !== "car" && cat !== "bike")) &&
@@ -246,7 +246,7 @@ export default function Catalog({
               onChange={() => setSort(k)}
             />
             <span className="dot" />
-            <span className="lbl">{l}</span>
+            <span className="lbl">{t(l)}</span>
           </label>
         ))}
       </fieldset>

@@ -96,6 +96,7 @@ export const beneficiaryLocale = {
       title: 'Beneficiary Profile & Records',
       subtitle: 'Your registered Smart Card, service details, and entitlement status',
       editProfile: 'Update Contact Details',
+      entitlement: 'Entitlement:',
       saveChanges: 'Save Changes',
     },
     eligibility: {
@@ -216,6 +217,7 @@ export const beneficiaryLocale = {
       title: 'लाभार्थी प्रोफ़ाइल एवं रिकॉर्ड',
       subtitle: 'आपका पंजीकृत स्मार्ट कार्ड, सेवा विवरण और पात्रता स्थिति',
       editProfile: 'संपर्क विवरण अपडेट करें',
+      entitlement: 'पात्रता:',
       saveChanges: 'परिवर्तन सहेजें',
     },
     eligibility: {

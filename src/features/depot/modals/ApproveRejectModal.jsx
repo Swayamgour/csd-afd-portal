@@ -50,12 +50,12 @@ export default function ApproveRejectModal({ isOpen, onClose, demand, mode = 'ap
   const busy = approving || rejecting;
 
   return (
-    <div className="csd-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="csd-modal-container depot-decision-modal-box" onClick={(e) => e.stopPropagation()}>
-        <div className="csd-modal-header between">
+    <div className="modal-backdrop admin-portal" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="modal-container depot-decision-modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
           <div className="row align-center gap-1">
             {isApprove ? <CheckCircle2 size={20} className="text-green" /> : <XCircle size={20} className="text-danger" />}
-            <h3 className="csd-modal-title">
+            <h3 className="modal-title">
               {isApprove
                 ? (stage1
                     ? (isHindi ? 'मांग स्वीकृत करें व भुगतान सक्षम करें' : 'Approve Demand & Enable Payment')
@@ -63,13 +63,13 @@ export default function ApproveRejectModal({ isOpen, onClose, demand, mode = 'ap
                 : (isHindi ? 'मांग अस्वीकार करें' : 'Reject Demand')}
             </h3>
           </div>
-          <button type="button" className="csd-modal-close-btn" onClick={onClose} aria-label={isHindi ? 'मोडल बंद करें' : 'Close modal'}>
+          <button type="button" className="modal-close-btn" onClick={onClose} aria-label={isHindi ? 'मोडल बंद करें' : 'Close modal'}>
             <X size={18} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="csd-modal-body">
+          <div className="modal-body">
             <div className="depot-decision-demand-summary">
               <span className="small muted">{isHindi ? 'मांग आईडी:' : 'Demand ID:'}</span> <strong className="text-brand">{demand.demandNo || id}</strong> ·{' '}
               <span className="small muted">{isHindi ? 'उत्पाद:' : 'Item:'}</span> <strong>{demand.productSnapshot?.name || demand.productId?.name || (isHindi ? 'चयनित उत्पाद' : 'Selected Item')}</strong> ·{' '}
@@ -169,7 +169,7 @@ export default function ApproveRejectModal({ isOpen, onClose, demand, mode = 'ap
             {error && <div className="alert-banner danger mt-1 small">{error}</div>}
           </div>
 
-          <div className="csd-modal-footer between">
+          <div className="modal-footer">
             <button type="button" className="btn-depot-manual-close" onClick={onClose}>{isHindi ? 'बंद करें' : 'CLOSE'}</button>
             {isApprove ? (
               <button type="submit" className="btn-depot-action-approve" disabled={busy || !ready || !allChecked}>

@@ -66,20 +66,20 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
   };
 
   return (
-    <div className="csd-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="csd-modal-container depot-upload-modal-box" onClick={(e) => e.stopPropagation()}>
-        <div className="csd-modal-header between">
+    <div className="modal-backdrop admin-portal" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="modal-container depot-upload-modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
           <div className="row align-center gap-1">
             <Upload size={18} className="text-brand" />
-            <h3 className="csd-modal-title">{isHindi ? 'सप्लाई ऑर्डर अपलोड करें' : 'Upload Supply Order'}</h3>
+            <h3 className="modal-title">{isHindi ? 'सप्लाई ऑर्डर अपलोड करें' : 'Upload Supply Order'}</h3>
           </div>
-          <button type="button" className="csd-modal-close-btn" onClick={onClose} aria-label={isHindi ? 'मोडल बंद करें' : 'Close modal'}>
+          <button type="button" className="modal-close-btn" onClick={onClose} aria-label={isHindi ? 'मोडल बंद करें' : 'Close modal'}>
             <X size={18} />
           </button>
         </div>
 
         <form onSubmit={handleUpload}>
-          <div className="csd-modal-body">
+          <div className="modal-body">
             {serverError && <div className="alert-banner error mb-2">{serverError}</div>}
             <div className="depot-upload-guideline-note">
               <AlertCircle size={16} className="text-brand flex-shrink-0" />
@@ -170,7 +170,7 @@ export default function UploadSupplyOrderModal({ isOpen, onClose, demand, onSave
             </div>
           </div>
 
-          <div className="csd-modal-footer depot-manual-footer-center">
+          <div className="modal-footer depot-manual-footer-center">
             <button type="button" className="btn-depot-manual-close" onClick={onClose}>
               {isHindi ? 'बंद करें' : 'CLOSE'}
             </button>

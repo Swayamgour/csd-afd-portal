@@ -1476,7 +1476,6 @@ section.hero {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    /* padding: .6rem; */
     transition: transform .4s
 }
 
@@ -2647,7 +2646,6 @@ article.card .card-body {
 
 .logincard input:not([type=checkbox]) {
     width: 100%;
-    /* border: 1.5px solid var(--line); */
     border-radius: 12px;
     padding: .75rem .9rem;
     font: inherit;
@@ -2703,7 +2701,6 @@ article.card .card-body {
    ===================================================================== */
 @media (max-width: 1100px) {
 
-
     .cats {
         grid-template-columns: 1fr 1fr
     }
@@ -2731,7 +2728,6 @@ article.card .card-body {
     .login {
         grid-template-columns: 1fr
     }
-
 
 }
 
@@ -2807,8 +2803,6 @@ article.card .card-body {
         display: none
     }
 
-
-
     .nav {
         display: none;
         border-top: 1px solid var(--line)
@@ -2830,8 +2824,6 @@ article.card .card-body {
     .hdr-util-in {
         justify-content: flex-end
     }
-
-
 
     .card.list {
         flex-direction: column
@@ -2869,11 +2861,6 @@ article.card .card-body {
 
 @media (max-width: 640px) {
 
-
-
-
-
-
     .cats .cat.app img {
         max-width: 70%
     }
@@ -2901,8 +2888,6 @@ article.card .card-body {
         flex-direction: column;
         align-items: flex-start
     }
-
-
 
     .hl {
         grid-template-columns: 1fr
@@ -4351,32 +4336,6 @@ select.select-input {
     border-bottom: 1px solid #f1f5f9;
 }
 
-.user-dropdown-links {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.35rem 0;
-}
-
-.user-dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 0.6rem 0.85rem;
-    color: #334155;
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 500;
-    border-radius: 8px;
-    transition: all 0.15s ease;
-}
-
-.user-dropdown-item:hover {
-    background: #f1f5f9;
-    color: var(--brand, #1e4fd8);
-    text-decoration: none;
-}
-
 .user-dropdown-footer {
     padding-top: 0.35rem;
     border-top: 1px solid #f1f5f9;
@@ -4419,7 +4378,6 @@ select.select-input {
 
 @media (max-width: 860px) {
 
-
     .user-menu-info {
         display: none !important;
     }
@@ -4434,8 +4392,6 @@ select.select-input {
     .header-right {
         gap: 0.35rem;
     }
-
-
 
     .app-header-bar .font-resizer-control {
         padding: 0.2rem 0.35rem;
@@ -4568,7 +4524,6 @@ select.select-input {
         grid-template-columns: 1fr !important;
     }
 
-
 }
 
 @media (max-width: 768px) {
@@ -4591,126 +4546,6 @@ select.select-input {
     height: 17px;
     accent-color: var(--brand, #1e4fd8);
     cursor: pointer;
-}
-
-/* Modal Component System */
-.modal-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(11, 31, 58, 0.72);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 99999;
-    padding: 1.5rem;
-    overflow-y: auto;
-    box-sizing: border-box;
-    animation: modalBackdropFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes modalBackdropFadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-.modal-container {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    width: 100%;
-    max-height: 90vh;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.05);
-    position: relative;
-    overflow: hidden;
-    margin: auto;
-    box-sizing: border-box;
-    animation: modalContainerSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes modalContainerSlideIn {
-    from {
-        transform: scale(0.96) translateY(14px);
-        opacity: 0;
-    }
-
-    to {
-        transform: scale(1) translateY(0);
-        opacity: 1;
-    }
-}
-
-.modal-header {
-    background: #f8fafc;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-shrink: 0;
-}
-
-.modal-title {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #0b1f3a;
-}
-
-.modal-subtitle {
-    margin: 0.25rem 0 0;
-    color: #64748b;
-    font-size: 0.85rem;
-    line-height: 1.4;
-}
-
-.modal-close-btn {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #475569;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    flex-shrink: 0;
-}
-
-.modal-close-btn:hover {
-    background: #fee2e2;
-    border-color: #fca5a5;
-    color: #dc2626;
-    transform: rotate(90deg);
-}
-
-.modal-body {
-    overflow-y: auto;
-    flex: 1;
-}
-
-.modal-footer {
-    padding: 1rem 1.75rem;
-    border-top: 1px solid #e2e8f0;
-    background: #f8fafc;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.75rem;
-    flex-shrink: 0;
 }
 
 /* Mobile Sidebar Drawer Overlay */
@@ -4950,15 +4785,6 @@ select.select-input {
 }
 
 /* SVG sizing utilities */
-svg.w-3,
-.w-3 {
-    width: 0.75rem;
-}
-
-svg.h-3,
-.h-3 {
-    height: 0.75rem;
-}
 
 svg.w-4,
 .w-4 {
@@ -5210,8 +5036,6 @@ svg.h-4,
     color: #334155 !important;
 }
 
-/* Responsive Flex */
-
 /* Sizing Utilities */
 svg.w-6,
 .w-6 {
@@ -5270,7 +5094,6 @@ label.small {
     font-size: 0.8rem !important;
     font-weight: 600 !important;
     color: #1e293b !important;
-    /* margin-bottom: 0.25rem !important; */
 }
 
 /* 2-Column Grids */
@@ -5567,7 +5390,6 @@ img.product-table-thumb {
     text-align: center;
 }
 
-.table-loader,
 .table-empty {
     display: flex;
     flex-direction: column;
@@ -5837,36 +5659,6 @@ img.product-table-thumb {
     border-top: 1px solid #e2e8f0;
 }
 
-/* Modals */
-.csd-modal-overlay {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 99999;
-    padding: 1rem;
-}
-
-.csd-modal-container {
-    background: #ffffff;
-    max-width: 640px;
-    width: 100%;
-    max-height: 90vh;
-    overflow-y: auto;
-    position: relative;
-    z-index: 100000;
-}
-
-.modal-header {
-    padding: 1.25rem 1.5rem;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.modal-body {
-    padding: 1.5rem;
-}
-
 /* State Screens (403, 404, Session Expired) */
 .state-screen-container {
     min-height: 70vh;
@@ -6123,7 +5915,6 @@ img.product-table-thumb {
 .small {
     font-size: 0.875rem !important;
 
-
 }
 
 .micro {
@@ -6169,18 +5960,6 @@ img.product-table-thumb {
 
 .border-top {
     border-top: 1px solid #f1f5f9 !important;
-}
-
-.border-left-brand {
-    border-left: 4px solid var(--brand, #1e4fd8) !important;
-}
-
-.border-left-green {
-    border-left: 4px solid #16a34a !important;
-}
-
-.border-left-saffron {
-    border-left: 4px solid #ea580c !important;
 }
 
 /* Profile Pages & Hero Section Styling */
@@ -6278,17 +6057,6 @@ img.product-table-thumb {
 }
 
 /* Entitlement Matrix Cards */
-.eligibility-cards-grid {
-    display: flex;
-    gap: 1.25rem;
-    flex-wrap: wrap;
-}
-
-@media (max-width: 768px) {
-    .eligibility-cards-grid {
-        flex-direction: column;
-    }
-}
 
 /* Document List & Upload */
 .doc-list-grid {
@@ -6522,51 +6290,6 @@ img.product-table-thumb {
 /* =====================================================================
    CSD Email OTP Verification Modal Styles
    ===================================================================== */
-.csd-modal-backdrop {
-    position: fixed !important;
-    inset: 0 !important;
-    background: rgba(10, 25, 60, 0.72) !important;
-    backdrop-filter: blur(6px) !important;
-    -webkit-backdrop-filter: blur(6px) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    z-index: 99999 !important;
-    padding: 1.25rem !important;
-}
-
-.csd-modal-window {
-    background: #ffffff !important;
-    border-radius: 20px !important;
-    box-shadow: 0 25px 60px -15px rgba(10, 25, 60, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
-    width: 100% !important;
-    max-width: 520px !important;
-    overflow: hidden !important;
-    border: 1px solid rgba(226, 232, 240, 0.9) !important;
-    animation: csdModalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-@keyframes csdModalPop {
-    from {
-        opacity: 0;
-        transform: scale(0.94) translateY(12px);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-.csd-otp-modal-header {
-    background: linear-gradient(135deg, #0a1f4d 0%, #123a8a 55%, #1e4fd8 100%) !important;
-    color: #ffffff !important;
-    padding: 1.25rem 1.5rem !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    border-bottom: 2px solid rgba(255, 138, 31, 0.4) !important;
-}
 
 .csd-otp-header-left {
     display: flex !important;
@@ -6575,61 +6298,32 @@ img.product-table-thumb {
 }
 
 .csd-otp-header-icon {
-    width: 44px !important;
-    height: 44px !important;
-    border-radius: 12px !important;
-    background: rgba(255, 255, 255, 0.16) !important;
-    border: 1px solid rgba(255, 255, 255, 0.25) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    color: #ffd9ad !important;
-    flex-shrink: 0 !important;
-}
-
-.csd-otp-header-left .csd-modal-title {
-    margin: 0 !important;
-    font-size: 1.22rem !important;
-    font-weight: 800 !important;
-    color: #ffffff !important;
-    line-height: 1.25 !important;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #eaf0ff;
+    border: 1px solid #dbe5ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1e4fd8;
+    flex-shrink: 0;
 }
 
 .csd-otp-header-badge {
-    display: inline-block !important;
-    font-size: 0.72rem !important;
-    color: #ffd9ad !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.08em !important;
-    font-weight: 700 !important;
-    margin-top: 2px !important;
-}
-
-.csd-otp-modal-close {
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
-    color: #ffffff !important;
-    width: 34px !important;
-    height: 34px !important;
-    border-radius: 50% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
-}
-
-.csd-otp-modal-close:hover {
-    background: rgba(255, 255, 255, 0.25) !important;
-    transform: scale(1.05) !important;
+    display: inline-block;
+    font-size: 0.72rem;
+    color: #b45309;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    margin-top: 2px;
 }
 
 .csd-otp-modal-body {
-    padding: 1.5rem !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 1.1rem !important;
-    background: #ffffff !important;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
 }
 
 .csd-otp-target-email {
@@ -6757,19 +6451,6 @@ img.product-table-thumb {
 .csd-otp-resend-btn:disabled {
     color: #94a3b8 !important;
     cursor: not-allowed !important;
-}
-
-.csd-otp-statutory-notice {
-    background: #f8fafc !important;
-    border-left: 4px solid #f59e0b !important;
-    padding: 0.75rem 1rem !important;
-    border-radius: 0 10px 10px 0 !important;
-    font-size: 0.82rem !important;
-    color: #475569 !important;
-    line-height: 1.45 !important;
-    border-top: 1px solid #f1f5f9 !important;
-    border-right: 1px solid #f1f5f9 !important;
-    border-bottom: 1px solid #f1f5f9 !important;
 }
 
 .csd-otp-modal-actions {
@@ -7314,14 +6995,10 @@ img.product-table-thumb {
         padding: 1.5rem 1.1rem;
     }
 }
-
-/* ===== Global icon alignment ===== */
 /* =====================================================================
    ui-icons.css  — global, low-risk icon alignment rules
    Imported once from main.jsx (after index.css).
    ===================================================================== */
-
-/* Icons never shrink inside flex rows, and sit on the text's middle line when inline */
 
 /* Anything that holds an icon + text lines up on one centre line */
 .btn,
@@ -7378,10 +7055,6 @@ img.product-table-thumb {
 .fld>.fld-icon {
     align-self: center;
 }
-
-/* Icons inside table cells stay on the text line */
-
-/* ===== Login (scoped to .av2) ===== */
 /* =====================================================================
    Login v2  (scoped to .av2 — nothing else in the app is affected)
    Palette: navy #0b2559 · brand #1e4fd8 · saffron #ff8a1f · ink #0c1a3a

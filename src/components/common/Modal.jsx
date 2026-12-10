@@ -37,11 +37,11 @@ export function Modal({
       aria-labelledby="modal-title"
     >
       <div
-        className="modal-container modal-container-default panel"
+        className="modal-container"
         onClick={(e) => e.stopPropagation()}
         style={{ maxWidth }}
       >
-        <div className="modal-header between">
+        <div className="modal-header">
           <div>
             <h2 id="modal-title" className="modal-title">
               {title}
@@ -50,7 +50,7 @@ export function Modal({
           </div>
           <button
             type="button"
-            className="modal-close-btn circle"
+            className="modal-close-btn"
             onClick={onClose}
             aria-label={isHindi ? 'संवाद बंद करें' : 'Close dialog'}
           >

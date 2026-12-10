@@ -254,16 +254,16 @@ export default function EmailOtpModal({
   };
 
   return (
-    <div className="csd-modal-backdrop" onClick={!isSubmitting ? onClose : undefined}>
-      <div className="csd-modal-window" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop admin-portal" onClick={!isSubmitting ? onClose : undefined}>
+      <div className="modal-container" onClick={(e) => e.stopPropagation()}>
         {/* Header Bar */}
-        <div className="csd-otp-modal-header">
+        <div className="modal-header">
           <div className="csd-otp-header-left">
             <div className="csd-otp-header-icon">
               <Mail size={22} />
             </div>
             <div>
-              <h3 className="csd-modal-title text-white">
+              <h3 className="modal-title">
                 {isHindi ? 'ईमेल सत्यापन' : 'Email Verification'}
               </h3>
               <span className="csd-otp-header-badge">
@@ -277,7 +277,7 @@ export default function EmailOtpModal({
               type="button"
               onClick={onClose}
               aria-label={isHindi ? 'मॉडल बंद करें' : 'Close modal'}
-              className="csd-otp-modal-close"
+              className="modal-close-btn"
             >
               <X size={18} />
             </button>

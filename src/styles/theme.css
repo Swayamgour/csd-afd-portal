@@ -30,7 +30,7 @@ h2,
 .card-title,
 .checkout-page-heading,
 .success-title,
-.csd-modal-title {
+.modal-title {
   font-family: var(--fd);
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -40,10 +40,6 @@ h2,
 h1 {
   font-size: clamp(1.55rem, 1.2rem + 1vw, 2.05rem);
   line-height: 1.15;
-}
-
-.csd-modal-title {
-  font-size: 1.15rem;
 }
 
 .card-title {
@@ -284,49 +280,27 @@ th,
 }
 
 /* ---------- modals ---------- */
-.csd-modal-overlay {
-  background: rgba(9, 22, 52, .55);
-  backdrop-filter: blur(3px);
-}
 
-.csd-modal-container {
-  border-radius: 16px;
-  box-shadow: var(--sh-lg);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-
-.csd-modal-header {
-  background: #fff;
-  border-bottom: 1px solid var(--line);
-  padding: 1rem 1.4rem;
-}
-
-.csd-modal-footer {
-  background: #f7f9fd;
-  border-top: 1px solid var(--line);
-}
-
-.csd-modal-body h4 {
+.modal-body h4 {
   font-family: var(--fd);
   font-size: 1rem;
   margin: 1.1rem 0 .4rem;
   color: var(--ink);
 }
 
-.csd-modal-body .table {
+.modal-body .table {
   width: 100%;
   border-collapse: collapse;
 }
 
-.csd-modal-body .table td {
+.modal-body .table td {
   padding: .5rem .25rem;
   border-bottom: 1px solid #edf0f7;
   font-size: .9rem;
   vertical-align: top;
 }
 
-.csd-modal-body .table tr:last-child td {
+.modal-body .table tr:last-child td {
   border-bottom: 0;
 }
 
@@ -893,8 +867,6 @@ body .demands-action-stack .btn-action-cancel:hover {
   border-color: #e8958d;
   color: #b42318;
 }
-
-/* status legend */
 
 /* beneficiary workspace stat cards */
 body .beneficiary-demands-page .panel,

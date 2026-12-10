@@ -52,6 +52,9 @@ export const publicLocale = {
       noDuplicatePayNotice: 'Beneficiaries who have already made payment are advised NOT to make a duplicate payment. Payment status will be updated automatically on the AFD Portal within 2-3 days. Please await status updation before taking any further action. Thank you for your cooperation.',
       browserTroubleNotice: 'In case you experience any difficulty in Login or Slow loading of Webpages or Captcha, you may try refreshing the page or clearing cache memory from the browser settings (Ctrl+Shift+R). If this does not resolve the problem please send registered username, registered email id, registered phone number and error message on email to',
     },
+    header: {
+      searchPlaceholder: 'Search products...',
+    },
     catalog: {
       showingCount: 'Showing {{count}} items',
       searchLabel: 'Search products',
@@ -75,6 +78,8 @@ export const publicLocale = {
       allFuels: 'All fuels',
       clearFilters: 'Clear filters',
       loadingProducts: 'Loading products...',
+      allProducts: 'All products',
+      loginToSeePrice: 'Login to see price',
       noProductsTitle: 'No matching products found',
       noProductsText: 'Try adjusting your search or filter selections.',
       viewDetails: 'View details',
@@ -199,6 +204,7 @@ export const publicLocale = {
       supportSubtitle: 'पात्रता मानदंड, उपयोगकर्ता पुस्तिका देखें या सीएसडी हेल्पडेस्क से संपर्क करें।',
       checkEligibility: 'पात्रता जांचें',
       buyingProcess: 'खरीद प्रक्रिया',
+      contactHelpdesk: 'हेल्पडेस्क से संपर्क करें',
       exploreRange: 'उत्पाद श्रृंखला देखें',
       viewAll: 'सभी देखें',
       allProducts: 'सभी उत्पाद',
@@ -223,6 +229,9 @@ export const publicLocale = {
       noDuplicatePayNotice: 'जिन लाभार्थियों ने भुगतान कर दिया है, उन्हें दोबारा भुगतान न करने की सलाह दी जाती है। भुगतान की स्थिति 2-3 दिनों के भीतर पोर्टल पर स्वतः अपडेट हो जाएगी। कृपया आगे कोई कार्रवाई करने से पहले प्रतीक्षा करें।',
       browserTroubleNotice: 'यदि लॉगिन, पेज धीमे लोड होने या कैप्चा में कोई कठिनाई आए, तो पेज रिफ्रेश करें या ब्राउज़र कैश (Ctrl+Shift+R) साफ करें। समस्या बनी रहने पर अपना पंजीकृत यूज़रनेम, ईमेल, मोबाइल नंबर और त्रुटि संदेश इस ईमेल पर भेजें:',
     },
+    header: {
+      searchPlaceholder: 'उत्पाद खोजें...',
+    },
     catalog: {
       showingCount: '{{count}} उत्पाद दिखाए जा रहे हैं',
       searchLabel: 'उत्पाद खोजें',
@@ -246,6 +255,8 @@ export const publicLocale = {
       allFuels: 'सभी ईंधन प्रकार',
       clearFilters: 'फ़िल्टर हटाएं',
       loadingProducts: 'उत्पाद लोड हो रहे हैं...',
+      allProducts: 'सभी उत्पाद',
+      loginToSeePrice: 'कीमत देखने के लिए लॉगिन करें',
       noProductsTitle: 'कोई मिलता-जुलता उत्पाद नहीं मिला',
       noProductsText: 'कृपया अपनी खोज या फ़िल्टर बदलकर पुनः प्रयास करें।',
       viewDetails: 'विवरण देखें',

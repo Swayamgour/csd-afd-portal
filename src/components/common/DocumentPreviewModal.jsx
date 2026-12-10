@@ -68,7 +68,7 @@ export default function DocumentPreviewModal({ isOpen, onClose, doc }) {
 
   return (
     <div
-      className="csd-modal-overlay"
+      className="modal-backdrop admin-portal"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -85,7 +85,7 @@ export default function DocumentPreviewModal({ isOpen, onClose, doc }) {
       }}
     >
       <div
-        className="csd-modal-container"
+        className="modal-container"
         onClick={(e) => e.stopPropagation()}
         style={{
           maxWidth: '960px',
